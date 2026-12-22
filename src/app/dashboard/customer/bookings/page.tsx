@@ -1,0 +1,378 @@
+"use client";
+
+import {
+  Calendar,
+  CreditCard,
+  MapPin,
+  Star,
+  Users,
+  UtensilsCrossed,
+} from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { BookingStatusStepper } from "@/components/bookings/BookingStatusStepper";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { api } from "@/lib/api";
+import {
+  formatBDT,
+  formatDate,
+  getBookingStatusTone,
+  getPaymentStatusTone,
+} from "@/lib/format";
+import type { Booking } from "@/lib/types";
+
+export default function CustomerBookingsPage() {
+  const { showToast } = useToast();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const [snapshotBooking, setSnapshotBooking] = useState<Booking | null>(null);
+  const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
+  const [rating, setRating] = useState(5);
+  const [comment, setComment] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  const loadBookings = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.bookings.listMy({
+        status: statusFilter || undefined,
+        limit: 30,
+      });
+      setBookings(res.items);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to load bookings",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, showToast]);
+
+  useEffect(() => {
+    let active = true;
+    api.bookings
+      .listMy({ status: statusFilter || undefined, limit: 30 })
+      .then((res) => {
+        if (active) setBookings(res.items);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(
+            err instanceof Error ? err.message : "Failed to load bookings",
+            "error"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [statusFilter, showToast]);
+
+  const handleCancel = async (bookingId: string) => {
+    setBusyId(bookingId);
+    try {
+      await api.bookings.updateStatus(
+        bookingId,
+        "Cancelled",
+        "Cancelled by customer"
+      );
+      showToast("Booking cancelled", "success");
+      await loadBookings();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to cancel booking",
+        "error"
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handlePayNow = async (bookingId: string) => {
+    setBusyId(bookingId);
+    try {
+      const res = await api.payments.init(bookingId);
+      window.location.href = res.gatewayUrl;
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Unable to initiate payment",
+        "error"
+      );
+      setBusyId(null);
+    }
+  };
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewBooking) return;
+    setSubmittingReview(true);
+    try {
+      await api.reviews.create({
+        bookingId: reviewBooking._id,
+        rating,
+        comment,
+      });
+      showToast("Thank you! Your review has been published.", "success");
+      setReviewBooking(null);
+      setComment("");
+      setRating(5);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to submit review",
+        "error"
+      );
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-stone-900">
+            My Bookings
+          </h1>
+          <p className="text-sm text-stone-500">
+            Track live event progress, pay after completion, and share your review.
+          </p>
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium focus:border-amber-600 focus:outline-none"
+        >
+          <option value="">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Preparation">Preparation</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+          <option value="Rejected">Rejected</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-44 animate-pulse rounded-2xl bg-white" />
+          ))}
+        </div>
+      ) : bookings.length === 0 ? (
+        <EmptyState
+          icon={<Calendar className="h-6 w-6" />}
+          title="No bookings found"
+          description="Explore our published catering packages to schedule your next event."
+          action={
+            <Link href="/packages">
+              <Button>Browse Packages</Button>
+            </Link>
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {bookings.map((booking) => (
+            <Card key={booking._id} className="p-6">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-stone-500">
+                      {booking.bookingCode}
+                    </span>
+                    <Badge tone={getBookingStatusTone(booking.status)}>
+                      {booking.status}
+                    </Badge>
+                    <Badge tone={getPaymentStatusTone(booking.paymentStatus)}>
+                      Payment: {booking.paymentStatus}
+                    </Badge>
+                  </div>
+                  <h3 className="mt-2 text-lg font-bold text-stone-900">
+                    {booking.packageSnapshot.title}
+                  </h3>
+                  <p className="text-xs text-stone-500">
+                    Catered by {booking.packageSnapshot.managerName}
+                  </p>
+                </div>
+
+                <div className="text-right">
+                  <p className="text-xs text-stone-500">
+                    {formatBDT(booking.pricePerPerson)} × {booking.guestCount} guests
+                  </p>
+                  <p className="text-xl font-extrabold text-amber-800">
+                    {formatBDT(booking.totalAmount)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex flex-wrap gap-4 text-xs font-medium text-stone-600">
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="h-3.5 w-3.5 text-amber-700" />
+                  {formatDate(booking.eventDate)} at {booking.eventTime}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Users className="h-3.5 w-3.5 text-amber-700" />
+                  {booking.guestCount} guests ({booking.eventType})
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 text-amber-700" />
+                  {booking.venueAddress}
+                </span>
+              </div>
+
+              <div className="mt-4 border-t border-stone-100 pt-4">
+                <BookingStatusStepper status={booking.status} />
+                {booking.rejectionReason && (
+                  <p className="mt-2 text-xs text-rose-700">
+                    Rejection note: {booking.rejectionReason}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSnapshotBooking(booking)}
+                >
+                  <UtensilsCrossed className="h-3.5 w-3.5" />
+                  Menu Snapshot ({booking.packageSnapshot.menuItems.length})
+                </Button>
+
+                {booking.status === "Pending" && (
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    loading={busyId === booking._id}
+                    onClick={() => void handleCancel(booking._id)}
+                  >
+                    Cancel Request
+                  </Button>
+                )}
+
+                {booking.status === "Completed" &&
+                  booking.paymentStatus !== "paid" && (
+                    <Button
+                      size="sm"
+                      loading={busyId === booking._id}
+                      onClick={() => void handlePayNow(booking._id)}
+                    >
+                      <CreditCard className="h-3.5 w-3.5" />
+                      Pay {formatBDT(booking.totalAmount)} via SSLCommerz
+                    </Button>
+                  )}
+
+                {booking.status === "Completed" && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setReviewBooking(booking)}
+                  >
+                    <Star className="h-3.5 w-3.5" />
+                    Leave Review
+                  </Button>
+                )}
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      {/* Snapshot Modal */}
+      <Modal
+        open={Boolean(snapshotBooking)}
+        onClose={() => setSnapshotBooking(null)}
+        title="Locked Menu Snapshot"
+        description={
+          snapshotBooking
+            ? `${snapshotBooking.packageSnapshot.title} (${snapshotBooking.bookingCode})`
+            : undefined
+        }
+      >
+        {snapshotBooking && (
+          <div className="space-y-3">
+            {snapshotBooking.packageSnapshot.menuItems.map((item, idx) => (
+              <div
+                key={item._id || idx}
+                className="rounded-xl border border-stone-200 bg-stone-50 p-3.5"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-stone-900">{item.name}</span>
+                  <Badge tone="neutral">{item.course}</Badge>
+                </div>
+                <p className="mt-1 text-xs text-stone-600">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
+
+      {/* Review Modal */}
+      <Modal
+        open={Boolean(reviewBooking)}
+        onClose={() => setReviewBooking(null)}
+        title="Rate Your Catering Experience"
+        description={reviewBooking?.packageSnapshot.title}
+      >
+        <form onSubmit={handleReviewSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Rating (1–5 Stars)
+            </label>
+            <div className="mt-2 flex gap-2">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setRating(star)}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-sm font-bold cursor-pointer ${
+                    rating >= star
+                      ? "border-amber-400 bg-amber-50 text-amber-700"
+                      : "border-stone-200 text-stone-400"
+                  }`}
+                >
+                  <Star
+                    className={`h-5 w-5 ${
+                      rating >= star ? "fill-amber-400 text-amber-400" : ""
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Review Comment
+            </label>
+            <textarea
+              required
+              minLength={5}
+              rows={3}
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Share feedback on food quality, punctuality, and service..."
+              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <Button type="submit" loading={submittingReview} className="w-full">
+            Submit Verified Review
+          </Button>
+        </form>
+      </Modal>
+    </div>
+  );
+}
