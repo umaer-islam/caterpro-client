@@ -1,0 +1,234 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { api } from "@/lib/api";
+import type { Category } from "@/lib/types";
+
+export default function AdminCategoriesPage() {
+  const { showToast } = useToast();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Category | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [isActive, setIsActive] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const loadCategories = useCallback(async () => {
+    setLoading(true);
+    try {
+      const items = await api.categories.list(true);
+      setCategories(items);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to load categories",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    let active = true;
+    api.categories
+      .list(true)
+      .then((items) => {
+        if (active) setCategories(items);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(
+            err instanceof Error ? err.message : "Failed to load categories",
+            "error"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
+
+  const openNew = () => {
+    setEditing(null);
+    setName("");
+    setDescription("");
+    setIsActive(true);
+    setModalOpen(true);
+  };
+
+  const openEdit = (cat: Category) => {
+    setEditing(cat);
+    setName(cat.name);
+    setDescription(cat.description);
+    setIsActive(cat.isActive);
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      if (editing) {
+        await api.categories.update(editing._id, {
+          name,
+          description,
+          isActive,
+        });
+        showToast("Category updated", "success");
+      } else {
+        await api.categories.create({ name, description, isActive });
+        showToast("Category created", "success");
+      }
+      setModalOpen(false);
+      await loadCategories();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to save category",
+        "error"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.categories.remove(id);
+      showToast("Category deleted", "success");
+      await loadCategories();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Cannot delete category",
+        "error"
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-stone-900">
+            Catering Categories
+          </h1>
+          <p className="text-sm text-stone-500">
+            Manage marketplace categories shown on search filters and package cards.
+          </p>
+        </div>
+        <Button onClick={openNew}>
+          <Plus className="h-4 w-4" />
+          New Category
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="h-48 animate-pulse rounded-2xl bg-white" />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {categories.map((cat) => (
+            <Card key={cat._id} className="p-5 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <h3 className="font-bold text-stone-900">{cat.name}</h3>
+                  <Badge tone={cat.isActive ? "emerald" : "neutral"}>
+                    {cat.isActive ? "Active" : "Inactive"}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs font-mono text-stone-400">
+                  /{cat.slug}
+                </p>
+                <p className="mt-2 text-sm text-stone-600">{cat.description}</p>
+              </div>
+
+              <div className="mt-4 flex gap-2 border-t border-stone-100 pt-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => openEdit(cat)}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => void handleDelete(cat._id)}
+                >
+                  <Trash2 className="h-4 w-4 text-rose-600" />
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editing ? "Edit Category" : "Create Category"}
+      >
+        <form onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Name
+            </label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Description
+            </label>
+            <textarea
+              required
+              minLength={5}
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-700">
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+            />
+            Active in public marketplace
+          </label>
+
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              Save Category
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
