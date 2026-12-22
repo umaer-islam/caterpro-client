@@ -20,7 +20,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { api } from "@/lib/api";
+import { ApiError, api, clearCachedToken } from "@/lib/api";
 import { signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
 import { Badge } from "../ui/Badge";
@@ -72,18 +72,40 @@ export function DashboardShell({
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [accountSuspended, setAccountSuspended] = useState(false);
 
   useEffect(() => {
+    let active = true;
     api.users
       .getMe()
-      .then(setProfile)
-      .catch(() => {});
+      .then((data) => {
+        if (!active) return;
+        setProfile(data);
+        setAccountSuspended(data.status === "suspended");
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err instanceof ApiError) {
+          if (err.status === 403) {
+            setAccountSuspended(true);
+          } else if (err.status === 401) {
+            clearCachedToken();
+            router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+          }
+        }
+      });
 
     api.notifications
       .list({ limit: 1, unreadOnly: true })
-      .then((res) => setUnreadCount(res.unreadCount))
+      .then((res) => {
+        if (active) setUnreadCount(res.unreadCount);
+      })
       .catch(() => {});
-  }, [pathname]);
+
+    return () => {
+      active = false;
+    };
+  }, [pathname, router]);
 
   const activeRole: UserRole = profile?.role ?? initialUser.role;
   const displayName = profile?.name ?? initialUser.name;
@@ -98,6 +120,7 @@ export function DashboardShell({
   const navItems = ROLE_NAV[activeRole];
 
   const handleSignOut = async () => {
+    clearCachedToken();
     await signOut();
     router.push("/");
     router.refresh();
@@ -247,7 +270,23 @@ export function DashboardShell({
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-6xl">
-            {isRoleMismatch ? (
+            {accountSuspended ? (
+              <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
+                <h2 className="text-lg font-bold text-rose-800">
+                  Account Suspended
+                </h2>
+                <p className="mt-1 text-sm text-stone-600">
+                  Your CaterPro account has been suspended by an administrator.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="mt-4 inline-block rounded-xl bg-stone-900 px-4 py-2 text-sm font-semibold text-white cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            ) : isRoleMismatch ? (
               <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
                 <h2 className="text-lg font-bold text-stone-900">
                   Access Restricted

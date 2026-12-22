@@ -24,12 +24,24 @@ if (process.env.NODE_ENV !== "production") {
 
 const db = client.db();
 
+const rawBaseUrl = (
+  process.env.BETTER_AUTH_URL ||
+  process.env.NEXT_PUBLIC_APP_URL ||
+  ""
+).replace(/\/+$/, "");
+
+const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+const betterAuthSecret = process.env.BETTER_AUTH_SECRET;
+
+if (!betterAuthSecret && process.env.NODE_ENV === "production" && !isBuildPhase) {
+  throw new Error("BETTER_AUTH_SECRET must be configured in production");
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(db, { client }),
   secret:
-    process.env.BETTER_AUTH_SECRET ||
-    "caterpro-dev-fallback-secret-change-in-production",
-  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL,
+    betterAuthSecret || "caterpro-dev-only-secret-do-not-use-in-production",
+  baseURL: rawBaseUrl || undefined,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -68,9 +80,24 @@ export const auth = betterAuth({
   },
   trustedOrigins: [
     "http://localhost:3000",
-    ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : []),
+    ...(rawBaseUrl ? [rawBaseUrl] : []),
   ],
-  plugins: [jwt(), nextCookies()],
+  plugins: [
+    jwt({
+      jwt: {
+        issuer: rawBaseUrl || undefined,
+        audience: rawBaseUrl || undefined,
+        definePayload: ({ user, session }) => ({
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: (user as { role?: string }).role ?? "customer",
+          sid: session.id,
+        }),
+      },
+    }),
+    nextCookies(),
+  ],
 });
 
 export type Session = typeof auth.$Infer.Session;

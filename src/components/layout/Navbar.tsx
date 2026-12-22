@@ -4,7 +4,7 @@ import { Bell, ChefHat, Menu, Sparkles, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, clearCachedToken } from "@/lib/api";
 import { signOut, useSession } from "@/lib/auth-client";
 import { Button } from "../ui/Button";
 
@@ -34,6 +34,7 @@ export function Navbar() {
   const badgeCount = session?.user ? unreadCount : 0;
 
   const handleSignOut = async () => {
+    clearCachedToken();
     await signOut();
     router.push("/");
     router.refresh();

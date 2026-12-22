@@ -34,14 +34,46 @@ export class ApiError extends Error {
   }
 }
 
+let cachedToken: { value: string; expiresAtMs: number } | null = null;
+
+function parseJwtExpMs(token: string): number {
+  try {
+    const payloadSegment = token.split(".")[1];
+    if (!payloadSegment) return 0;
+    const base64 = payloadSegment.replace(/-/g, "+").replace(/_/g, "/");
+    const decoded = JSON.parse(atob(base64)) as { exp?: number };
+    return typeof decoded.exp === "number" ? decoded.exp * 1000 : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function clearCachedToken(): void {
+  cachedToken = null;
+}
+
 async function getClientBearerToken(): Promise<string | null> {
   if (typeof window === "undefined") {
     return null;
   }
+  if (cachedToken && cachedToken.expiresAtMs - 30_000 > Date.now()) {
+    return cachedToken.value;
+  }
   try {
     const result = await authClient.token();
-    return result.data?.token ?? null;
+    const token = result.data?.token ?? null;
+    if (token) {
+      const expMs = parseJwtExpMs(token);
+      cachedToken = {
+        value: token,
+        expiresAtMs: expMs > 0 ? expMs : Date.now() + 60_000,
+      };
+    } else {
+      cachedToken = null;
+    }
+    return token;
   } catch {
+    cachedToken = null;
     return null;
   }
 }
@@ -71,6 +103,10 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}): Promis
     headers,
     cache: "no-store",
   });
+
+  if (response.status === 401 && !explicitToken) {
+    clearCachedToken();
+  }
 
   const json = (await response.json().catch(() => null)) as {
     success?: boolean;
