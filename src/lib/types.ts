@@ -1,0 +1,242 @@
+export type UserRole = "customer" | "manager" | "admin";
+export type UserStatus = "active" | "suspended";
+
+export type MenuCourse = "starter" | "main" | "dessert" | "beverage" | "side";
+export type PackageStatus = "draft" | "published" | "archived";
+
+export type BookingStatus =
+  | "Pending"
+  | "Confirmed"
+  | "Preparation"
+  | "In Progress"
+  | "Completed"
+  | "Rejected"
+  | "Cancelled";
+
+export type PaymentStatus = "unpaid" | "pending" | "paid" | "failed" | "cancelled";
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  image?: string | null;
+  role: UserRole;
+  status: UserStatus;
+  phone?: string;
+  businessName?: string;
+  createdAt?: string | null;
+}
+
+export interface Category {
+  _id: string;
+  name: string;
+  slug: string;
+  description: string;
+  imageUrl?: string;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface EmbeddedMenuItem {
+  _id?: string;
+  name: string;
+  description: string;
+  course: MenuCourse;
+  dietaryTags: string[];
+  isSignature: boolean;
+}
+
+export interface CateringPackage {
+  _id: string;
+  managerId: string;
+  categoryId: string;
+  categoryName?: string;
+  categorySlug?: string;
+  managerName?: string;
+  title: string;
+  slug: string;
+  description: string;
+  coverImage: string;
+  galleryImages: string[];
+  pricePerPerson: number;
+  minGuests: number;
+  maxGuests: number;
+  eventTypes: string[];
+  dietaryTags: string[];
+  menuItems: EmbeddedMenuItem[];
+  status: PackageStatus;
+  ratingAverage: number;
+  ratingCount: number;
+  recentReviews?: Review[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface PaginatedResult<T> {
+  items: T[];
+  pagination: PaginationMeta;
+}
+
+export interface BookingStatusHistoryEntry {
+  status: BookingStatus;
+  changedBy: string;
+  changedByRole: UserRole;
+  note?: string;
+  changedAt: string;
+}
+
+export interface Booking {
+  _id: string;
+  bookingCode: string;
+  customerId: string;
+  customerName: string;
+  customerEmail: string;
+  managerId: string;
+  packageId: string;
+  packageSnapshot: {
+    packageId: string;
+    title: string;
+    coverImage: string;
+    pricePerPerson: number;
+    categoryId: string;
+    categoryName: string;
+    managerId: string;
+    managerName: string;
+    menuItems: EmbeddedMenuItem[];
+  };
+  eventDate: string;
+  eventTime: string;
+  eventType: string;
+  venueAddress: string;
+  guestCount: number;
+  pricePerPerson: number;
+  totalAmount: number;
+  specialNotes?: string;
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  rejectionReason?: string;
+  cancellationReason?: string;
+  statusHistory: BookingStatusHistoryEntry[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PaymentRecord {
+  _id: string;
+  bookingId: string;
+  bookingCode: string;
+  customerId: string;
+  managerId: string;
+  tranId: string;
+  valId?: string;
+  bankTranId?: string;
+  amount: number;
+  currency: string;
+  provider: "sslcommerz";
+  status: "initiated" | "paid" | "failed" | "cancelled";
+  cardType?: string;
+  verifiedAt?: string;
+  createdAt: string;
+}
+
+export interface Review {
+  _id: string;
+  bookingId: string;
+  packageId: string;
+  customerId: string;
+  customerName: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export interface AppNotification {
+  _id: string;
+  recipientId: string;
+  type: string;
+  title: string;
+  message: string;
+  link?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface AuditLogEntry {
+  _id: string;
+  actorId: string;
+  actorRole: UserRole;
+  action: string;
+  targetType: string;
+  targetId: string;
+  details?: Record<string, unknown>;
+  ipAddress?: string;
+  createdAt: string;
+}
+
+export interface CustomerAnalytics {
+  totalBookings: number;
+  statusDistribution: Array<{ status: string; count: number }>;
+  completedAwaitingPaymentCount: number;
+  completedAwaitingPaymentAmount: number;
+  totalVerifiedSpent: number;
+  verifiedPaymentsCount: number;
+}
+
+export interface ManagerAnalytics {
+  totalPackages: number;
+  totalBookings: number;
+  totalRevenue: number;
+  verifiedTransactions: number;
+  completedAwaitingPaymentCount: number;
+  completedAwaitingPaymentAmount: number;
+  statusDistribution: Array<{ status: string; count: number }>;
+  monthlyRevenue: Array<{ month: string; revenue: number; transactions: number }>;
+  popularPackages: Array<{
+    packageId: string;
+    title: string;
+    bookingCount: number;
+    totalGuests: number;
+  }>;
+}
+
+export interface AdminAnalytics extends ManagerAnalytics {
+  totalUsers: number;
+  usersByRole: Record<string, number>;
+  totalCategories: number;
+  packagesByStatus: Array<{ status: string; count: number }>;
+}
+
+export interface GroundedAiPackage {
+  id: string;
+  title: string;
+  categoryName: string;
+  pricePerPerson: number;
+  minGuests: number;
+  maxGuests: number;
+  eventTypes: string[];
+  dietaryTags: string[];
+  ratingAverage: number;
+  ratingCount: number;
+  coverImage: string;
+  menuHighlights: Array<{
+    name: string;
+    course: string;
+    dietaryTags: string[];
+    isSignature: boolean;
+  }>;
+}
+
+export interface AiRecommendationResponse {
+  reply: string;
+  recommendedPackages: GroundedAiPackage[];
+  followUpSuggestions: string[];
+  model: string;
+  groundedCount: number;
+}

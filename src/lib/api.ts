@@ -1,0 +1,413 @@
+import { authClient } from "./auth-client";
+import type {
+  AdminAnalytics,
+  AiRecommendationResponse,
+  AppNotification,
+  AuditLogEntry,
+  Booking,
+  BookingStatus,
+  Category,
+  CateringPackage,
+  CustomerAnalytics,
+  EmbeddedMenuItem,
+  ManagerAnalytics,
+  PackageStatus,
+  PaginatedResult,
+  PaymentRecord,
+  Review,
+  UserProfile,
+  UserRole,
+  UserStatus,
+} from "./types";
+
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://localhost:5000";
+
+export class ApiError extends Error {
+  public readonly status: number;
+  public readonly code: string;
+
+  constructor(message: string, status: number, code = "API_ERROR") {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function getClientBearerToken(): Promise<string | null> {
+  if (typeof window === "undefined") {
+    return null;
+  }
+  try {
+    const result = await authClient.token();
+    return result.data?.token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+interface RequestOptions extends RequestInit {
+  auth?: boolean;
+  token?: string | null;
+}
+
+async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const { auth = false, token: explicitToken, headers: customHeaders, ...rest } = options;
+
+  const headers = new Headers(customHeaders);
+  if (!headers.has("Content-Type") && rest.body && !(rest.body instanceof FormData)) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  if (auth || explicitToken) {
+    const jwt = explicitToken ?? (await getClientBearerToken());
+    if (jwt) {
+      headers.set("Authorization", `Bearer ${jwt}`);
+    }
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...rest,
+    headers,
+    cache: "no-store",
+  });
+
+  const json = (await response.json().catch(() => null)) as {
+    success?: boolean;
+    data?: T;
+    error?: { code?: string; message?: string };
+  } | null;
+
+  if (!response.ok || !json?.success) {
+    throw new ApiError(
+      json?.error?.message || `Request failed (${response.status})`,
+      response.status,
+      json?.error?.code || "REQUEST_FAILED"
+    );
+  }
+
+  return json.data as T;
+}
+
+function buildQuery(params: Record<string, string | number | boolean | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") {
+      search.set(key, String(value));
+    }
+  }
+  const qs = search.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export const api = {
+  users: {
+    getMe: (token?: string | null) =>
+      apiRequest<UserProfile>("/api/users/me", { auth: true, token }),
+    updateMe: (payload: {
+      name?: string;
+      phone?: string;
+      businessName?: string;
+      image?: string | null;
+    }) =>
+      apiRequest<UserProfile>("/api/users/me", {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    listAdmin: (params: {
+      page?: number;
+      limit?: number;
+      role?: string;
+      status?: string;
+      search?: string;
+    } = {}) =>
+      apiRequest<PaginatedResult<UserProfile>>(
+        `/api/admin/users${buildQuery(params)}`,
+        { auth: true }
+      ),
+    updateRole: (userId: string, role: UserRole) =>
+      apiRequest<UserProfile>(`/api/admin/users/${userId}/role`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ role }),
+      }),
+    updateStatus: (userId: string, status: UserStatus) =>
+      apiRequest<UserProfile>(`/api/admin/users/${userId}/status`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ status }),
+      }),
+  },
+
+  categories: {
+    list: (includeInactive = false) =>
+      apiRequest<Category[]>(
+        `/api/categories${buildQuery({ includeInactive: includeInactive ? "true" : undefined })}`,
+        { auth: includeInactive }
+      ),
+    create: (payload: {
+      name: string;
+      description: string;
+      imageUrl?: string;
+      isActive?: boolean;
+    }) =>
+      apiRequest<Category>("/api/categories", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    update: (
+      id: string,
+      payload: Partial<{
+        name: string;
+        description: string;
+        imageUrl?: string;
+        isActive: boolean;
+      }>
+    ) =>
+      apiRequest<Category>(`/api/categories/${id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    remove: (id: string) =>
+      apiRequest<Category>(`/api/categories/${id}`, {
+        method: "DELETE",
+        auth: true,
+      }),
+  },
+
+  packages: {
+    search: (params: {
+      search?: string;
+      category?: string;
+      minPrice?: number;
+      maxPrice?: number;
+      eventType?: string;
+      dietary?: string;
+      sort?: "price_asc" | "price_desc" | "rating_desc" | "newest";
+      page?: number;
+      limit?: number;
+      includeAll?: boolean;
+      status?: PackageStatus;
+    } = {}) =>
+      apiRequest<PaginatedResult<CateringPackage>>(
+        `/api/packages${buildQuery(params)}`,
+        { auth: Boolean(params.includeAll) }
+      ),
+    getById: (id: string) => apiRequest<CateringPackage>(`/api/packages/${id}`),
+    listMine: (params: { page?: number; limit?: number; status?: string } = {}) =>
+      apiRequest<PaginatedResult<CateringPackage>>(
+        `/api/packages/manager/mine${buildQuery(params)}`,
+        { auth: true }
+      ),
+    create: (payload: {
+      categoryId: string;
+      title: string;
+      description: string;
+      coverImage: string;
+      galleryImages?: string[];
+      pricePerPerson: number;
+      minGuests: number;
+      maxGuests: number;
+      eventTypes: string[];
+      dietaryTags?: string[];
+      menuItems: EmbeddedMenuItem[];
+      status?: PackageStatus;
+    }) =>
+      apiRequest<CateringPackage>("/api/packages", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    update: (id: string, payload: Record<string, unknown>) =>
+      apiRequest<CateringPackage>(`/api/packages/${id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    remove: (id: string) =>
+      apiRequest<{ deleted: boolean; id: string }>(`/api/packages/${id}`, {
+        method: "DELETE",
+        auth: true,
+      }),
+  },
+
+  bookings: {
+    create: (payload: {
+      packageId: string;
+      eventDate: string;
+      eventTime: string;
+      eventType: string;
+      venueAddress: string;
+      guestCount: number;
+      specialNotes?: string;
+    }) =>
+      apiRequest<Booking>("/api/bookings", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    listMy: (params: { page?: number; limit?: number; status?: string } = {}) =>
+      apiRequest<PaginatedResult<Booking>>(`/api/bookings/my${buildQuery(params)}`, {
+        auth: true,
+      }),
+    listManager: (
+      params: { page?: number; limit?: number; status?: string; view?: string } = {}
+    ) =>
+      apiRequest<PaginatedResult<Booking>>(
+        `/api/bookings/manager${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listAdmin: (
+      params: {
+        page?: number;
+        limit?: number;
+        status?: string;
+        paymentStatus?: string;
+        search?: string;
+      } = {}
+    ) =>
+      apiRequest<PaginatedResult<Booking>>(
+        `/api/bookings/admin${buildQuery(params)}`,
+        { auth: true }
+      ),
+    updateStatus: (id: string, status: BookingStatus, note?: string) =>
+      apiRequest<Booking>(`/api/bookings/${id}/status`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ status, note }),
+      }),
+  },
+
+  payments: {
+    init: (bookingId: string) =>
+      apiRequest<{
+        tranId: string;
+        amount: number;
+        currency: string;
+        gatewayUrl: string;
+      }>("/api/payments/init", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({ bookingId }),
+      }),
+    listMy: (params: { page?: number; limit?: number } = {}) =>
+      apiRequest<PaginatedResult<PaymentRecord>>(
+        `/api/payments/my${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listManager: (params: { page?: number; limit?: number } = {}) =>
+      apiRequest<PaginatedResult<PaymentRecord>>(
+        `/api/payments/manager${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listAdmin: (params: { page?: number; limit?: number; status?: string } = {}) =>
+      apiRequest<PaginatedResult<PaymentRecord>>(
+        `/api/payments/admin${buildQuery(params)}`,
+        { auth: true }
+      ),
+  },
+
+  reviews: {
+    listByPackage: (packageId: string, page = 1) =>
+      apiRequest<PaginatedResult<Review>>(
+        `/api/reviews/package/${packageId}?page=${page}`
+      ),
+    create: (payload: { bookingId: string; rating: number; comment: string }) =>
+      apiRequest<Review>("/api/reviews", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  notifications: {
+    list: (params: { page?: number; limit?: number; unreadOnly?: boolean } = {}) =>
+      apiRequest<PaginatedResult<AppNotification> & { unreadCount: number }>(
+        `/api/notifications${buildQuery(params)}`,
+        { auth: true }
+      ),
+    markRead: (id: string) =>
+      apiRequest<AppNotification>(`/api/notifications/${id}/read`, {
+        method: "PATCH",
+        auth: true,
+      }),
+    markAllRead: () =>
+      apiRequest<{ modifiedCount: number }>("/api/notifications/read-all", {
+        method: "PATCH",
+        auth: true,
+      }),
+  },
+
+  analytics: {
+    customer: () =>
+      apiRequest<CustomerAnalytics>("/api/analytics/customer", { auth: true }),
+    manager: () =>
+      apiRequest<ManagerAnalytics>("/api/analytics/manager", { auth: true }),
+    admin: () =>
+      apiRequest<AdminAnalytics>("/api/analytics/admin", { auth: true }),
+  },
+
+  ai: {
+    recommend: (payload: {
+      message: string;
+      eventType?: string;
+      guestCount?: number;
+      budgetTotal?: number;
+      budgetPerPerson?: number;
+      dietaryPreferences?: string[];
+    }) =>
+      apiRequest<AiRecommendationResponse>("/api/ai/recommend", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+  },
+
+  uploads: {
+    getSignature: (folder: "caterpro/packages" | "caterpro/avatars" | "caterpro/categories") =>
+      apiRequest<{
+        timestamp: number;
+        signature: string;
+        folder: string;
+        cloudName: string;
+        apiKey: string;
+      }>("/api/uploads/signature", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify({ folder }),
+      }),
+  },
+
+  auditLogs: {
+    list: (params: { page?: number; limit?: number; targetType?: string } = {}) =>
+      apiRequest<PaginatedResult<AuditLogEntry>>(
+        `/api/admin/audit-logs${buildQuery(params)}`,
+        { auth: true }
+      ),
+  },
+};
+
+export async function uploadImageToCloudinary(
+  file: File,
+  folder: "caterpro/packages" | "caterpro/avatars" | "caterpro/categories" = "caterpro/packages"
+): Promise<string> {
+  const sig = await api.uploads.getSignature(folder);
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("api_key", sig.apiKey);
+  formData.append("timestamp", String(sig.timestamp));
+  formData.append("signature", sig.signature);
+  formData.append("folder", sig.folder);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${sig.cloudName}/image/upload`,
+    { method: "POST", body: formData }
+  );
+  if (!res.ok) {
+    throw new Error("Cloudinary image upload failed");
+  }
+  const data = (await res.json()) as { secure_url: string };
+  return data.secure_url;
+}
