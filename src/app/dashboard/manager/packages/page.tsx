@@ -1,0 +1,577 @@
+"use client";
+
+import { Plus, Trash2, Upload } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { api, uploadImageToCloudinary } from "@/lib/api";
+import { formatBDT } from "@/lib/format";
+import type {
+  Category,
+  CateringPackage,
+  EmbeddedMenuItem,
+  MenuCourse,
+  PackageStatus,
+} from "@/lib/types";
+
+const EMPTY_MENU_ITEM = (): EmbeddedMenuItem => ({
+  name: "",
+  description: "",
+  course: "main",
+  dietaryTags: ["halal"],
+  isSignature: false,
+});
+
+export default function ManagerPackagesPage() {
+  const { showToast } = useToast();
+  const [packages, setPackages] = useState<CateringPackage[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingPkg, setEditingPkg] = useState<CateringPackage | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+
+  // Form states
+  const [title, setTitle] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [description, setDescription] = useState("");
+  const [coverImage, setCoverImage] = useState(
+    "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
+  );
+  const [pricePerPerson, setPricePerPerson] = useState(1200);
+  const [minGuests, setMinGuests] = useState(50);
+  const [maxGuests, setMaxGuests] = useState(500);
+  const [eventTypesText, setEventTypesText] = useState("wedding, corporate");
+  const [dietaryTagsText, setDietaryTagsText] = useState("halal");
+  const [status, setStatus] = useState<PackageStatus>("published");
+  const [menuItems, setMenuItems] = useState<EmbeddedMenuItem[]>([
+    EMPTY_MENU_ITEM(),
+  ]);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [pkgRes, catRes] = await Promise.all([
+        api.packages.listMine({ limit: 50 }),
+        api.categories.list(),
+      ]);
+      setPackages(pkgRes.items);
+      setCategories(catRes);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to load packages",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [showToast]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api.packages.listMine({ limit: 50 }),
+      api.categories.list(),
+    ])
+      .then(([pkgRes, catRes]) => {
+        if (!active) return;
+        setPackages(pkgRes.items);
+        setCategories(catRes);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(
+            err instanceof Error ? err.message : "Failed to load packages",
+            "error"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
+
+  const openCreateModal = () => {
+    setEditingPkg(null);
+    setTitle("");
+    setCategoryId(categories[0]?._id || "");
+    setDescription("");
+    setCoverImage(
+      "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
+    );
+    setPricePerPerson(1200);
+    setMinGuests(50);
+    setMaxGuests(500);
+    setEventTypesText("wedding, corporate");
+    setDietaryTagsText("halal");
+    setStatus("published");
+    setMenuItems([EMPTY_MENU_ITEM()]);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (pkg: CateringPackage) => {
+    setEditingPkg(pkg);
+    setTitle(pkg.title);
+    setCategoryId(pkg.categoryId);
+    setDescription(pkg.description);
+    setCoverImage(pkg.coverImage);
+    setPricePerPerson(pkg.pricePerPerson);
+    setMinGuests(pkg.minGuests);
+    setMaxGuests(pkg.maxGuests);
+    setEventTypesText(pkg.eventTypes.join(", "));
+    setDietaryTagsText(pkg.dietaryTags.join(", "));
+    setStatus(pkg.status);
+    setMenuItems(
+      pkg.menuItems.length > 0 ? pkg.menuItems : [EMPTY_MENU_ITEM()]
+    );
+    setModalOpen(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const url = await uploadImageToCloudinary(file, "caterpro/packages");
+      setCoverImage(url);
+      showToast("Cover image uploaded to Cloudinary", "success");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Cloudinary upload failed",
+        "error"
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        categoryId,
+        title,
+        description,
+        coverImage,
+        pricePerPerson: Number(pricePerPerson),
+        minGuests: Number(minGuests),
+        maxGuests: Number(maxGuests),
+        eventTypes: eventTypesText
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+        dietaryTags: dietaryTagsText
+          .split(",")
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean),
+        menuItems,
+        status,
+      };
+
+      if (editingPkg) {
+        await api.packages.update(editingPkg._id, payload);
+        showToast("Package updated", "success");
+      } else {
+        await api.packages.create(payload);
+        showToast("Package created", "success");
+      }
+      setModalOpen(false);
+      await loadData();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to save package",
+        "error"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    try {
+      await api.packages.remove(id);
+      showToast("Package deleted", "success");
+      await loadData();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Unable to delete package",
+        "error"
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-stone-900">
+            Packages &amp; Embedded Menus
+          </h1>
+          <p className="text-sm text-stone-500">
+            Create fixed per-person catering packages with multi-course menus.
+          </p>
+        </div>
+        <Button onClick={openCreateModal}>
+          <Plus className="h-4 w-4" />
+          New Package
+        </Button>
+      </div>
+
+      {loading ? (
+        <div className="h-64 animate-pulse rounded-2xl bg-white" />
+      ) : packages.length === 0 ? (
+        <EmptyState
+          title="No packages created yet"
+          description="Create your first catering package with embedded menu courses."
+          action={<Button onClick={openCreateModal}>Create Package</Button>}
+        />
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {packages.map((pkg) => (
+            <Card key={pkg._id} className="overflow-hidden">
+              <div className="flex flex-col sm:flex-row">
+                <img
+                  src={pkg.coverImage}
+                  alt={pkg.title}
+                  className="h-44 w-full object-cover sm:h-auto sm:w-40"
+                />
+                <div className="flex flex-1 flex-col justify-between p-5">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge tone="amber">{pkg.categoryName || "Catering"}</Badge>
+                      <Badge
+                        tone={
+                          pkg.status === "published"
+                            ? "emerald"
+                            : pkg.status === "draft"
+                              ? "amber"
+                              : "neutral"
+                        }
+                      >
+                        {pkg.status}
+                      </Badge>
+                    </div>
+                    <h3 className="mt-2 font-bold text-stone-900">{pkg.title}</h3>
+                    <p className="mt-1 text-xs text-stone-500">
+                      {formatBDT(pkg.pricePerPerson)} / person · {pkg.minGuests}–
+                      {pkg.maxGuests} guests · {pkg.menuItems.length} menu items
+                    </p>
+                  </div>
+
+                  <div className="mt-4 flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => openEditModal(pkg)}
+                    >
+                      Edit Package &amp; Menu
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void handleDelete(pkg._id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-rose-600" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Modal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title={editingPkg ? "Edit Catering Package" : "Create Catering Package"}
+        maxWidth="max-w-3xl"
+      >
+        <form onSubmit={handleSave} className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Package Title
+              </label>
+              <input
+                type="text"
+                required
+                minLength={3}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Category
+              </label>
+              <select
+                required
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              >
+                <option value="">Select category</option>
+                {categories.map((c) => (
+                  <option key={c._id} value={c._id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Description
+            </label>
+            <textarea
+              required
+              minLength={10}
+              rows={3}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Price / Person (BDT)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={pricePerPerson}
+                onChange={(e) => setPricePerPerson(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Min Guests
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={minGuests}
+                onChange={(e) => setMinGuests(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Max Guests
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={maxGuests}
+                onChange={(e) => setMaxGuests(Number(e.target.value))}
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Event Types
+              </label>
+              <input
+                type="text"
+                required
+                value={eventTypesText}
+                onChange={(e) => setEventTypesText(e.target.value)}
+                placeholder="wedding, corporate"
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Dietary Tags
+              </label>
+              <input
+                type="text"
+                value={dietaryTagsText}
+                onChange={(e) => setDietaryTagsText(e.target.value)}
+                placeholder="halal, vegetarian"
+                className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Status
+              </label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as PackageStatus)}
+                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              >
+                <option value="published">Published</option>
+                <option value="draft">Draft</option>
+                <option value="archived">Archived</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Cover Image URL or Cloudinary Upload
+            </label>
+            <div className="mt-1 flex gap-2">
+              <input
+                type="url"
+                required
+                value={coverImage}
+                onChange={(e) => setCoverImage(e.target.value)}
+                className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                <Upload className="h-3.5 w-3.5" />
+                {uploading ? "Uploading..." : "Upload"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleImageUpload}
+                />
+              </label>
+            </div>
+          </div>
+
+          {/* Embedded Menu Items Builder */}
+          <div className="border-t border-stone-200 pt-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-stone-900">
+                Embedded Menu Items ({menuItems.length})
+              </h3>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setMenuItems((prev) => [...prev, EMPTY_MENU_ITEM()])
+                }
+              >
+                <Plus className="h-3.5 w-3.5" /> Add Dish
+              </Button>
+            </div>
+
+            <div className="mt-3 space-y-3">
+              {menuItems.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-stone-200 bg-stone-50 p-3.5 space-y-3"
+                >
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <input
+                      type="text"
+                      required
+                      placeholder="Dish name"
+                      value={item.name}
+                      onChange={(e) => {
+                        const copy = [...menuItems];
+                        copy[idx] = { ...item, name: e.target.value };
+                        setMenuItems(copy);
+                      }}
+                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm sm:col-span-2"
+                    />
+                    <select
+                      value={item.course}
+                      onChange={(e) => {
+                        const copy = [...menuItems];
+                        copy[idx] = {
+                          ...item,
+                          course: e.target.value as MenuCourse,
+                        };
+                        setMenuItems(copy);
+                      }}
+                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                    >
+                      <option value="starter">Starter</option>
+                      <option value="main">Main</option>
+                      <option value="side">Side</option>
+                      <option value="dessert">Dessert</option>
+                      <option value="beverage">Beverage</option>
+                    </select>
+                  </div>
+
+                  <input
+                    type="text"
+                    required
+                    placeholder="Dish description"
+                    value={item.description}
+                    onChange={(e) => {
+                      const copy = [...menuItems];
+                      copy[idx] = { ...item, description: e.target.value };
+                      setMenuItems(copy);
+                    }}
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
+                      <input
+                        type="checkbox"
+                        checked={item.isSignature}
+                        onChange={(e) => {
+                          const copy = [...menuItems];
+                          copy[idx] = { ...item, isSignature: e.target.checked };
+                          setMenuItems(copy);
+                        }}
+                      />
+                      Signature Dish
+                    </label>
+                    {menuItems.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMenuItems((prev) =>
+                            prev.filter((_, i) => i !== idx)
+                          )
+                        }
+                        className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setModalOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" loading={saving}>
+              {editingPkg ? "Save Changes" : "Publish Package"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
