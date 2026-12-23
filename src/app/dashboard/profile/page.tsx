@@ -1,12 +1,14 @@
 "use client";
 
-import { Upload } from "lucide-react";
+import { ArrowRight, ChefHat, Upload } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { api, uploadImageToCloudinary } from "@/lib/api";
-import type { UserProfile } from "@/lib/types";
+import type { ManagerApplication, UserProfile } from "@/lib/types";
 
 export default function ProfilePage() {
   const { showToast } = useToast();
@@ -22,6 +24,7 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadingBiz, setUploadingBiz] = useState(false);
+  const [latestApp, setLatestApp] = useState<ManagerApplication | null>(null);
 
   useEffect(() => {
     api.users
@@ -35,6 +38,12 @@ export default function ProfilePage() {
         setBusinessDescription(data.businessDescription || "");
         setBusinessAddress(data.businessAddress || "");
         setBusinessImage(data.businessImage || "");
+        if (data.role === "customer") {
+          api.managerApplications
+            .getMine()
+            .then((res) => setLatestApp(res.latest))
+            .catch(() => {});
+        }
       })
       .catch((err) => {
         showToast(
@@ -287,6 +296,48 @@ export default function ProfilePage() {
           </Button>
         </form>
       </Card>
+
+      {profile?.role === "customer" && (
+        <Card className="p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5 max-w-2xl">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+                <ChefHat className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="font-serif text-lg font-bold text-stone-900">
+                    Switch to a Catering Manager Account
+                  </h2>
+                  {latestApp?.status === "pending" && (
+                    <Badge tone="amber">Application Under Review</Badge>
+                  )}
+                  {latestApp?.status === "rejected" && (
+                    <Badge tone="rose">Needs Revision</Badge>
+                  )}
+                </div>
+                <p className="mt-1 text-sm text-stone-600">
+                  {latestApp?.status === "pending"
+                    ? `Your application for "${latestApp.businessName}" is waiting for Admin approval. You will be notified as soon as it is reviewed.`
+                    : latestApp?.status === "rejected"
+                      ? `Your previous application was declined. Reason: "${latestApp.adminMessage || "See details"}". You can update your answers and re-apply.`
+                      : "Run a catering business? Answer a few short verification questions so an administrator can review and upgrade your account."}
+                </p>
+              </div>
+            </div>
+            <Link href="/dashboard/customer/become-manager">
+              <Button variant={latestApp?.status === "pending" ? "outline" : "primary"}>
+                {latestApp?.status === "pending"
+                  ? "View Application Status"
+                  : latestApp?.status === "rejected"
+                    ? "Update & Re-Apply"
+                    : "Apply as Manager"}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

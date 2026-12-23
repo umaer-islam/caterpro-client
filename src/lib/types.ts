@@ -248,3 +248,44 @@ export interface AiRecommendationResponse {
   model: string;
   groundedCount: number;
 }
+
+export type ManagerApplicationStatus = "pending" | "approved" | "rejected";
+
+export interface ManagerApplication {
+  _id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  businessName: string;
+  businessPhone: string;
+  businessAddress: string;
+  serviceAreas: string;
+  yearsExperience: number;
+  maxGuestCapacity: number;
+  specialties: string[];
+  hygieneCertified: boolean;
+  whyJoin: string;
+  sampleMenuHighlight: string;
+  portfolioUrl?: string;
+  status: ManagerApplicationStatus;
+  reviewedBy?: string;
+  reviewedByName?: string;
+  reviewedAt?: string;
+  adminMessage?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ManagerApplicationPayload {
+  businessName: string;
+  businessPhone: string;
+  businessAddress: string;
+  serviceAreas: string;
+  yearsExperience: number;
+  maxGuestCapacity: number;
+  specialties: string[];
+  hygieneCertified: boolean;
+  whyJoin: string;
+  sampleMenuHighlight: string;
+  portfolioUrl?: string;
+}

@@ -1,7 +1,18 @@
 "use client";
 
-import { ChefHat, Package, Plus, Search } from "lucide-react";
+import {
+  CheckCircle2,
+  ChefHat,
+  ExternalLink,
+  Package,
+  Plus,
+  Search,
+  ShieldCheck,
+  XCircle,
+} from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { PillTabs } from "@/components/motion-brew/pill-tabs";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -9,16 +20,38 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
-import { formatBDT, formatDate } from "@/lib/format";
+import { formatBDT, formatDate, formatDateTime } from "@/lib/format";
 import type {
   Booking,
   CateringPackage,
+  ManagerApplication,
+  ManagerApplicationStatus,
   UserProfile,
   UserStatus,
 } from "@/lib/types";
 
 export default function AdminManagersPage() {
   const { showToast } = useToast();
+  const searchParams = useSearchParams();
+  const initialTab =
+    searchParams.get("tab") === "applications" ? "applications" : "managers";
+  const [activeTab, setActiveTab] = useState<"managers" | "applications">(
+    initialTab
+  );
+  const [appStatusFilter, setAppStatusFilter] = useState<
+    ManagerApplicationStatus | "all"
+  >("pending");
+  const [applications, setApplications] = useState<ManagerApplication[]>([]);
+  const [pendingCount, setPendingCount] = useState(0);
+  const [appsLoading, setAppsLoading] = useState(false);
+
+  const [reviewTarget, setReviewTarget] = useState<{
+    app: ManagerApplication;
+    decision: "approved" | "rejected";
+  } | null>(null);
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+
   const [managers, setManagers] = useState<UserProfile[]>([]);
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [search, setSearch] = useState("");
@@ -146,6 +179,93 @@ export default function AdminManagersPage() {
     }
   };
 
+  const loadApplications = useCallback(async () => {
+    setAppsLoading(true);
+    try {
+      const res = await api.managerApplications.listAdmin({
+        status: appStatusFilter === "all" ? undefined : appStatusFilter,
+        search: search || undefined,
+        limit: 50,
+      });
+      setApplications(res.items);
+      setPendingCount(res.pendingCount);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to load applications",
+        "error"
+      );
+    } finally {
+      setAppsLoading(false);
+    }
+  }, [appStatusFilter, search, showToast]);
+
+  useEffect(() => {
+    let active = true;
+    api.managerApplications
+      .listAdmin({
+        status: appStatusFilter === "all" ? undefined : appStatusFilter,
+        search: search || undefined,
+        limit: 50,
+      })
+      .then((res) => {
+        if (!active) return;
+        setApplications(res.items);
+        setPendingCount(res.pendingCount);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(
+            err instanceof Error ? err.message : "Failed to load applications",
+            "error"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setAppsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [appStatusFilter, search, showToast]);
+
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!reviewTarget) return;
+    if (
+      reviewTarget.decision === "rejected" &&
+      reviewMessage.trim().length < 5
+    ) {
+      showToast(
+        "Please provide a clear reason (at least 5 characters) when rejecting.",
+        "error"
+      );
+      return;
+    }
+    setReviewSubmitting(true);
+    try {
+      await api.managerApplications.review(reviewTarget.app._id, {
+        decision: reviewTarget.decision,
+        message: reviewMessage.trim() || undefined,
+      });
+      showToast(
+        reviewTarget.decision === "approved"
+          ? `Approved "${reviewTarget.app.businessName}" as Catering Manager.`
+          : `Rejected "${reviewTarget.app.businessName}" and notified applicant.`,
+        "success"
+      );
+      setReviewTarget(null);
+      setReviewMessage("");
+      await Promise.all([loadApplications(), loadManagers()]);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to submit review",
+        "error"
+      );
+    } finally {
+      setReviewSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -154,8 +274,8 @@ export default function AdminManagersPage() {
             Manage Catering Managers
           </h1>
           <p className="text-sm text-stone-500">
-            Authorize new catering managers, review business details, toggle
-            account status, and inspect associated packages &amp; bookings.
+            Review incoming manager applications, authorize catering partners,
+            and inspect associated packages &amp; bookings.
           </p>
         </div>
         <Button onClick={() => setPromoteOpen(true)}>
@@ -164,18 +284,188 @@ export default function AdminManagersPage() {
         </Button>
       </div>
 
-      <div className="relative max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
-        <input
-          type="text"
-          placeholder="Search managers by name, email, or business..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <PillTabs
+          tabs={[
+            { id: "managers", label: "Active Managers", badge: managers.length },
+            { id: "applications", label: "Applications", badge: pendingCount },
+          ]}
+          value={activeTab}
+          onValueChange={(id) =>
+            setActiveTab(id as "managers" | "applications")
+          }
+          label="Manager views"
+          className="bg-stone-200/70 shadow-[0_8px_24px_-14px_rgba(28,25,23,0.16)]"
         />
+
+        <div className="relative w-full max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+          <input
+            type="text"
+            placeholder={
+              activeTab === "applications"
+                ? "Search applicants or businesses..."
+                : "Search managers by name, email, or business..."
+            }
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
+          />
+        </div>
       </div>
 
-      {loading ? (
+      {activeTab === "applications" ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {(["pending", "approved", "rejected", "all"] as const).map(
+              (st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setAppStatusFilter(st)}
+                  className={`rounded-full border px-3.5 py-1 text-xs font-semibold capitalize transition cursor-pointer ${
+                    appStatusFilter === st
+                      ? "border-amber-700 bg-amber-700 text-white"
+                      : "border-stone-300 bg-white text-stone-600 hover:border-amber-400"
+                  }`}
+                >
+                  {st}
+                </button>
+              )
+            )}
+          </div>
+
+          {appsLoading ? (
+            <div className="h-56 animate-pulse rounded-2xl bg-white" />
+          ) : applications.length === 0 ? (
+            <EmptyState
+              icon={<ChefHat className="h-6 w-6" />}
+              title={`No ${appStatusFilter === "all" ? "" : appStatusFilter} manager applications`}
+              description="When customers submit the Become a Manager form, their applications will appear here for review."
+            />
+          ) : (
+            <div className="grid gap-4">
+              {applications.map((app) => (
+                <Card key={app._id} className="p-6 space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="font-serif text-lg font-bold text-stone-900">
+                          {app.businessName}
+                        </h3>
+                        <Badge
+                          tone={
+                            app.status === "approved"
+                              ? "emerald"
+                              : app.status === "rejected"
+                                ? "rose"
+                                : "amber"
+                          }
+                        >
+                          {app.status}
+                        </Badge>
+                        {app.hygieneCertified && (
+                          <Badge tone="emerald">
+                            <ShieldCheck className="h-3 w-3" />
+                            Hygiene Certified
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-stone-500">
+                        Applicant: <strong>{app.userName}</strong> ({app.userEmail}) •{" "}
+                        {app.businessPhone} • Applied {formatDateTime(app.createdAt)}
+                      </p>
+                      <p className="mt-0.5 text-xs text-stone-600">
+                        {app.businessAddress} • Serves: {app.serviceAreas}
+                      </p>
+                    </div>
+                    <div className="text-right text-xs text-stone-600">
+                      <p className="font-bold text-stone-900">
+                        {app.yearsExperience} yrs exp
+                      </p>
+                      <p>Up to {app.maxGuestCapacity} guests</p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {app.specialties.map((s) => (
+                      <span
+                        key={s}
+                        className="rounded-full bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="grid gap-3 md:grid-cols-2 rounded-xl bg-stone-50 p-4 text-xs">
+                    <div>
+                      <p className="font-bold uppercase tracking-wide text-stone-500">
+                        Kitchen &amp; Motivation
+                      </p>
+                      <p className="mt-1 leading-relaxed text-stone-700">
+                        {app.whyJoin}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-bold uppercase tracking-wide text-stone-500">
+                        Signature Dishes / Strengths
+                      </p>
+                      <p className="mt-1 leading-relaxed text-stone-700">
+                        {app.sampleMenuHighlight}
+                      </p>
+                      {app.portfolioUrl && (
+                        <a
+                          href={app.portfolioUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 font-semibold text-amber-800 hover:underline"
+                        >
+                          View Portfolio <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {app.adminMessage && app.status !== "pending" && (
+                    <div className="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs text-stone-700">
+                      <strong>Admin Decision Note:</strong> {app.adminMessage}
+                      {app.reviewedByName ? ` — ${app.reviewedByName}` : ""}
+                    </div>
+                  )}
+
+                  {app.status === "pending" && (
+                    <div className="flex flex-wrap justify-end gap-2 border-t border-stone-100 pt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="border-rose-200 text-rose-700 hover:bg-rose-50"
+                        onClick={() => {
+                          setReviewTarget({ app, decision: "rejected" });
+                          setReviewMessage("");
+                        }}
+                      >
+                        <XCircle className="h-4 w-4" />
+                        Reject with Reason
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setReviewTarget({ app, decision: "approved" });
+                          setReviewMessage("");
+                        }}
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        Approve as Manager
+                      </Button>
+                    </div>
+                  )}
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+      ) : loading ? (
         <div className="h-56 animate-pulse rounded-2xl bg-white" />
       ) : managers.length === 0 ? (
         <EmptyState
@@ -239,6 +529,72 @@ export default function AdminManagersPage() {
           ))}
         </div>
       )}
+
+      {/* Approve / Reject Application Modal */}
+      <Modal
+        open={Boolean(reviewTarget)}
+        onClose={() => {
+          setReviewTarget(null);
+          setReviewMessage("");
+        }}
+        title={
+          reviewTarget?.decision === "approved"
+            ? `Approve "${reviewTarget.app.businessName}"?`
+            : `Reject "${reviewTarget?.app.businessName}"`
+        }
+        description={
+          reviewTarget?.decision === "approved"
+            ? "This upgrades the applicant's role to Catering Manager and copies their business profile."
+            : "Explain clearly why the application is rejected so the applicant can revise and re-apply."
+        }
+      >
+        <form onSubmit={handleReviewSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              {reviewTarget?.decision === "approved"
+                ? "Welcome Message (Optional)"
+                : "Rejection Reason / Feedback *"}
+            </label>
+            <textarea
+              rows={4}
+              required={reviewTarget?.decision === "rejected"}
+              minLength={reviewTarget?.decision === "rejected" ? 5 : 0}
+              maxLength={600}
+              value={reviewMessage}
+              onChange={(e) => setReviewMessage(e.target.value)}
+              placeholder={
+                reviewTarget?.decision === "approved"
+                  ? "Welcome aboard! You can now publish catering packages and manage bookings."
+                  : "e.g. Please provide a verifiable kitchen address and food-safety details before re-applying."
+              }
+              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                setReviewTarget(null);
+                setReviewMessage("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant={
+                reviewTarget?.decision === "rejected" ? "danger" : "primary"
+              }
+              loading={reviewSubmitting}
+            >
+              {reviewTarget?.decision === "approved"
+                ? "Confirm Approval"
+                : "Send Rejection"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Authorize Manager Modal */}
       <Modal

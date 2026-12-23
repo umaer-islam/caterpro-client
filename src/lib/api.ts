@@ -11,6 +11,9 @@ import type {
   CustomerAnalytics,
   EmbeddedMenuItem,
   ManagerAnalytics,
+  ManagerApplication,
+  ManagerApplicationPayload,
+  ManagerApplicationStatus,
   PackageStatus,
   PaginatedResult,
   PaymentRecord,
@@ -443,6 +446,45 @@ export const api = {
       apiRequest<PaginatedResult<AuditLogEntry>>(
         `/api/admin/audit-logs${buildQuery(params)}`,
         { auth: true }
+      ),
+  },
+
+  managerApplications: {
+    submit: (payload: ManagerApplicationPayload) =>
+      apiRequest<ManagerApplication>("/api/manager-applications", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    getMine: () =>
+      apiRequest<{
+        latest: ManagerApplication | null;
+        history: ManagerApplication[];
+      }>("/api/manager-applications/me", { auth: true }),
+    listAdmin: (
+      params: {
+        page?: number;
+        limit?: number;
+        status?: ManagerApplicationStatus;
+        search?: string;
+      } = {}
+    ) =>
+      apiRequest<
+        PaginatedResult<ManagerApplication> & { pendingCount: number }
+      >(`/api/admin/manager-applications${buildQuery(params)}`, {
+        auth: true,
+      }),
+    review: (
+      id: string,
+      payload: { decision: "approved" | "rejected"; message?: string }
+    ) =>
+      apiRequest<ManagerApplication>(
+        `/api/admin/manager-applications/${id}/review`,
+        {
+          method: "PATCH",
+          auth: true,
+          body: JSON.stringify(payload),
+        }
       ),
   },
 };
