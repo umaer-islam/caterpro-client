@@ -3,6 +3,8 @@
 import { Bot, Send, Sparkles, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { ShimmerText } from "@/components/motion-brew/shimmer-text";
+import ShinyText from "@/components/react-bits/ShinyText";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
 import type { AiRecommendationResponse, GroundedAiPackage } from "@/lib/types";
@@ -199,10 +201,20 @@ export function CaterProAssistant() {
               </p>
             </div>
           </div>
-          <Badge tone="emerald">No invented pricing</Badge>
+          <Badge tone="emerald">
+            <ShinyText
+              text="No invented pricing"
+              color="#047857"
+              shineColor="#6ee7b7"
+              speed={3}
+            />
+          </Badge>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-6 max-h-[540px]">
+        <div
+          data-lenis-prevent
+          className="flex-1 space-y-5 overflow-y-auto p-6 max-h-[540px]"
+        >
           {turns.map((turn, idx) => (
             <div
               key={idx}
@@ -277,9 +289,13 @@ export function CaterProAssistant() {
           ))}
 
           {loading && (
-            <div className="flex items-center gap-2 text-sm text-stone-500">
+            <div className="flex items-center gap-2.5 text-sm text-stone-500">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-700 border-t-transparent" />
-              Checking live catering catalog with CaterPro Assistant...
+              <ShimmerText
+                text="Checking live catering catalog with CaterPro Assistant..."
+                duration={1.6}
+                className="font-medium [--shimmer-base:#78716c] [--shimmer-shine:#b45309]"
+              />
             </div>
           )}
 

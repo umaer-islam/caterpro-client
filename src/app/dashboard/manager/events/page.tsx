@@ -4,6 +4,7 @@ import { ArrowRight, CalendarClock, MapPin, User } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BookingStatusStepper } from "@/components/bookings/BookingStatusStepper";
+import { PillTabs } from "@/components/motion-brew/pill-tabs";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -94,19 +95,24 @@ export default function ManagerEventsPage() {
     return true;
   });
 
-  const tabs: Array<{ key: EventFilter; label: string }> = [
-    { key: "all", label: `All (${events.length})` },
+  const pillTabs = [
+    { id: "all", label: "All", badge: events.length },
     {
-      key: "upcoming",
-      label: `Upcoming (${events.filter((e) => e.status === "Confirmed").length})`,
+      id: "upcoming",
+      label: "Upcoming",
+      badge: events.filter((e) => e.status === "Confirmed").length,
     },
     {
-      key: "ongoing",
-      label: `Ongoing (${events.filter((e) => e.status === "Preparation" || e.status === "In Progress").length})`,
+      id: "ongoing",
+      label: "Ongoing",
+      badge: events.filter(
+        (e) => e.status === "Preparation" || e.status === "In Progress"
+      ).length,
     },
     {
-      key: "completed",
-      label: `Completed (${events.filter((e) => e.status === "Completed").length})`,
+      id: "completed",
+      label: "Completed",
+      badge: events.filter((e) => e.status === "Completed").length,
     },
   ];
 
@@ -123,22 +129,13 @@ export default function ManagerEventsPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 rounded-xl border border-stone-200 bg-white p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilter(tab.key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                filter === tab.key
-                  ? "bg-amber-700 text-white"
-                  : "text-stone-600 hover:bg-stone-100"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        <PillTabs
+          tabs={pillTabs}
+          value={filter}
+          onValueChange={(id) => setFilter(id as EventFilter)}
+          label="Filter confirmed events"
+          className="bg-stone-200/70 shadow-[0_8px_24px_-14px_rgba(28,25,23,0.16)]"
+        />
       </div>
 
       {loading ? (

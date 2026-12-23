@@ -10,6 +10,7 @@ import {
   Send,
 } from "lucide-react";
 import { useState } from "react";
+import { BlurAccordion } from "@/components/motion-brew/blur-accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -236,15 +237,16 @@ export default function ContactPage() {
               Frequently Asked Questions
             </h2>
           </div>
-          <div className="mt-5 grid gap-5 md:grid-cols-3">
-            {faqs.map((faq) => (
-              <Card key={faq.q} className="p-5">
-                <h3 className="text-sm font-bold text-stone-900">{faq.q}</h3>
-                <p className="mt-2 text-xs leading-relaxed text-stone-600">
-                  {faq.a}
-                </p>
-              </Card>
-            ))}
+          <div className="mt-5">
+            <BlurAccordion
+              defaultOpen={["faq-0"]}
+              items={faqs.map((faq, idx) => ({
+                id: `faq-${idx}`,
+                title: faq.q,
+                content: faq.a,
+              }))}
+              className="max-w-none shadow-[0_14px_36px_-18px_rgba(28,25,23,0.14)] border-stone-200 bg-white"
+            />
           </div>
         </div>
       </div>

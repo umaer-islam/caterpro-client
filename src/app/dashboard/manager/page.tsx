@@ -16,6 +16,7 @@ import {
   MonthlyRevenueChart,
   StatusDistributionChart,
 } from "@/components/charts/AnalyticsCharts";
+import CountUp from "@/components/react-bits/CountUp";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -74,7 +75,7 @@ export default function ManagerOverviewPage() {
             <Package className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.totalPackages ?? 0}
+            <CountUp to={analytics?.totalPackages ?? 0} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -86,7 +87,7 @@ export default function ManagerOverviewPage() {
             <Clock className="h-5 w-5 text-amber-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-amber-700">
-            {countByStatus("Pending")}
+            <CountUp to={countByStatus("Pending")} duration={0.9} trigger="load" />
           </p>
           <p className="mt-1 text-xs text-stone-500">
             {analytics?.totalBookings ?? 0} total bookings overall
@@ -101,7 +102,7 @@ export default function ManagerOverviewPage() {
             <CheckCircle2 className="h-5 w-5 text-blue-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-blue-700">
-            {countByStatus("Confirmed")}
+            <CountUp to={countByStatus("Confirmed")} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -113,7 +114,7 @@ export default function ManagerOverviewPage() {
             <PartyPopper className="h-5 w-5 text-emerald-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-emerald-700">
-            {countByStatus("Completed")}
+            <CountUp to={countByStatus("Completed")} duration={0.9} trigger="load" />
           </p>
         </Card>
 

@@ -14,6 +14,7 @@ import {
   MonthlyRevenueChart,
   StatusDistributionChart,
 } from "@/components/charts/AnalyticsCharts";
+import CountUp from "@/components/react-bits/CountUp";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
@@ -61,7 +62,7 @@ export default function AdminOverviewPage() {
             <Users className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.usersByRole?.customer ?? 0}
+            <CountUp to={analytics?.usersByRole?.customer ?? 0} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -73,7 +74,7 @@ export default function AdminOverviewPage() {
             <ChefHat className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.usersByRole?.manager ?? 0}
+            <CountUp to={analytics?.usersByRole?.manager ?? 0} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -85,7 +86,7 @@ export default function AdminOverviewPage() {
             <Package className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.totalPackages ?? 0}
+            <CountUp to={analytics?.totalPackages ?? 0} duration={0.9} trigger="load" />
           </p>
           <p className="mt-1 text-xs text-stone-500">
             Across {analytics?.totalCategories ?? 0} categories
@@ -100,7 +101,7 @@ export default function AdminOverviewPage() {
             <CalendarCheck className="h-5 w-5 text-blue-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.totalBookings ?? 0}
+            <CountUp to={analytics?.totalBookings ?? 0} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -112,7 +113,7 @@ export default function AdminOverviewPage() {
             <PartyPopper className="h-5 w-5 text-emerald-600" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-emerald-700">
-            {completedEvents}
+            <CountUp to={completedEvents} duration={0.9} trigger="load" />
           </p>
           <p className="mt-1 text-xs text-stone-500">
             {analytics?.completedAwaitingPaymentCount ?? 0} awaiting payment (

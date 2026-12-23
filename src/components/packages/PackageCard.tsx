@@ -1,11 +1,9 @@
 import { ArrowRight, Star, Users, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
+import GlareHover from "@/components/react-bits/GlareHover";
 import { formatBDT } from "@/lib/format";
 import type { CateringPackage } from "@/lib/types";
 import { Badge } from "../ui/Badge";
-
-const FALLBACK_IMAGE =
-  "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1000&q=80";
 
 export function PackageCard({ pkg }: { pkg: CateringPackage }) {
   const signatureItems = pkg.menuItems.slice(0, 3);
@@ -16,18 +14,36 @@ export function PackageCard({ pkg }: { pkg: CateringPackage }) {
         href={`/packages/${pkg._id}`}
         className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100"
       >
-        <img
-          src={pkg.coverImage || FALLBACK_IMAGE}
-          alt={pkg.title}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-        />
-        <div className="absolute left-3 top-3">
+        <GlareHover
+          width="100%"
+          height="100%"
+          borderRadius="0px"
+          glareColor="#fef3c7"
+          glareOpacity={0.38}
+          glareSize={35}
+          transitionDuration={650}
+          className="h-full w-full"
+        >
+          {pkg.coverImage ? (
+            <img
+              src={pkg.coverImage}
+              alt={pkg.title}
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800">
+              <UtensilsCrossed className="h-8 w-8" />
+              <span className="mt-1.5 text-xs font-semibold">No image uploaded</span>
+            </div>
+          )}
+        </GlareHover>
+        <div className="pointer-events-none absolute left-3 top-3 z-10">
           <Badge tone="amber" className="bg-white/95 backdrop-blur-xs">
             {pkg.categoryName || "Catering"}
           </Badge>
         </div>
         {pkg.ratingCount > 0 && (
-          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-stone-900/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
+          <div className="pointer-events-none absolute right-3 top-3 z-10 flex items-center gap-1 rounded-full bg-stone-900/80 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
             <span>{pkg.ratingAverage.toFixed(1)}</span>
             <span className="text-stone-300">({pkg.ratingCount})</span>

@@ -11,6 +11,7 @@ import {
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { StatusDistributionChart } from "@/components/charts/AnalyticsCharts";
+import CountUp from "@/components/react-bits/CountUp";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -90,7 +91,7 @@ export default function CustomerOverviewPage() {
             <CalendarCheck className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-3xl font-extrabold text-stone-900">
-            {analytics?.totalBookings ?? 0}
+            <CountUp to={analytics?.totalBookings ?? 0} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -102,7 +103,7 @@ export default function CustomerOverviewPage() {
             <Clock className="h-5 w-5 text-amber-600" />
           </div>
           <p className="mt-2 text-3xl font-extrabold text-amber-700">
-            {countByStatus("Pending")}
+            <CountUp to={countByStatus("Pending")} duration={0.9} trigger="load" />
           </p>
         </Card>
 
@@ -114,7 +115,7 @@ export default function CustomerOverviewPage() {
             <CheckCircle2 className="h-5 w-5 text-blue-600" />
           </div>
           <p className="mt-2 text-3xl font-extrabold text-blue-700">
-            {countByStatus("Confirmed")}
+            <CountUp to={countByStatus("Confirmed")} duration={0.9} trigger="load" />
           </p>
         </Card>
 

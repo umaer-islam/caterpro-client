@@ -19,10 +19,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { BookingStatusStepper } from "@/components/bookings/BookingStatusStepper";
+import { HoldToConfirm } from "@/components/motion-brew/hold-to-confirm";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
@@ -598,18 +598,48 @@ export default function BookingQuotationDetailsPage() {
         </form>
       </Modal>
 
-      <ConfirmDialog
+      <Modal
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
         title="Cancel Pending Booking Request?"
-        description={`Are you sure you want to cancel booking ${booking.bookingCode} for "${booking.packageSnapshot.title}"? This action cannot be undone.`}
-        confirmLabel="Yes, Cancel Booking"
-        loading={busyAction}
-        onConfirm={async () => {
-          await handleStatusUpdate("Cancelled", "Cancelled by customer");
-          setCancelOpen(false);
-        }}
-      />
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-5">
+          <p className="text-sm leading-relaxed text-stone-600">
+            Are you sure you want to cancel booking{" "}
+            <span className="font-mono font-semibold text-stone-900">
+              {booking.bookingCode}
+            </span>{" "}
+            for &ldquo;{booking.packageSnapshot.title}&rdquo;? Hold the button
+            below to confirm — this action cannot be undone.
+          </p>
+          <div className="flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busyAction}
+              onClick={() => setCancelOpen(false)}
+            >
+              Keep Booking
+            </Button>
+            <HoldToConfirm
+              duration={1100}
+              confirmedLabel="Cancelled"
+              disabled={busyAction}
+              fillClassName="bg-rose-600"
+              className="border border-rose-200 bg-rose-50 text-rose-800 shadow-[0_8px_20px_-10px_rgba(225,29,72,0.35)]"
+              onConfirm={() => {
+                void handleStatusUpdate("Cancelled", "Cancelled by customer").then(
+                  () => setCancelOpen(false)
+                );
+              }}
+            >
+              Hold to cancel
+            </HoldToConfirm>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

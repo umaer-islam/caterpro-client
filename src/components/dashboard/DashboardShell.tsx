@@ -4,6 +4,8 @@ import {
   Bell,
   CalendarClock,
   ChefHat,
+  ChevronLeft,
+  ChevronRight,
   ClipboardList,
   CreditCard,
   FolderTree,
@@ -17,6 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -37,6 +40,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/customer/packages", label: "Explore Packages", icon: Package },
     { href: "/dashboard/customer/bookings", label: "My Bookings", icon: ClipboardList },
     { href: "/dashboard/customer/payments", label: "Payments", icon: CreditCard },
+    { href: "/dashboard/customer/become-manager", label: "Become a Manager", icon: ChefHat },
   ],
   manager: [
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard },
@@ -74,6 +78,7 @@ export function DashboardShell({
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [accountSuspended, setAccountSuspended] = useState(false);
 
   useEffect(() => {
@@ -134,29 +139,43 @@ export function DashboardShell({
     router.refresh();
   };
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col justify-between p-4">
+  const renderSidebar = (compact: boolean) => (
+    <div className="flex h-full flex-col justify-between p-3">
       <div>
-        <Link href="/" className="flex items-center gap-2.5 px-2 py-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-700 text-white">
-            <ChefHat className="h-5 w-5" />
-          </div>
-          <span className="font-serif text-xl font-bold text-stone-900">
-            CaterPro
-          </span>
-        </Link>
-
-        <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
-          <p className="truncate text-sm font-bold text-stone-900">
-            {displayName}
-          </p>
-          <p className="truncate text-xs text-stone-500">{displayEmail}</p>
-          <Badge tone="amber" className="mt-2 uppercase">
-            {activeRole}
-          </Badge>
+        <div className={`flex items-center ${compact ? "justify-center" : "justify-between"} px-1 py-2`}>
+          <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-700 text-white shadow-xs">
+              <ChefHat className="h-5 w-5" />
+            </div>
+            {!compact && (
+              <span className="font-serif text-xl font-bold text-stone-900 whitespace-nowrap">
+                CaterPro
+              </span>
+            )}
+          </Link>
+          <button
+            type="button"
+            onClick={() => setCollapsed((prev) => !prev)}
+            className="hidden lg:inline-flex h-7 w-7 items-center justify-center rounded-lg border border-stone-200 bg-stone-50 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 cursor-pointer"
+            aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {compact ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
         </div>
 
-        <nav className="mt-6 space-y-1">
+        {!compact && (
+          <div className="mt-4 rounded-xl border border-stone-200 bg-stone-50 p-3">
+            <p className="truncate text-sm font-bold text-stone-900">
+              {displayName}
+            </p>
+            <p className="truncate text-xs text-stone-500">{displayEmail}</p>
+            <Badge tone="amber" className="mt-2 uppercase">
+              {activeRole}
+            </Badge>
+          </div>
+        )}
+
+        <nav className="mt-5 space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -164,15 +183,23 @@ export function DashboardShell({
               <Link
                 key={item.href}
                 href={item.href}
+                title={compact ? item.label : undefined}
                 onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                className={`relative flex items-center ${compact ? "justify-center px-2" : "gap-2.5 px-3"} rounded-xl py-2.5 text-sm font-semibold transition ${
                   active
-                    ? "bg-amber-700 text-white shadow-xs"
+                    ? "text-white"
                     : "text-stone-700 hover:bg-stone-100"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
-                {item.label}
+                {active && (
+                  <motion.span
+                    layoutId="dashboard-active-nav"
+                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 -z-0 rounded-xl bg-amber-700 shadow-xs"
+                  />
+                )}
+                <Icon className="relative z-10 h-4 w-4 shrink-0" />
+                {!compact && <span className="relative z-10 truncate">{item.label}</span>}
               </Link>
             );
           })}
@@ -181,21 +208,25 @@ export function DashboardShell({
 
           <Link
             href="/dashboard/notifications"
+            title={compact ? "Notifications" : undefined}
             onClick={() => setSidebarOpen(false)}
-            className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+            className={`relative flex items-center ${compact ? "justify-center px-2" : "justify-between px-3"} rounded-xl py-2.5 text-sm font-semibold transition ${
               pathname === "/dashboard/notifications"
                 ? "bg-amber-700 text-white"
                 : "text-stone-700 hover:bg-stone-100"
             }`}
           >
             <span className="flex items-center gap-2.5">
-              <Bell className="h-4 w-4" />
-              Notifications
+              <Bell className="h-4 w-4 shrink-0" />
+              {!compact && "Notifications"}
             </span>
-            {unreadCount > 0 && (
+            {!compact && unreadCount > 0 && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">
                 {unreadCount}
               </span>
+            )}
+            {compact && unreadCount > 0 && (
+              <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-amber-600" />
             )}
           </Link>
 
@@ -207,8 +238,9 @@ export function DashboardShell({
                   ? "/dashboard/manager/profile"
                   : "/dashboard/profile"
             }
+            title={compact ? "Profile Settings" : undefined}
             onClick={() => setSidebarOpen(false)}
-            className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+            className={`flex items-center ${compact ? "justify-center px-2" : "gap-2.5 px-3"} rounded-xl py-2.5 text-sm font-semibold transition ${
               pathname === "/dashboard/profile" ||
               pathname === "/dashboard/customer/profile" ||
               pathname === "/dashboard/manager/profile"
@@ -216,26 +248,29 @@ export function DashboardShell({
                 : "text-stone-700 hover:bg-stone-100"
             }`}
           >
-            <User className="h-4 w-4" />
-            Profile Settings
+            <User className="h-4 w-4 shrink-0" />
+            {!compact && "Profile Settings"}
           </Link>
         </nav>
       </div>
 
       <div className="space-y-1 border-t border-stone-200 pt-3">
-        <Link
-          href="/packages"
-          className="block rounded-xl px-3 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100"
-        >
-          ← Browse Marketplace
-        </Link>
+        {!compact && (
+          <Link
+            href="/packages"
+            className="block rounded-xl px-3 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-100"
+          >
+            ← Browse Marketplace
+          </Link>
+        )}
         <button
           type="button"
+          title={compact ? "Sign out" : undefined}
           onClick={handleSignOut}
-          className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+          className={`flex w-full items-center ${compact ? "justify-center px-2" : "gap-2 px-3"} rounded-xl py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer`}
         >
-          <LogOut className="h-4 w-4" />
-          Sign out
+          <LogOut className="h-4 w-4 shrink-0" />
+          {!compact && "Sign out"}
         </button>
       </div>
     </div>
@@ -243,9 +278,16 @@ export function DashboardShell({
 
   return (
     <div className="flex min-h-screen bg-[#faf8f5]">
-      <aside className="hidden w-64 shrink-0 border-r border-stone-200 bg-white lg:block">
-        <div className="sticky top-0 h-screen overflow-y-auto">
-          {sidebarContent}
+      <aside
+        className={`hidden shrink-0 border-r border-stone-200 bg-white transition-[width] duration-200 lg:block ${
+          collapsed ? "w-[74px]" : "w-64"
+        }`}
+      >
+        <div
+          data-lenis-prevent
+          className="sticky top-0 h-screen overflow-y-auto"
+        >
+          {renderSidebar(collapsed)}
         </div>
       </aside>
 
@@ -255,10 +297,11 @@ export function DashboardShell({
           onClick={() => setSidebarOpen(false)}
         >
           <aside
-            className="h-full w-72 bg-white shadow-xl"
+            data-lenis-prevent
+            className="h-full w-72 overflow-y-auto bg-white shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {sidebarContent}
+            {renderSidebar(false)}
           </aside>
         </div>
       )}

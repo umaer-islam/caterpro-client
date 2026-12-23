@@ -10,9 +10,12 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
+import { HighlightText } from "@/components/motion-brew/highlight-text";
+import BlurText from "@/components/react-bits/BlurText";
+import CircularText from "@/components/react-bits/CircularText";
+import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
 
 export const metadata = {
   title: "About Us | CaterPro – Catering Service Management Platform",
@@ -77,15 +80,21 @@ export default function AboutPage() {
           <div className="mx-auto max-w-3xl text-center">
             <Badge tone="amber">Our Story &amp; Mission</Badge>
             <h1 className="mt-4 font-serif text-4xl font-bold tracking-tight text-stone-900 sm:text-5xl">
-              Bringing Clarity &amp; Craft to Every Catered Gathering
+              <BlurText
+                text="Bringing Clarity & Craft to Every Catered Gathering"
+                animateBy="words"
+                direction="top"
+                delay={70}
+                trigger="load"
+                className="justify-center"
+              />
             </h1>
-            <p className="mt-5 text-base leading-relaxed text-stone-600 sm:text-lg">
-              Planning food for a 300-guest wedding banquet or an executive
-              seminar shouldn&apos;t require dozens of scattered phone calls and
-              uncertain quotes. CaterPro unifies discovery, menu comparison,
-              booking management, and post-completion payments into one trusted
-              hospitality platform.
-            </p>
+            <HighlightText
+              text="Planning food for a 300-guest wedding banquet or an executive seminar shouldn't require dozens of scattered phone calls and uncertain quotes. CaterPro unifies discovery, menu comparison, booking management, and post-completion payments into one trusted hospitality platform."
+              highlights={["post-completion payments", "one trusted hospitality platform"]}
+              color="rgba(251, 191, 36, 0.32)"
+              className="mt-5 text-base leading-relaxed text-stone-600 sm:text-lg"
+            />
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <Link href="/packages">
                 <Button size="lg">
@@ -122,7 +131,14 @@ export default function AboutPage() {
           {pillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
-              <Card key={pillar.title} className="p-6">
+              <SpotlightCard
+                key={pillar.title}
+                theme="light"
+                spotlightColor="#d97706"
+                intensity={0.18}
+                borderGlow={0.55}
+                className="rounded-2xl border border-stone-200 bg-white p-6 shadow-[0_12px_32px_-16px_rgba(28,25,23,0.12)]"
+              >
                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
                   <Icon className="h-5 w-5" />
                 </div>
@@ -132,7 +148,7 @@ export default function AboutPage() {
                 <p className="mt-2 text-sm leading-relaxed text-stone-600">
                   {pillar.description}
                 </p>
-              </Card>
+              </SpotlightCard>
             );
           })}
         </div>
@@ -178,7 +194,18 @@ export default function AboutPage() {
 
       {/* CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl bg-stone-900 px-6 py-12 text-center text-white sm:px-12">
+        <div className="relative overflow-hidden rounded-3xl bg-stone-900 px-6 py-12 text-center text-white sm:px-12">
+          <div className="pointer-events-none absolute -right-10 -top-10 hidden opacity-25 md:block">
+            <CircularText
+              text="VERIFIED CATERING • PAY AFTER EVENT • "
+              size={180}
+              fontSize={12}
+              fontWeight={700}
+              spinDuration={24}
+              color="#fbbf24"
+              onHover="slowDown"
+            />
+          </div>
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-600 text-white">
             <Award className="h-6 w-6" />
           </div>
