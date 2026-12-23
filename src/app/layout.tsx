@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
@@ -30,7 +31,9 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900">
-        <ToastProvider>{children}</ToastProvider>
+        <SmoothScrollProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </SmoothScrollProvider>
       </body>
     </html>
   );

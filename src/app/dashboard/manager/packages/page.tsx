@@ -45,9 +45,7 @@ export default function ManagerPackagesPage() {
   const [title, setTitle] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
-  const [coverImage, setCoverImage] = useState(
-    "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
-  );
+  const [coverImage, setCoverImage] = useState("");
   const [pricePerPerson, setPricePerPerson] = useState(1200);
   const [minGuests, setMinGuests] = useState(50);
   const [maxGuests, setMaxGuests] = useState(500);
@@ -109,9 +107,7 @@ export default function ManagerPackagesPage() {
     setTitle("");
     setCategoryId(categories[0]?._id || "");
     setDescription("");
-    setCoverImage(
-      "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
-    );
+    setCoverImage("");
     setPricePerPerson(1200);
     setMinGuests(50);
     setMaxGuests(500);
@@ -244,11 +240,17 @@ export default function ManagerPackagesPage() {
           {packages.map((pkg) => (
             <Card key={pkg._id} className="overflow-hidden">
               <div className="flex flex-col sm:flex-row">
-                <img
-                  src={pkg.coverImage}
-                  alt={pkg.title}
-                  className="h-44 w-full object-cover sm:h-auto sm:w-40"
-                />
+                {pkg.coverImage ? (
+                  <img
+                    src={pkg.coverImage}
+                    alt={pkg.title}
+                    className="h-44 w-full object-cover sm:h-auto sm:w-40"
+                  />
+                ) : (
+                  <div className="flex h-44 w-full items-center justify-center bg-amber-50 text-xs font-semibold text-amber-800 sm:h-auto sm:w-40">
+                    No image
+                  </div>
+                )}
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
                     <div className="flex items-center justify-between gap-2">

@@ -54,14 +54,18 @@ export default async function PackageDetailsPage({
         {/* Left Main Content */}
         <div className="space-y-8 lg:col-span-8">
           <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-xs">
-            <img
-              src={
-                pkg.coverImage ||
-                "https://images.unsplash.com/photo-1555244162-803834f70033?auto=format&fit=crop&w=1200&q=80"
-              }
-              alt={pkg.title}
-              className="aspect-[16/9] w-full object-cover"
-            />
+            {pkg.coverImage ? (
+              <img
+                src={pkg.coverImage}
+                alt={pkg.title}
+                className="aspect-[16/9] w-full object-cover"
+              />
+            ) : (
+              <div className="flex aspect-[16/9] w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800">
+                <UtensilsCrossed className="h-12 w-12" />
+                <span className="mt-2 text-sm font-semibold">No cover image uploaded</span>
+              </div>
+            )}
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="amber">{pkg.categoryName || "Catering"}</Badge>
