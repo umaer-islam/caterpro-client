@@ -14,6 +14,7 @@ import { BookingStatusStepper } from "@/components/bookings/BookingStatusStepper
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
@@ -22,6 +23,7 @@ import {
   formatBDT,
   formatDate,
   getBookingStatusTone,
+  getPaymentDisplayLabel,
   getPaymentStatusTone,
 } from "@/lib/format";
 import type { Booking } from "@/lib/types";
@@ -34,6 +36,7 @@ export default function CustomerBookingsPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [snapshotBooking, setSnapshotBooking] = useState<Booking | null>(null);
+  const [cancelBooking, setCancelBooking] = useState<Booking | null>(null);
   const [reviewBooking, setReviewBooking] = useState<Booking | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
@@ -104,7 +107,7 @@ export default function CustomerBookingsPage() {
     setBusyId(bookingId);
     try {
       const res = await api.payments.init(bookingId);
-      window.location.href = res.gatewayUrl;
+      window.location.assign(res.gatewayUrl);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Unable to initiate payment",
@@ -196,7 +199,7 @@ export default function CustomerBookingsPage() {
                       {booking.status}
                     </Badge>
                     <Badge tone={getPaymentStatusTone(booking.paymentStatus)}>
-                      Payment: {booking.paymentStatus}
+                      Payment: {getPaymentDisplayLabel(booking.status, booking.paymentStatus)}
                     </Badge>
                   </div>
                   <h3 className="mt-2 text-lg font-bold text-stone-900">
@@ -242,6 +245,11 @@ export default function CustomerBookingsPage() {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
+                <Link href={`/dashboard/customer/bookings/${booking._id}`}>
+                  <Button variant="outline" size="sm">
+                    View Quotation &amp; Details
+                  </Button>
+                </Link>
                 <Button
                   variant="outline"
                   size="sm"
@@ -256,7 +264,7 @@ export default function CustomerBookingsPage() {
                     variant="danger"
                     size="sm"
                     loading={busyId === booking._id}
-                    onClick={() => void handleCancel(booking._id)}
+                    onClick={() => setCancelBooking(booking)}
                   >
                     Cancel Request
                   </Button>
@@ -373,6 +381,25 @@ export default function CustomerBookingsPage() {
           </Button>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(cancelBooking)}
+        onClose={() => setCancelBooking(null)}
+        title="Cancel Pending Booking Request?"
+        description={
+          cancelBooking
+            ? `Are you sure you want to cancel booking ${cancelBooking.bookingCode} for "${cancelBooking.packageSnapshot.title}"? This action cannot be undone.`
+            : ""
+        }
+        confirmLabel="Yes, Cancel Booking"
+        loading={Boolean(cancelBooking && busyId === cancelBooking._id)}
+        onConfirm={async () => {
+          if (!cancelBooking) return;
+          const id = cancelBooking._id;
+          await handleCancel(id);
+          setCancelBooking(null);
+        }}
+      />
     </div>
   );
 }
