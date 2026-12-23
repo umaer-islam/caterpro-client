@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import type { Category } from "@/lib/types";
@@ -142,7 +143,7 @@ export default function AdminCategoriesPage() {
       </div>
 
       {loading ? (
-        <div className="h-48 animate-pulse rounded-2xl bg-white" />
+        <CardGridSkeleton count={6} cols="sm:grid-cols-2 lg:grid-cols-3" />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (

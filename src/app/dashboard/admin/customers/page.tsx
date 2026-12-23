@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -106,7 +107,7 @@ export default function AdminCustomersPage() {
       </div>
 
       {loading ? (
-        <div className="h-56 animate-pulse rounded-2xl bg-white" />
+        <TableSkeleton rows={6} columns={5} />
       ) : customers.length === 0 ? (
         <EmptyState
           icon={<Users className="h-6 w-6" />}

@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage } from "@/lib/types";
 
@@ -120,11 +121,7 @@ export default function CustomerExplorePackagesPage() {
       </div>
 
       {loading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-80 animate-pulse rounded-2xl bg-white" />
-          ))}
-        </div>
+        <CardGridSkeleton count={6} cols="sm:grid-cols-2 lg:grid-cols-3" />
       ) : packages.length === 0 ? (
         <EmptyState
           icon={<Utensils className="h-6 w-6" />}

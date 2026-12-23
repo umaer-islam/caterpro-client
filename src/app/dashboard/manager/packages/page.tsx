@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { ManagerPackagesSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api, uploadImageToCloudinary } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
@@ -228,7 +229,7 @@ export default function ManagerPackagesPage() {
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
+        <ManagerPackagesSkeleton count={4} />
       ) : packages.length === 0 ? (
         <EmptyState
           title="No packages created yet"

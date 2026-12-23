@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
+import { BookingDetailSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, api } from "@/lib/api";
 import {
@@ -173,13 +174,7 @@ export default function BookingQuotationDetailsPage() {
         : "/dashboard/customer/bookings";
 
   if (loading) {
-    return (
-      <div className="space-y-4">
-        <div className="h-10 w-48 animate-pulse rounded-xl bg-white" />
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
-      </div>
-    );
+    return <BookingDetailSkeleton />;
   }
 
   if (errorMsg || !booking) {

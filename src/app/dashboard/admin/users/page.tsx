@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import type { UserProfile, UserRole, UserStatus } from "@/lib/types";
@@ -143,11 +144,14 @@ export default function AdminUsersPage() {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {loading ? (
-                <tr>
-                  <td colSpan={4} className="px-5 py-8 text-center text-stone-500">
-                    Loading users...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={r}>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-40 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-6 w-20 rounded-full" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-8 w-24 rounded-xl" /></td>
+                  </tr>
+                ))
               ) : (
                 users.map((u) => (
                   <tr key={u.id}>

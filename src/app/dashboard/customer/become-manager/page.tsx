@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { BecomeManagerSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -212,7 +213,7 @@ export default function BecomeManagerPage() {
   };
 
   if (loading) {
-    return <div className="h-72 animate-pulse rounded-2xl bg-white" />;
+    return <BecomeManagerSkeleton />;
   }
 
   return (

@@ -15,6 +15,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import {
+  KpiGridSkeleton,
+  PageHeaderSkeleton,
+  RevenueChartSkeleton,
+  TableSkeleton,
+} from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import {
   formatBDT,
@@ -56,7 +62,14 @@ export default function ManagerRevenuePage() {
   }, []);
 
   if (loading) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-white" />;
+    return (
+      <div className="space-y-6">
+        <PageHeaderSkeleton actionCount={1} />
+        <KpiGridSkeleton count={3} cols="sm:grid-cols-3" />
+        <RevenueChartSkeleton />
+        <TableSkeleton rows={5} columns={6} />
+      </div>
+    );
   }
 
   return (

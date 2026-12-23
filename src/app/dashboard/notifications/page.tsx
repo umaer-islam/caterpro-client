@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { NotificationListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
@@ -77,11 +78,7 @@ export default function NotificationsPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-20 animate-pulse rounded-2xl bg-white" />
-          ))}
-        </div>
+        <NotificationListSkeleton count={5} />
       ) : items.length === 0 ? (
         <EmptyState
           icon={<Bell className="h-6 w-6" />}

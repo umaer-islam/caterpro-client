@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT, formatDate, getBookingStatusTone } from "@/lib/format";
@@ -139,7 +140,7 @@ export default function ManagerEventsPage() {
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
+        <EventListSkeleton count={3} />
       ) : filteredEvents.length === 0 ? (
         <EmptyState
           icon={<CalendarClock className="h-6 w-6" />}

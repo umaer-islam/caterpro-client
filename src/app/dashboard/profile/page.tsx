@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { ProfileFormSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api, uploadImageToCloudinary } from "@/lib/api";
 import type { ManagerApplication, UserProfile } from "@/lib/types";
@@ -125,7 +126,7 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return <div className="h-64 animate-pulse rounded-2xl bg-white" />;
+    return <ProfileFormSkeleton />;
   }
 
   return (

@@ -6,6 +6,7 @@ import { Suspense, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { TableSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import { formatBDT, formatDate, getPaymentStatusTone } from "@/lib/format";
 import type { PaymentRecord } from "@/lib/types";
@@ -63,7 +64,7 @@ function CustomerPaymentsInner() {
       )}
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-2xl bg-white" />
+        <TableSkeleton rows={5} columns={5} />
       ) : payments.length === 0 ? (
         <EmptyState
           icon={<CreditCard className="h-6 w-6" />}
@@ -120,7 +121,7 @@ function CustomerPaymentsInner() {
 
 export default function CustomerPaymentsPage() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-white" />}>
+    <Suspense fallback={<TableSkeleton rows={5} columns={5} withHeader />}>
       <CustomerPaymentsInner />
     </Suspense>
   );

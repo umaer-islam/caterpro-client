@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
@@ -145,11 +146,15 @@ export default function AdminPackagesPage() {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-stone-500">
-                    Loading packages...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={r}>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-44 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-28 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-8 w-24 rounded-xl" /></td>
+                  </tr>
+                ))
               ) : (
                 packages.map((pkg) => (
                   <tr key={pkg._id}>

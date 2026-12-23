@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import type { AuditLogEntry } from "@/lib/types";
@@ -44,11 +45,15 @@ export default function AdminAuditLogsPage() {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-5 py-8 text-center text-stone-500">
-                    Loading audit logs...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={r}>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-28 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-36 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-24 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-44 rounded-md" /></td>
+                  </tr>
+                ))
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-5 py-8 text-center text-stone-500">

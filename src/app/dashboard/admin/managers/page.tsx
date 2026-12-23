@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { ManagerCardsSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT, formatDate, formatDateTime } from "@/lib/format";
@@ -336,7 +337,7 @@ export default function AdminManagersPage() {
           </div>
 
           {appsLoading ? (
-            <div className="h-56 animate-pulse rounded-2xl bg-white" />
+            <ManagerCardsSkeleton count={3} />
           ) : applications.length === 0 ? (
             <EmptyState
               icon={<ChefHat className="h-6 w-6" />}
@@ -466,7 +467,7 @@ export default function AdminManagersPage() {
           )}
         </div>
       ) : loading ? (
-        <div className="h-56 animate-pulse rounded-2xl bg-white" />
+        <ManagerCardsSkeleton count={4} />
       ) : managers.length === 0 ? (
         <EmptyState
           icon={<ChefHat className="h-6 w-6" />}
@@ -651,7 +652,11 @@ export default function AdminManagersPage() {
               </p>
             )}
             {detailLoading ? (
-              <div className="h-32 animate-pulse rounded-xl bg-stone-100" />
+              <div className="space-y-3">
+                <Skeleton className="h-12 w-full rounded-xl" />
+                <Skeleton className="h-12 w-full rounded-xl" />
+                <Skeleton className="h-12 w-full rounded-xl" />
+              </div>
             ) : (
               <>
                 <div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import {
   formatBDT,
@@ -163,11 +164,17 @@ export default function AdminBookingsPage() {
             </thead>
             <tbody className="divide-y divide-stone-100">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="px-5 py-8 text-center text-stone-500">
-                    Loading bookings...
-                  </td>
-                </tr>
+                Array.from({ length: 6 }).map((_, r) => (
+                  <tr key={r}>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-28 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-36 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-24 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-20 rounded-full" /></td>
+                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-16 rounded-full" /></td>
+                  </tr>
+                ))
               ) : (
                 bookings.map((b) => (
                   <tr key={b._id}>

@@ -35,6 +35,7 @@ import ShinyText from "@/components/react-bits/ShinyText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { CardGridSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage, Review } from "@/lib/types";
 
@@ -234,7 +235,7 @@ export function HomeClient() {
                     className="aspect-[4/3] w-full rounded-2xl object-cover"
                   />
                 ) : loadingPackages ? (
-                  <div className="aspect-[4/3] w-full animate-pulse rounded-2xl bg-stone-200/70" />
+                  <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
                 ) : (
                   <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-2xl bg-amber-50/70 text-amber-800">
                     <UtensilsCrossed className="h-10 w-10" />
@@ -303,21 +304,8 @@ export function HomeClient() {
           </div>
 
           {loadingPackages ? (
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((n) => (
-                <div
-                  key={n}
-                  className="overflow-hidden rounded-2xl border border-stone-200 bg-white"
-                >
-                  <div className="aspect-[16/10] w-full animate-pulse bg-stone-200/70" />
-                  <div className="space-y-3 p-5">
-                    <div className="h-5 w-2/3 animate-pulse rounded bg-stone-200/70" />
-                    <div className="h-4 w-full animate-pulse rounded bg-stone-100" />
-                    <div className="h-4 w-4/5 animate-pulse rounded bg-stone-100" />
-                    <div className="h-10 w-full animate-pulse rounded-xl bg-stone-200/70 pt-2" />
-                  </div>
-                </div>
-              ))}
+            <div className="mt-8">
+              <CardGridSkeleton count={3} cols="sm:grid-cols-2 lg:grid-cols-3" />
             </div>
           ) : packages.length > 0 ? (
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -433,8 +421,12 @@ export function HomeClient() {
               {[1, 2, 3, 4, 5].map((n) => (
                 <div
                   key={n}
-                  className="h-36 animate-pulse rounded-2xl border border-stone-200 bg-stone-100"
-                />
+                  className="space-y-3 rounded-2xl border border-stone-200 bg-[#faf8f5] p-5"
+                >
+                  <Skeleton className="h-10 w-10 rounded-xl" />
+                  <Skeleton className="h-4 w-3/4 rounded-md" />
+                  <Skeleton className="h-3 w-full rounded-md" />
+                </div>
               ))}
             </div>
           ) : categories.length > 0 ? (

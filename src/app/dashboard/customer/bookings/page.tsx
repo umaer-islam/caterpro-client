@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -169,11 +170,7 @@ export default function CustomerBookingsPage() {
       </div>
 
       {loading ? (
-        <div className="space-y-4">
-          {[1, 2, 3].map((n) => (
-            <div key={n} className="h-44 animate-pulse rounded-2xl bg-white" />
-          ))}
-        </div>
+        <EventListSkeleton count={3} />
       ) : bookings.length === 0 ? (
         <EmptyState
           icon={<Calendar className="h-6 w-6" />}
