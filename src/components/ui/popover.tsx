@@ -19,7 +19,7 @@ const PopoverContent = React.forwardRef<
       sideOffset={sideOffset}
       data-lenis-prevent
       className={cn(
-        "z-[80] w-auto rounded-2xl border border-stone-200 bg-white p-3 text-stone-900 shadow-[0_18px_42px_-18px_rgba(28,25,23,0.22)] outline-none",
+        "cp-pop-content z-[80] w-auto rounded-2xl border border-stone-200 bg-white p-3 text-stone-900 shadow-[0_18px_42px_-18px_rgba(28,25,23,0.22)] outline-none",
         className
       )}
       {...props}

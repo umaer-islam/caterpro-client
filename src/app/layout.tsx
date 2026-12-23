@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { GsapScrollSync } from "@/components/providers/GsapScrollSync";
+import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
@@ -28,12 +31,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900">
-        <SmoothScrollProvider>
-          <ToastProvider>{children}</ToastProvider>
-        </SmoothScrollProvider>
+      <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900 transition-colors duration-300">
+        <ThemeProvider>
+          <MotionProvider>
+            <SmoothScrollProvider>
+              <GsapScrollSync />
+              <ToastProvider>{children}</ToastProvider>
+            </SmoothScrollProvider>
+          </MotionProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

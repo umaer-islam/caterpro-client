@@ -11,6 +11,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -18,6 +19,7 @@ import { api, clearCachedToken } from "@/lib/api";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { UserProfile } from "@/lib/types";
 import { Button } from "../ui/Button";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -130,20 +132,28 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+                className={`relative inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
                   active
-                    ? "bg-amber-50 text-amber-800"
+                    ? "text-amber-800"
                     : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
                 }`}
               >
-                {Icon && <Icon className="h-4 w-4 text-amber-700" />}
-                {link.label}
+                {active && (
+                  <motion.span
+                    layoutId="navbar-active-pill"
+                    transition={{ type: "spring", stiffness: 430, damping: 32 }}
+                    className="absolute inset-0 -z-0 rounded-xl bg-amber-50"
+                  />
+                )}
+                {Icon && <Icon className="relative z-10 h-4 w-4 text-amber-700" />}
+                <span className="relative z-10">{link.label}</span>
               </Link>
             );
           })}
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex">
+          <ThemeToggle />
           {isPending ? (
             <div className="h-9 w-32 animate-pulse rounded-xl bg-stone-100" />
           ) : session?.user ? (
@@ -188,9 +198,14 @@ export function Navbar() {
                   />
                 </button>
 
+                <AnimatePresence>
                 {dropdownOpen && (
-                  <div
+                  <motion.div
                     role="menu"
+                    initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                    transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     className="absolute right-0 mt-2 w-64 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xl"
                   >
                     <div className="border-b border-stone-100 bg-stone-50/70 px-4 py-3">
@@ -253,8 +268,9 @@ export function Navbar() {
                         Logout
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
             </>
           ) : (
@@ -271,18 +287,28 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          className="rounded-xl p-2 text-stone-700 hover:bg-stone-100 lg:hidden"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-label="Toggle navigation menu"
-        >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="rounded-xl p-2 text-stone-700 hover:bg-stone-100"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
+      <AnimatePresence>
       {mobileOpen && (
-        <div className="border-t border-stone-200 bg-white px-4 py-4 lg:hidden">
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden border-t border-stone-200 bg-white px-4 py-4 lg:hidden"
+        >
           <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
               const active =
@@ -384,8 +410,9 @@ export function Navbar() {
               </div>
             )}
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </header>
   );
 }

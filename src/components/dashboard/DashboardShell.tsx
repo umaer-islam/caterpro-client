@@ -19,7 +19,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -27,6 +27,7 @@ import { ApiError, api, clearCachedToken } from "@/lib/api";
 import { authClient, signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
 import { Badge } from "../ui/Badge";
+import { ThemeToggle } from "../ui/ThemeToggle";
 
 interface NavItem {
   href: string;
@@ -254,7 +255,10 @@ export function DashboardShell({
         </nav>
       </div>
 
-      <div className="space-y-1 border-t border-stone-200 pt-3">
+      <div className="space-y-2 border-t border-stone-200 pt-3">
+        <div className={`flex ${compact ? "justify-center" : "px-2"}`}>
+          <ThemeToggle variant={compact ? "icon" : "segmented"} className={compact ? "" : "w-full justify-between"} />
+        </div>
         {!compact && (
           <Link
             href="/packages"
@@ -291,20 +295,30 @@ export function DashboardShell({
         </div>
       </aside>
 
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-stone-950/40 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        >
-          <aside
-            data-lenis-prevent
-            className="h-full w-72 overflow-y-auto bg-white shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-50 bg-stone-950/40 backdrop-blur-xs lg:hidden"
+            onClick={() => setSidebarOpen(false)}
           >
-            {renderSidebar(false)}
-          </aside>
-        </div>
-      )}
+            <motion.aside
+              data-lenis-prevent
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 380, damping: 34 }}
+              className="h-full w-72 overflow-y-auto bg-white shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {renderSidebar(false)}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <div className="flex flex-1 flex-col min-w-0">
         <header className="flex h-14 items-center justify-between border-b border-stone-200 bg-white px-4 lg:hidden">
@@ -319,12 +333,15 @@ export function DashboardShell({
           <span className="font-serif text-lg font-bold text-stone-900">
             CaterPro Dashboard
           </span>
-          <Link href="/dashboard/notifications" className="relative p-1.5">
-            <Bell className="h-5 w-5 text-stone-700" />
-            {unreadCount > 0 && (
-              <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-amber-700" />
-            )}
-          </Link>
+          <div className="flex items-center gap-1.5">
+            <ThemeToggle className="h-8 w-8" />
+            <Link href="/dashboard/notifications" className="relative p-1.5">
+              <Bell className="h-5 w-5 text-stone-700" />
+              {unreadCount > 0 && (
+                <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-amber-700" />
+              )}
+            </Link>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8">

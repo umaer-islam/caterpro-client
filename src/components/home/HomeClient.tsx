@@ -275,6 +275,7 @@ export function HomeClient() {
       {/* 2. Featured Catering Packages (Dynamic Section) */}
       <section
         id="featured-packages"
+        data-gsap-reveal
         className="border-b border-stone-200/80 bg-white/70 py-16"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -354,7 +355,7 @@ export function HomeClient() {
       </section>
 
       {/* 3. How CaterPro Works */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section data-gsap-reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="text-center">
           <span className="text-xs font-bold uppercase tracking-widest text-amber-800">
             Simple &amp; Transparent Workflow
@@ -397,7 +398,7 @@ export function HomeClient() {
       </section>
 
       {/* 4a. Popular Catering Categories */}
-      <section className="border-y border-stone-200/80 bg-white py-16">
+      <section data-gsap-reveal className="border-y border-stone-200/80 bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -470,7 +471,7 @@ export function HomeClient() {
       </section>
 
       {/* 4b. Why Choose CaterPro? */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section data-gsap-reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-xs font-bold uppercase tracking-widest text-amber-800">
             Platform Advantages

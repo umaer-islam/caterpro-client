@@ -69,7 +69,7 @@ const SelectContent = React.forwardRef<
       position={position}
       data-lenis-prevent
       className={cn(
-        "relative z-[90] max-h-72 min-w-[8rem] overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-[0_18px_42px_-16px_rgba(28,25,23,0.22)]",
+        "cp-pop-content relative z-[90] max-h-72 min-w-[8rem] overflow-hidden rounded-2xl border border-stone-200 bg-white text-stone-900 shadow-[0_18px_42px_-16px_rgba(28,25,23,0.22)]",
         position === "popper" &&
           "data-[side=bottom]:translate-y-1.5 data-[side=top]:-translate-y-1.5",
         className
