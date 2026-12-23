@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { StyledSelect } from "@/components/ui/select";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -143,18 +144,19 @@ export default function AdminCustomersPage() {
                       </Badge>
                     </td>
                     <td className="px-5 py-3.5">
-                      <select
+                      <StyledSelect
                         value={c.role}
                         disabled={busyId === c.id}
-                        onChange={(e) =>
-                          void handleRoleChange(c.id, e.target.value as UserRole)
+                        onValueChange={(val) =>
+                          void handleRoleChange(c.id, val as UserRole)
                         }
-                        className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold"
-                      >
-                        <option value="customer">customer</option>
-                        <option value="manager">manager</option>
-                        <option value="admin">admin</option>
-                      </select>
+                        className="h-8 w-32 text-xs font-semibold"
+                        options={[
+                          { value: "customer", label: "Customer" },
+                          { value: "manager", label: "Manager" },
+                          { value: "admin", label: "Admin" },
+                        ]}
+                      />
                     </td>
                     <td className="px-5 py-3.5">
                       <Button

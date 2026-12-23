@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -119,16 +120,18 @@ export default function AdminUsersPage() {
             className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
-        <select
+        <StyledSelect
           value={roleFilter}
-          onChange={(e) => setRoleFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
-        >
-          <option value="">All Roles</option>
-          <option value="customer">Customer</option>
-          <option value="manager">Manager</option>
-          <option value="admin">Admin</option>
-        </select>
+          onValueChange={setRoleFilter}
+          placeholder="All Roles"
+          className="w-40"
+          options={[
+            { value: "", label: "All Roles" },
+            { value: "customer", label: "Customer" },
+            { value: "manager", label: "Manager" },
+            { value: "admin", label: "Admin" },
+          ]}
+        />
       </div>
 
       <Card className="overflow-hidden">
@@ -160,18 +163,19 @@ export default function AdminUsersPage() {
                       <p className="text-xs text-stone-500">{u.email}</p>
                     </td>
                     <td className="px-5 py-3.5">
-                      <select
+                      <StyledSelect
                         value={u.role}
                         disabled={busyId === u.id}
-                        onChange={(e) =>
-                          void handleRoleChange(u.id, e.target.value as UserRole)
+                        onValueChange={(val) =>
+                          void handleRoleChange(u.id, val as UserRole)
                         }
-                        className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold"
-                      >
-                        <option value="customer">customer</option>
-                        <option value="manager">manager</option>
-                        <option value="admin">admin</option>
-                      </select>
+                        className="h-8 w-32 text-xs font-semibold"
+                        options={[
+                          { value: "customer", label: "Customer" },
+                          { value: "manager", label: "Manager" },
+                          { value: "admin", label: "Admin" },
+                        ]}
+                      />
                     </td>
                     <td className="px-5 py-3.5">
                       <Badge

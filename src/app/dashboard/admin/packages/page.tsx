@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
+import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -120,16 +121,18 @@ export default function AdminPackagesPage() {
             className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
           />
         </div>
-        <select
+        <StyledSelect
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
-        >
-          <option value="">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
-        </select>
+          onValueChange={setStatusFilter}
+          placeholder="All Statuses"
+          className="w-44"
+          options={[
+            { value: "", label: "All Statuses" },
+            { value: "published", label: "Published" },
+            { value: "draft", label: "Draft" },
+            { value: "archived", label: "Archived" },
+          ]}
+        />
       </div>
 
       <Card className="overflow-hidden">

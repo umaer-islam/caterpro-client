@@ -11,6 +11,7 @@ import type { AiRecommendationResponse, GroundedAiPackage } from "@/lib/types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { StyledSelect } from "../ui/select";
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -98,20 +99,21 @@ export function CaterProAssistant() {
 
         <div className="mt-4 space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-600">
               Event Type
             </label>
-            <select
+            <StyledSelect
               value={eventType}
-              onChange={(e) => setEventType(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-            >
-              <option value="">Any event type</option>
-              <option value="wedding">Wedding / Reception</option>
-              <option value="corporate">Corporate / Conference</option>
-              <option value="birthday">Birthday / Private Dinner</option>
-              <option value="anniversary">Anniversary</option>
-            </select>
+              onValueChange={setEventType}
+              placeholder="Any event type"
+              options={[
+                { value: "", label: "Any event type" },
+                { value: "wedding", label: "Wedding / Reception" },
+                { value: "corporate", label: "Corporate / Conference" },
+                { value: "birthday", label: "Birthday / Private Dinner" },
+                { value: "anniversary", label: "Anniversary" },
+              ]}
+            />
           </div>
 
           <div>

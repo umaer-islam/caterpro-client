@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StyledSelect } from "@/components/ui/select";
 import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -103,20 +104,22 @@ export default function ManagerBookingsPage() {
           </p>
         </div>
 
-        <select
+        <StyledSelect
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm font-medium focus:border-amber-600 focus:outline-none"
-        >
-          <option value="Pending">Pending Requests</option>
-          <option value="">All Bookings</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Preparation">Preparation</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
+          onValueChange={setStatusFilter}
+          placeholder="Pending Requests"
+          className="w-48 font-medium"
+          options={[
+            { value: "Pending", label: "Pending Requests" },
+            { value: "", label: "All Bookings" },
+            { value: "Confirmed", label: "Confirmed" },
+            { value: "Preparation", label: "Preparation" },
+            { value: "In Progress", label: "In Progress" },
+            { value: "Completed", label: "Completed" },
+            { value: "Rejected", label: "Rejected" },
+            { value: "Cancelled", label: "Cancelled" },
+          ]}
+        />
       </div>
 
       {loading ? (

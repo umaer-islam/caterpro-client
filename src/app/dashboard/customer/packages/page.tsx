@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StyledSelect } from "@/components/ui/select";
 import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage } from "@/lib/types";
@@ -73,37 +74,39 @@ export default function CustomerExplorePackagesPage() {
           />
         </div>
 
-        <select
+        <StyledSelect
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none"
-        >
-          <option value="">All Categories</option>
-          {categories.map((cat) => (
-            <option key={cat._id} value={cat.slug}>
-              {cat.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={setCategory}
+          placeholder="All Categories"
+          className="w-48"
+          options={[
+            { value: "", label: "All Categories" },
+            ...categories.map((cat) => ({
+              value: cat.slug,
+              label: cat.name,
+            })),
+          ]}
+        />
 
-        <select
+        <StyledSelect
           value={sort}
-          onChange={(e) =>
+          onValueChange={(val) =>
             setSort(
-              e.target.value as
+              val as
                 | "newest"
                 | "price_asc"
                 | "price_desc"
                 | "rating_desc"
             )
           }
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm focus:border-amber-600 focus:outline-none"
-        >
-          <option value="newest">Newest</option>
-          <option value="price_asc">Price: Low to High</option>
-          <option value="price_desc">Price: High to Low</option>
-          <option value="rating_desc">Top Rated</option>
-        </select>
+          className="w-48"
+          options={[
+            { value: "newest", label: "Newest" },
+            { value: "price_asc", label: "Price: Low to High" },
+            { value: "price_desc", label: "Price: High to Low" },
+            { value: "rating_desc", label: "Top Rated" },
+          ]}
+        />
 
         {(search || category || sort !== "newest") && (
           <Button

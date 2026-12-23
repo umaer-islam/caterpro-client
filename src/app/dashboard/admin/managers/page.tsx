@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { StyledSelect } from "@/components/ui/select";
 import { ManagerCardsSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -605,19 +606,15 @@ export default function AdminManagersPage() {
         description="Select a registered customer account to grant Catering Manager permissions. Action is audit logged."
       >
         <form onSubmit={handleAuthorizeManager} className="space-y-4">
-          <select
-            required
+          <StyledSelect
             value={selectedCustomerId}
-            onChange={(e) => setSelectedCustomerId(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm"
-          >
-            <option value="">Select customer account...</option>
-            {customers.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.email})
-              </option>
-            ))}
-          </select>
+            onValueChange={setSelectedCustomerId}
+            placeholder="Select customer account..."
+            options={customers.map((c) => ({
+              value: c.id,
+              label: `${c.name} (${c.email})`,
+            }))}
+          />
           <div className="flex justify-end gap-2">
             <Button
               type="button"

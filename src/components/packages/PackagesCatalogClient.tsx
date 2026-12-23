@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PackageCard } from "@/components/packages/PackageCard";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { StyledSelect } from "@/components/ui/select";
 import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage, PaginationMeta } from "@/lib/types";
@@ -183,25 +184,25 @@ export function PackagesCatalogClient() {
           </div>
 
           <div className="md:col-span-3">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-500">
               Category
             </label>
-            <select
+            <StyledSelect
               value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
+              onValueChange={(nextCat) => {
+                setCategory(nextCat);
                 setPage(1);
-                syncUrl(1, { category: e.target.value });
+                syncUrl(1, { category: nextCat });
               }}
-              className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-            >
-              <option value="">All Categories</option>
-              {categories.map((cat) => (
-                <option key={cat._id} value={cat.slug}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+              placeholder="All Categories"
+              options={[
+                { value: "", label: "All Categories" },
+                ...categories.map((cat) => ({
+                  value: cat.slug,
+                  label: cat.name,
+                })),
+              ]}
+            />
           </div>
 
           <div className="md:col-span-2">
@@ -241,22 +242,25 @@ export function PackagesCatalogClient() {
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4">
           <div className="flex items-center gap-2">
-            <label className="text-xs font-semibold text-stone-600">Sort by:</label>
-            <select
+            <label className="text-xs font-semibold text-stone-600 whitespace-nowrap">
+              Sort by:
+            </label>
+            <StyledSelect
               value={sort}
-              onChange={(e) => {
-                const nextSort = e.target.value as typeof sort;
+              onValueChange={(val) => {
+                const nextSort = val as typeof sort;
                 setSort(nextSort);
                 setPage(1);
                 syncUrl(1, { sort: nextSort });
               }}
-              className="rounded-xl border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium focus:border-amber-600 focus:outline-none"
-            >
-              <option value="newest">Newest First</option>
-              <option value="price_asc">Price: Low to High</option>
-              <option value="price_desc">Price: High to Low</option>
-              <option value="rating_desc">Highest Rated</option>
-            </select>
+              className="h-9 w-48 text-sm font-medium"
+              options={[
+                { value: "newest", label: "Newest First" },
+                { value: "price_asc", label: "Price: Low to High" },
+                { value: "price_desc", label: "Price: High to Low" },
+                { value: "rating_desc", label: "Highest Rated" },
+              ]}
+            />
           </div>
 
           <Button

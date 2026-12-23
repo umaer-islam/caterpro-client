@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { StyledSelect } from "@/components/ui/select";
 import { ManagerPackagesSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api, uploadImageToCloudinary } from "@/lib/api";
@@ -328,22 +329,18 @@ export default function ManagerPackagesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase text-stone-600">
+              <label className="mb-1 block text-xs font-semibold uppercase text-stone-600">
                 Category
               </label>
-              <select
-                required
+              <StyledSelect
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-              >
-                <option value="">Select category</option>
-                {categories.map((c) => (
-                  <option key={c._id} value={c._id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setCategoryId}
+                placeholder="Select category"
+                options={categories.map((c) => ({
+                  value: c._id,
+                  label: c.name,
+                }))}
+              />
             </div>
           </div>
 
@@ -430,18 +427,18 @@ export default function ManagerPackagesPage() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold uppercase text-stone-600">
+              <label className="mb-1 block text-xs font-semibold uppercase text-stone-600">
                 Status
               </label>
-              <select
+              <StyledSelect
                 value={status}
-                onChange={(e) => setStatus(e.target.value as PackageStatus)}
-                className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-              >
-                <option value="published">Published</option>
-                <option value="draft">Draft</option>
-                <option value="archived">Archived</option>
-              </select>
+                onValueChange={(val) => setStatus(val as PackageStatus)}
+                options={[
+                  { value: "published", label: "Published" },
+                  { value: "draft", label: "Draft" },
+                  { value: "archived", label: "Archived" },
+                ]}
+              />
             </div>
           </div>
 
@@ -507,24 +504,25 @@ export default function ManagerPackagesPage() {
                       }}
                       className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm sm:col-span-2"
                     />
-                    <select
+                    <StyledSelect
                       value={item.course}
-                      onChange={(e) => {
+                      onValueChange={(val) => {
                         const copy = [...menuItems];
                         copy[idx] = {
                           ...item,
-                          course: e.target.value as MenuCourse,
+                          course: val as MenuCourse,
                         };
                         setMenuItems(copy);
                       }}
-                      className="rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
-                    >
-                      <option value="starter">Starter</option>
-                      <option value="main">Main</option>
-                      <option value="side">Side</option>
-                      <option value="dessert">Dessert</option>
-                      <option value="beverage">Beverage</option>
-                    </select>
+                      className="h-9 rounded-lg text-sm"
+                      options={[
+                        { value: "starter", label: "Starter" },
+                        { value: "main", label: "Main" },
+                        { value: "side", label: "Side" },
+                        { value: "dessert", label: "Dessert" },
+                        { value: "beverage", label: "Beverage" },
+                      ]}
+                    />
                   </div>
 
                   <input

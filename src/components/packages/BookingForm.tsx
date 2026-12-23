@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, CheckCircle2, MapPin, ShieldCheck, Users } from "lucide-react";
+import { CheckCircle2, MapPin, ShieldCheck, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,6 +10,9 @@ import { formatBDT } from "@/lib/format";
 import type { CateringPackage } from "@/lib/types";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { DatePicker } from "../ui/date-picker";
+import { StyledSelect } from "../ui/select";
+import { TimePicker } from "../ui/time-picker";
 import { useToast } from "../ui/Toast";
 
 export function BookingForm({ pkg }: { pkg: CateringPackage }) {
@@ -35,6 +38,10 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
     e.preventDefault();
     if (!session?.user) {
       router.push(`/login?redirect=/packages/${pkg._id}`);
+      return;
+    }
+    if (!eventDate) {
+      showToast("Please select an event date.", "error");
       return;
     }
 
@@ -85,33 +92,22 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="mb-1 block text-xs font-semibold text-stone-700">
               Event Date
             </label>
-            <div className="relative mt-1">
-              <Calendar className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
-              <input
-                type="date"
-                required
-                min={new Date().toISOString().slice(0, 10)}
-                value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="w-full rounded-xl border border-stone-300 py-2 pl-9 pr-2.5 text-sm focus:border-amber-600 focus:outline-none"
-              />
-            </div>
+            <DatePicker
+              value={eventDate}
+              onChange={setEventDate}
+              minDate={new Date()}
+              placeholder="Pick date"
+            />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="mb-1 block text-xs font-semibold text-stone-700">
               Event Time
             </label>
-            <input
-              type="time"
-              required
-              value={eventTime}
-              onChange={(e) => setEventTime(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-            />
+            <TimePicker value={eventTime} onChange={setEventTime} />
           </div>
         </div>
 
@@ -132,20 +128,18 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700">
+            <label className="mb-1 block text-xs font-semibold text-stone-700">
               Event Type
             </label>
-            <select
+            <StyledSelect
               value={eventType}
-              onChange={(e) => setEventType(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
-            >
-              {pkg.eventTypes.map((type) => (
-                <option key={type} value={type}>
-                  {type.charAt(0).toUpperCase() + type.slice(1)}
-                </option>
-              ))}
-            </select>
+              onValueChange={setEventType}
+              placeholder="Select event type"
+              options={pkg.eventTypes.map((type) => ({
+                value: type,
+                label: type.charAt(0).toUpperCase() + type.slice(1),
+              }))}
+            />
           </div>
         </div>
 

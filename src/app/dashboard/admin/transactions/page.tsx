@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
+import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import {
@@ -62,18 +63,20 @@ export default function AdminTransactionsPage() {
           </p>
         </div>
 
-        <select
+        <StyledSelect
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
-        >
-          <option value="">All Statuses</option>
-          <option value="paid">Paid (Verified)</option>
-          <option value="initiated">Pending / Initiated</option>
-          <option value="failed">Failed</option>
-          <option value="cancelled">Cancelled</option>
-          <option value="refunded">Refunded</option>
-        </select>
+          onValueChange={setStatusFilter}
+          placeholder="All Statuses"
+          className="w-48"
+          options={[
+            { value: "", label: "All Statuses" },
+            { value: "paid", label: "Paid (Verified)" },
+            { value: "initiated", label: "Pending / Initiated" },
+            { value: "failed", label: "Failed" },
+            { value: "cancelled", label: "Cancelled" },
+            { value: "refunded", label: "Refunded" },
+          ]}
+        />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

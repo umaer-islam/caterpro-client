@@ -14,6 +14,7 @@ import { BlurAccordion } from "@/components/motion-brew/blur-accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { StyledSelect } from "@/components/ui/select";
 import { useToast } from "@/components/ui/Toast";
 
 export default function ContactPage() {
@@ -190,19 +191,19 @@ export default function ContactPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-stone-600">
                     Inquiry Topic
                   </label>
-                  <select
+                  <StyledSelect
                     value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
-                  >
-                    <option>Event Booking Inquiry</option>
-                    <option>Catering Manager Partnership</option>
-                    <option>Payment &amp; Billing Support</option>
-                    <option>Platform Feedback</option>
-                  </select>
+                    onValueChange={setTopic}
+                    options={[
+                      { value: "Event Booking Inquiry", label: "Event Booking Inquiry" },
+                      { value: "Catering Manager Partnership", label: "Catering Manager Partnership" },
+                      { value: "Payment & Billing Support", label: "Payment & Billing Support" },
+                      { value: "Platform Feedback", label: "Platform Feedback" },
+                    ]}
+                  />
                 </div>
 
                 <div>

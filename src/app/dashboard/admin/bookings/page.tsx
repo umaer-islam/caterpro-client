@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { DatePicker } from "@/components/ui/date-picker";
+import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import {
@@ -80,55 +82,58 @@ export default function AdminBookingsPage() {
           />
         </div>
 
-        <select
+        <StyledSelect
           value={managerFilter}
-          onChange={(e) => setManagerFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
-        >
-          <option value="">All Managers</option>
-          {managers.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.businessName || m.name}
-            </option>
-          ))}
-        </select>
+          onValueChange={setManagerFilter}
+          placeholder="All Managers"
+          options={[
+            { value: "", label: "All Managers" },
+            ...managers.map((m) => ({
+              value: m.id,
+              label: m.businessName || m.name,
+            })),
+          ]}
+        />
 
-        <input
-          type="date"
+        <DatePicker
           value={dateFilter}
-          onChange={(e) => setDateFilter(e.target.value)}
-          aria-label="Filter by event date"
-          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+          onChange={setDateFilter}
+          clearable
+          placeholder="Filter by event date"
         />
 
         <div className="flex gap-2">
-          <select
+          <StyledSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="flex-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs"
-          >
-            <option value="">Status</option>
-            <option value="Pending">Pending</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Preparation">Preparation</option>
-            <option value="In Progress">In Progress</option>
-            <option value="Completed">Completed</option>
-            <option value="Rejected">Rejected</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+            onValueChange={setStatusFilter}
+            placeholder="Status"
+            className="text-xs"
+            options={[
+              { value: "", label: "All Status" },
+              { value: "Pending", label: "Pending" },
+              { value: "Confirmed", label: "Confirmed" },
+              { value: "Preparation", label: "Preparation" },
+              { value: "In Progress", label: "In Progress" },
+              { value: "Completed", label: "Completed" },
+              { value: "Rejected", label: "Rejected" },
+              { value: "Cancelled", label: "Cancelled" },
+            ]}
+          />
 
-          <select
+          <StyledSelect
             value={paymentFilter}
-            onChange={(e) => setPaymentFilter(e.target.value)}
-            className="flex-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs"
-          >
-            <option value="">Payment</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="pending">Pending</option>
-            <option value="paid">Paid</option>
-            <option value="failed">Failed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
+            onValueChange={setPaymentFilter}
+            placeholder="Payment"
+            className="text-xs"
+            options={[
+              { value: "", label: "All Payments" },
+              { value: "unpaid", label: "Unpaid" },
+              { value: "pending", label: "Pending" },
+              { value: "paid", label: "Paid" },
+              { value: "failed", label: "Failed" },
+              { value: "cancelled", label: "Cancelled" },
+            ]}
+          />
         </div>
       </div>
 
