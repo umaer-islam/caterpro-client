@@ -1,0 +1,206 @@
+"use client";
+
+import { Search, Users } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Modal } from "@/components/ui/Modal";
+import { useToast } from "@/components/ui/Toast";
+import { api } from "@/lib/api";
+import { formatDate } from "@/lib/format";
+import type { UserProfile, UserRole } from "@/lib/types";
+
+export default function AdminCustomersPage() {
+  const { showToast } = useToast();
+  const [customers, setCustomers] = useState<UserProfile[]>([]);
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<UserProfile | null>(null);
+
+  const loadCustomers = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await api.users.listAdmin({
+        role: "customer",
+        search: search || undefined,
+        limit: 100,
+      });
+      setCustomers(res.items);
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to load customers",
+        "error"
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [search, showToast]);
+
+  useEffect(() => {
+    let active = true;
+    api.users
+      .listAdmin({
+        role: "customer",
+        search: search || undefined,
+        limit: 100,
+      })
+      .then((res) => {
+        if (active) setCustomers(res.items);
+      })
+      .catch((err) => {
+        if (active) {
+          showToast(
+            err instanceof Error ? err.message : "Failed to load customers",
+            "error"
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [search, showToast]);
+
+  const handleRoleChange = async (userId: string, role: UserRole) => {
+    setBusyId(userId);
+    try {
+      await api.users.updateRole(userId, role);
+      showToast(`Customer promoted to ${role}`, "success");
+      await loadCustomers();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Failed to change role",
+        "error"
+      );
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif text-2xl font-bold text-stone-900">
+          Manage Customers
+        </h1>
+        <p className="text-sm text-stone-500">
+          View registered customers, search by name or email, inspect profiles,
+          and promote eligible accounts to Manager or Admin.
+        </p>
+      </div>
+
+      <div className="relative max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+        <input
+          type="text"
+          placeholder="Search customers by name or email..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
+        />
+      </div>
+
+      {loading ? (
+        <div className="h-56 animate-pulse rounded-2xl bg-white" />
+      ) : customers.length === 0 ? (
+        <EmptyState
+          icon={<Users className="h-6 w-6" />}
+          title="No customers found"
+          description="Registered customer accounts will appear here."
+        />
+      ) : (
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
+                <tr>
+                  <th className="px-5 py-3.5">Customer</th>
+                  <th className="px-5 py-3.5">Phone</th>
+                  <th className="px-5 py-3.5">Status</th>
+                  <th className="px-5 py-3.5">Change Role</th>
+                  <th className="px-5 py-3.5">Details</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {customers.map((c) => (
+                  <tr key={c.id}>
+                    <td className="px-5 py-3.5">
+                      <p className="font-bold text-stone-900">{c.name}</p>
+                      <p className="text-xs text-stone-500">{c.email}</p>
+                    </td>
+                    <td className="px-5 py-3.5 text-stone-600">
+                      {c.phone || "—"}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Badge tone={c.status === "active" ? "emerald" : "rose"}>
+                        {c.status}
+                      </Badge>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <select
+                        value={c.role}
+                        disabled={busyId === c.id}
+                        onChange={(e) =>
+                          void handleRoleChange(c.id, e.target.value as UserRole)
+                        }
+                        className="rounded-lg border border-stone-300 bg-white px-2.5 py-1 text-xs font-semibold"
+                      >
+                        <option value="customer">customer</option>
+                        <option value="manager">manager</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelected(c)}
+                      >
+                        View Profile
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      <Modal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.name || "Customer Info"}
+        description={selected?.email}
+      >
+        {selected && (
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Role</span>
+              <Badge tone="amber">{selected.role}</Badge>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Status</span>
+              <Badge tone={selected.status === "active" ? "emerald" : "rose"}>
+                {selected.status}
+              </Badge>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Phone</span>
+              <span>{selected.phone || "Not provided"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-stone-500">Joined</span>
+              <span>{formatDate(selected.createdAt)}</span>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

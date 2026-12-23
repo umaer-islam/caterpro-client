@@ -1,8 +1,10 @@
 "use client";
 
 import { Search } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { api } from "@/lib/api";
 import {
@@ -11,13 +13,24 @@ import {
   getBookingStatusTone,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { Booking } from "@/lib/types";
+import type { Booking, UserProfile } from "@/lib/types";
 
 export default function AdminBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
+  const [managers, setManagers] = useState<UserProfile[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [paymentFilter, setPaymentFilter] = useState("");
+  const [managerFilter, setManagerFilter] = useState("");
+  const [dateFilter, setDateFilter] = useState("");
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api.users
+      .listAdmin({ role: "manager", limit: 100 })
+      .then((res) => setManagers(res.items))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -25,6 +38,9 @@ export default function AdminBookingsPage() {
       .listAdmin({
         search: search || undefined,
         status: statusFilter || undefined,
+        paymentStatus: paymentFilter || undefined,
+        managerId: managerFilter || undefined,
+        eventDate: dateFilter || undefined,
         limit: 50,
       })
       .then((res) => {
@@ -37,7 +53,7 @@ export default function AdminBookingsPage() {
     return () => {
       active = false;
     };
-  }, [search, statusFilter]);
+  }, [search, statusFilter, paymentFilter, managerFilter, dateFilter]);
 
   return (
     <div className="space-y-6">
@@ -46,12 +62,13 @@ export default function AdminBookingsPage() {
           All Platform Bookings
         </h1>
         <p className="text-sm text-stone-500">
-          Monitor booking statuses, event dates, and payment states across all vendors.
+          Filter by customer, catering manager, event date, booking status, or
+          payment state across all vendors.
         </p>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <div className="relative flex-1 min-w-60">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="relative lg:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
           <input
             type="text"
@@ -61,21 +78,74 @@ export default function AdminBookingsPage() {
             className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
           />
         </div>
+
         <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
+          value={managerFilter}
+          onChange={(e) => setManagerFilter(e.target.value)}
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
         >
-          <option value="">All Statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Preparation">Preparation</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Completed">Completed</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Cancelled">Cancelled</option>
+          <option value="">All Managers</option>
+          {managers.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.businessName || m.name}
+            </option>
+          ))}
         </select>
+
+        <input
+          type="date"
+          value={dateFilter}
+          onChange={(e) => setDateFilter(e.target.value)}
+          aria-label="Filter by event date"
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm"
+        />
+
+        <div className="flex gap-2">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="flex-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs"
+          >
+            <option value="">Status</option>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Preparation">Preparation</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+
+          <select
+            value={paymentFilter}
+            onChange={(e) => setPaymentFilter(e.target.value)}
+            className="flex-1 rounded-xl border border-stone-300 bg-white px-2.5 py-2 text-xs"
+          >
+            <option value="">Payment</option>
+            <option value="unpaid">Unpaid</option>
+            <option value="pending">Pending</option>
+            <option value="paid">Paid</option>
+            <option value="failed">Failed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
       </div>
+
+      {(search || statusFilter || paymentFilter || managerFilter || dateFilter) && (
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            setSearch("");
+            setStatusFilter("");
+            setPaymentFilter("");
+            setManagerFilter("");
+            setDateFilter("");
+          }}
+        >
+          Clear All Filters
+        </Button>
+      )}
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
@@ -101,13 +171,30 @@ export default function AdminBookingsPage() {
               ) : (
                 bookings.map((b) => (
                   <tr key={b._id}>
-                    <td className="px-5 py-3.5 font-mono text-xs">{b.bookingCode}</td>
-                    <td className="px-5 py-3.5 font-semibold">{b.packageSnapshot.title}</td>
-                    <td className="px-5 py-3.5 text-stone-600">{b.customerName}</td>
-                    <td className="px-5 py-3.5 text-stone-600">{formatDate(b.eventDate)}</td>
-                    <td className="px-5 py-3.5 font-bold">{formatBDT(b.totalAmount)}</td>
+                    <td className="px-5 py-3.5 font-mono text-xs">
+                      <Link
+                        href={`/dashboard/bookings/${b._id}`}
+                        className="font-bold text-amber-800 hover:underline"
+                      >
+                        {b.bookingCode}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3.5 font-semibold">
+                      {b.packageSnapshot.title}
+                    </td>
+                    <td className="px-5 py-3.5 text-stone-600">
+                      {b.customerName}
+                    </td>
+                    <td className="px-5 py-3.5 text-stone-600">
+                      {formatDate(b.eventDate)}
+                    </td>
+                    <td className="px-5 py-3.5 font-bold">
+                      {formatBDT(b.totalAmount)}
+                    </td>
                     <td className="px-5 py-3.5">
-                      <Badge tone={getBookingStatusTone(b.status)}>{b.status}</Badge>
+                      <Badge tone={getBookingStatusTone(b.status)}>
+                        {b.status}
+                      </Badge>
                     </td>
                     <td className="px-5 py-3.5">
                       <Badge tone={getPaymentStatusTone(b.paymentStatus)}>

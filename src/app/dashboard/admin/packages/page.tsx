@@ -1,9 +1,12 @@
 "use client";
 
+import { Search, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
@@ -12,12 +15,22 @@ import type { CateringPackage, PackageStatus } from "@/lib/types";
 export default function AdminPackagesPage() {
   const { showToast } = useToast();
   const [packages, setPackages] = useState<CateringPackage[]>([]);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [loading, setLoading] = useState(true);
+  const [selectedPkg, setSelectedPkg] = useState<CateringPackage | null>(null);
+  const [deletingPkg, setDeletingPkg] = useState<CateringPackage | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadPackages = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.packages.search({ includeAll: true, limit: 50 });
+      const res = await api.packages.search({
+        includeAll: true,
+        search: search || undefined,
+        status: (statusFilter || undefined) as PackageStatus | undefined,
+        limit: 50,
+      });
       setPackages(res.items);
     } catch (err) {
       showToast(
@@ -27,12 +40,17 @@ export default function AdminPackagesPage() {
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [search, statusFilter, showToast]);
 
   useEffect(() => {
     let active = true;
     api.packages
-      .search({ includeAll: true, limit: 50 })
+      .search({
+        includeAll: true,
+        search: search || undefined,
+        status: (statusFilter || undefined) as PackageStatus | undefined,
+        limit: 50,
+      })
       .then((res) => {
         if (active) setPackages(res.items);
       })
@@ -50,7 +68,7 @@ export default function AdminPackagesPage() {
     return () => {
       active = false;
     };
-  }, [showToast]);
+  }, [search, statusFilter, showToast]);
 
   const setStatus = async (id: string, status: PackageStatus) => {
     try {
@@ -65,6 +83,19 @@ export default function AdminPackagesPage() {
     }
   };
 
+  const handleDelete = async (id: string) => {
+    try {
+      await api.packages.remove(id);
+      showToast("Package removed", "success");
+      await loadPackages();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Cannot remove package",
+        "error"
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
@@ -72,8 +103,32 @@ export default function AdminPackagesPage() {
           Platform Packages Oversight
         </h1>
         <p className="text-sm text-stone-500">
-          Review and moderate published, draft, or archived catering packages.
+          Search, inspect embedded menus, moderate visibility, or remove
+          inappropriate catering packages.
         </p>
+      </div>
+
+      <div className="flex flex-wrap gap-3">
+        <div className="relative flex-1 min-w-60">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
+          <input
+            type="text"
+            placeholder="Search packages or dishes..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-sm"
+        >
+          <option value="">All Statuses</option>
+          <option value="published">Published</option>
+          <option value="draft">Draft</option>
+          <option value="archived">Archived</option>
+        </select>
       </div>
 
       <Card className="overflow-hidden">
@@ -120,7 +175,14 @@ export default function AdminPackagesPage() {
                         {pkg.status}
                       </Badge>
                     </td>
-                    <td className="px-5 py-3.5 flex gap-2">
+                    <td className="px-5 py-3.5 flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setSelectedPkg(pkg)}
+                      >
+                        Menu ({pkg.menuItems.length})
+                      </Button>
                       {pkg.status !== "published" && (
                         <Button
                           size="sm"
@@ -139,6 +201,14 @@ export default function AdminPackagesPage() {
                           Archive
                         </Button>
                       )}
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDeletingPkg(pkg)}
+                        aria-label="Remove package"
+                      >
+                        <Trash2 className="h-4 w-4 text-rose-600" />
+                      </Button>
                     </td>
                   </tr>
                 ))
@@ -147,6 +217,60 @@ export default function AdminPackagesPage() {
           </table>
         </div>
       </Card>
+
+      <Modal
+        open={Boolean(selectedPkg)}
+        onClose={() => setSelectedPkg(null)}
+        title={selectedPkg?.title || "Package Details"}
+        description={
+          selectedPkg
+            ? `${selectedPkg.categoryName} • ${formatBDT(selectedPkg.pricePerPerson)} / person (${selectedPkg.minGuests}–${selectedPkg.maxGuests} guests)`
+            : undefined
+        }
+      >
+        {selectedPkg && (
+          <div className="space-y-4">
+            <p className="text-sm text-stone-600">{selectedPkg.description}</p>
+            <div className="space-y-2">
+              {selectedPkg.menuItems.map((item, idx) => (
+                <div
+                  key={item._id || idx}
+                  className="rounded-xl border border-stone-200 bg-stone-50 p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between">
+                    <strong className="text-stone-900">{item.name}</strong>
+                    <Badge tone="neutral">{item.course}</Badge>
+                  </div>
+                  <p className="mt-1 text-stone-600">{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deletingPkg)}
+        onClose={() => setDeletingPkg(null)}
+        title="Remove Catering Package?"
+        description={
+          deletingPkg
+            ? `Are you sure you want to remove "${deletingPkg.title}" from CaterPro?`
+            : ""
+        }
+        confirmLabel="Remove Package"
+        loading={deleting}
+        onConfirm={async () => {
+          if (!deletingPkg) return;
+          setDeleting(true);
+          try {
+            await handleDelete(deletingPkg._id);
+          } finally {
+            setDeleting(false);
+            setDeletingPkg(null);
+          }
+        }}
+      />
     </div>
   );
 }

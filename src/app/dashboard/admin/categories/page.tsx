@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
@@ -18,8 +19,11 @@ export default function AdminCategoriesPage() {
   const [editing, setEditing] = useState<Category | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [imageUrl, setImageUrl] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingCat, setDeletingCat] = useState<Category | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -63,6 +67,7 @@ export default function AdminCategoriesPage() {
     setEditing(null);
     setName("");
     setDescription("");
+    setImageUrl("");
     setIsActive(true);
     setModalOpen(true);
   };
@@ -71,6 +76,7 @@ export default function AdminCategoriesPage() {
     setEditing(cat);
     setName(cat.name);
     setDescription(cat.description);
+    setImageUrl(cat.imageUrl || "");
     setIsActive(cat.isActive);
     setModalOpen(true);
   };
@@ -79,15 +85,17 @@ export default function AdminCategoriesPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const payload = {
+        name,
+        description,
+        isActive,
+        ...(imageUrl.trim() ? { imageUrl: imageUrl.trim() } : {}),
+      };
       if (editing) {
-        await api.categories.update(editing._id, {
-          name,
-          description,
-          isActive,
-        });
+        await api.categories.update(editing._id, payload);
         showToast("Category updated", "success");
       } else {
-        await api.categories.create({ name, description, isActive });
+        await api.categories.create(payload);
         showToast("Category created", "success");
       }
       setModalOpen(false);
@@ -123,7 +131,8 @@ export default function AdminCategoriesPage() {
             Catering Categories
           </h1>
           <p className="text-sm text-stone-500">
-            Manage marketplace categories shown on search filters and package cards.
+            Manage marketplace categories shown on search filters and package
+            cards.
           </p>
         </div>
         <Button onClick={openNew}>
@@ -137,35 +146,44 @@ export default function AdminCategoriesPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {categories.map((cat) => (
-            <Card key={cat._id} className="p-5 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-stone-900">{cat.name}</h3>
-                  <Badge tone={cat.isActive ? "emerald" : "neutral"}>
-                    {cat.isActive ? "Active" : "Inactive"}
-                  </Badge>
+            <Card key={cat._id} className="overflow-hidden flex flex-col justify-between">
+              {cat.imageUrl && (
+                <img
+                  src={cat.imageUrl}
+                  alt={cat.name}
+                  className="h-32 w-full object-cover border-b border-stone-100"
+                />
+              )}
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-bold text-stone-900">{cat.name}</h3>
+                    <Badge tone={cat.isActive ? "emerald" : "neutral"}>
+                      {cat.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </div>
+                  <p className="mt-1 text-xs font-mono text-stone-400">
+                    /{cat.slug}
+                  </p>
+                  <p className="mt-2 text-sm text-stone-600">{cat.description}</p>
                 </div>
-                <p className="mt-1 text-xs font-mono text-stone-400">
-                  /{cat.slug}
-                </p>
-                <p className="mt-2 text-sm text-stone-600">{cat.description}</p>
-              </div>
 
-              <div className="mt-4 flex gap-2 border-t border-stone-100 pt-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openEdit(cat)}
-                >
-                  Edit
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleDelete(cat._id)}
-                >
-                  <Trash2 className="h-4 w-4 text-rose-600" />
-                </Button>
+                <div className="mt-4 flex gap-2 border-t border-stone-100 pt-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => openEdit(cat)}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setDeletingCat(cat)}
+                  >
+                    <Trash2 className="h-4 w-4 text-rose-600" />
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}
@@ -206,6 +224,19 @@ export default function AdminCategoriesPage() {
             />
           </div>
 
+          <div>
+            <label className="block text-xs font-semibold uppercase text-stone-600">
+              Category Image URL (Optional)
+            </label>
+            <input
+              type="url"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              placeholder="https://..."
+              className="mt-1 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm"
+            />
+          </div>
+
           <label className="inline-flex items-center gap-2 text-sm font-medium text-stone-700">
             <input
               type="checkbox"
@@ -229,6 +260,29 @@ export default function AdminCategoriesPage() {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deletingCat)}
+        onClose={() => setDeletingCat(null)}
+        title="Delete Category?"
+        description={
+          deletingCat
+            ? `Are you sure you want to delete the "${deletingCat.name}" category? Categories with linked packages cannot be deleted.`
+            : ""
+        }
+        confirmLabel="Delete Category"
+        loading={deleting}
+        onConfirm={async () => {
+          if (!deletingCat) return;
+          setDeleting(true);
+          try {
+            await handleDelete(deletingCat._id);
+          } finally {
+            setDeleting(false);
+            setDeletingCat(null);
+          }
+        }}
+      />
     </div>
   );
 }

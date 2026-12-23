@@ -21,6 +21,7 @@ export function CaterProAssistant() {
   const [message, setMessage] = useState("");
   const [eventType, setEventType] = useState("");
   const [guestCount, setGuestCount] = useState("");
+  const [budgetTotal, setBudgetTotal] = useState("");
   const [budgetPerPerson, setBudgetPerPerson] = useState("");
   const [dietary, setDietary] = useState("");
   const [loading, setLoading] = useState(false);
@@ -30,11 +31,11 @@ export function CaterProAssistant() {
     {
       role: "assistant",
       content:
-        "Hello! I am CaterPro Assistant. Share your event type, estimated guest count, per-person budget, or dietary preferences, and I will recommend published catering packages grounded in our live catalog.",
+        "Hello! I am CaterPro Assistant. Share your event type, estimated guest count, budget, or food preferences for grounded package recommendations—or ask me anything about booking, cancellation, and post-completion SSLCommerz payments.",
       suggestions: [
-        "Wedding banquet for 250 guests around BDT 1500/person",
+        "I am organizing a birthday party for 80 guests. My budget is 40,000 BDT. Can you suggest a suitable catering package?",
+        "How does payment after service completion work on CaterPro?",
         "Corporate seminar buffet for 80 guests under BDT 1000/person",
-        "Halal birthday dinner for 40 guests",
       ],
     },
   ]);
@@ -58,6 +59,7 @@ export function CaterProAssistant() {
         message: promptText,
         eventType: eventType || undefined,
         guestCount: guestCount ? Number(guestCount) : undefined,
+        budgetTotal: budgetTotal ? Number(budgetTotal) : undefined,
         budgetPerPerson: budgetPerPerson ? Number(budgetPerPerson) : undefined,
         dietaryPreferences: dietaryList.length > 0 ? dietaryList : undefined,
       });
@@ -126,6 +128,20 @@ export function CaterProAssistant() {
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              Total Budget (BDT)
+            </label>
+            <input
+              type="number"
+              min={500}
+              placeholder="e.g. 40000"
+              value={budgetTotal}
+              onChange={(e) => setBudgetTotal(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:border-amber-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
               Max Budget / Person (BDT)
             </label>
             <input
@@ -158,6 +174,7 @@ export function CaterProAssistant() {
             onClick={() => {
               setEventType("");
               setGuestCount("");
+              setBudgetTotal("");
               setBudgetPerPerson("");
               setDietary("");
             }}

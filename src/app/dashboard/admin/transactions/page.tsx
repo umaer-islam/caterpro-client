@@ -1,23 +1,43 @@
 "use client";
 
+import { Clock, CreditCard, Wallet } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { Modal } from "@/components/ui/Modal";
 import { api } from "@/lib/api";
-import { formatBDT, formatDate, getPaymentStatusTone } from "@/lib/format";
-import type { PaymentRecord } from "@/lib/types";
+import {
+  formatBDT,
+  formatDate,
+  formatDateTime,
+  getPaymentStatusTone,
+} from "@/lib/format";
+import type { AdminAnalytics, Booking, PaymentRecord } from "@/lib/types";
 
 export default function AdminTransactionsPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
+  const [awaitingBookings, setAwaitingBookings] = useState<Booking[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
+  const [selectedTxn, setSelectedTxn] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    api.payments
-      .listAdmin({ status: statusFilter || undefined, limit: 50 })
-      .then((res) => {
-        if (active) setPayments(res.items);
+    Promise.all([
+      api.payments.listAdmin({ status: statusFilter || undefined, limit: 50 }),
+      api.analytics.admin(),
+      api.bookings.listAdmin({ status: "Completed", limit: 50 }),
+    ])
+      .then(([payRes, anaRes, bookRes]) => {
+        if (!active) return;
+        setPayments(payRes.items);
+        setAnalytics(anaRes);
+        setAwaitingBookings(
+          bookRes.items.filter((b) => b.paymentStatus !== "paid")
+        );
       })
       .catch(() => {})
       .finally(() => {
@@ -36,7 +56,8 @@ export default function AdminTransactionsPage() {
             SSLCommerz Transactions
           </h1>
           <p className="text-sm text-stone-500">
-            Audit payment attempts, verified gateway settlements, and transaction IDs.
+            Audit platform revenue, payment attempts, verified settlements, and
+            completed bookings awaiting payment.
           </p>
         </div>
 
@@ -47,11 +68,101 @@ export default function AdminTransactionsPage() {
         >
           <option value="">All Statuses</option>
           <option value="paid">Paid (Verified)</option>
-          <option value="initiated">Initiated</option>
+          <option value="initiated">Pending / Initiated</option>
           <option value="failed">Failed</option>
           <option value="cancelled">Cancelled</option>
+          <option value="refunded">Refunded</option>
         </select>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Total Platform Revenue
+            </span>
+            <Wallet className="h-5 w-5 text-emerald-700" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-700">
+            {formatBDT(analytics?.totalRevenue ?? 0)}
+          </p>
+        </Card>
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Verified Transactions
+            </span>
+            <CreditCard className="h-5 w-5 text-amber-700" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-stone-900">
+            {analytics?.verifiedTransactions ?? 0}
+          </p>
+        </Card>
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Completed Awaiting Payment
+            </span>
+            <Clock className="h-5 w-5 text-amber-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-amber-800">
+            {analytics?.completedAwaitingPaymentCount ?? 0}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            {formatBDT(analytics?.completedAwaitingPaymentAmount ?? 0)} pending
+          </p>
+        </Card>
+      </div>
+
+      {awaitingBookings.length > 0 && (
+        <Card className="overflow-hidden">
+          <div className="border-b border-amber-200 bg-amber-50/70 px-6 py-4">
+            <h2 className="font-serif text-lg font-bold text-amber-950">
+              Completed Bookings With Pending Payments (
+              {awaitingBookings.length})
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
+                <tr>
+                  <th className="px-5 py-3">Booking</th>
+                  <th className="px-5 py-3">Customer</th>
+                  <th className="px-5 py-3">Manager</th>
+                  <th className="px-5 py-3">Amount Due</th>
+                  <th className="px-5 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-stone-100">
+                {awaitingBookings.map((b) => (
+                  <tr key={b._id}>
+                    <td className="px-5 py-3 font-mono text-xs">
+                      <Link
+                        href={`/dashboard/bookings/${b._id}`}
+                        className="font-bold text-amber-800 hover:underline"
+                      >
+                        {b.bookingCode}
+                      </Link>
+                    </td>
+                    <td className="px-5 py-3 font-semibold">{b.customerName}</td>
+                    <td className="px-5 py-3 text-stone-600">
+                      {b.packageSnapshot.managerName}
+                    </td>
+                    <td className="px-5 py-3 font-bold text-amber-800">
+                      {formatBDT(b.totalAmount)}
+                    </td>
+                    <td className="px-5 py-3">
+                      <Badge tone={getPaymentStatusTone(b.paymentStatus)}>
+                        {b.paymentStatus}
+                      </Badge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
 
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
@@ -59,17 +170,19 @@ export default function AdminTransactionsPage() {
             <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
               <tr>
                 <th className="px-5 py-3.5">Tran ID</th>
-                <th className="px-5 py-3.5">Booking</th>
+                <th className="px-5 py-3.5">Customer</th>
+                <th className="px-5 py-3.5">Manager</th>
                 <th className="px-5 py-3.5">Amount</th>
+                <th className="px-5 py-3.5">Method</th>
                 <th className="px-5 py-3.5">Status</th>
-                <th className="px-5 py-3.5">Channel</th>
                 <th className="px-5 py-3.5">Timestamp</th>
+                <th className="px-5 py-3.5">Details</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stone-100">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-stone-500">
+                  <td colSpan={8} className="px-5 py-8 text-center text-stone-500">
                     Loading transactions...
                   </td>
                 </tr>
@@ -77,14 +190,34 @@ export default function AdminTransactionsPage() {
                 payments.map((p) => (
                   <tr key={p._id}>
                     <td className="px-5 py-3.5 font-mono text-xs">{p.tranId}</td>
-                    <td className="px-5 py-3.5 font-semibold">{p.bookingCode}</td>
-                    <td className="px-5 py-3.5 font-bold">{formatBDT(p.amount)}</td>
-                    <td className="px-5 py-3.5">
-                      <Badge tone={getPaymentStatusTone(p.status)}>{p.status}</Badge>
+                    <td className="px-5 py-3.5 font-semibold">
+                      {p.customerName || "Customer"}
                     </td>
-                    <td className="px-5 py-3.5 text-stone-600">{p.cardType || "—"}</td>
+                    <td className="px-5 py-3.5 text-stone-600">
+                      {p.managerName || "Partner"}
+                    </td>
+                    <td className="px-5 py-3.5 font-bold">
+                      {formatBDT(p.amount)}
+                    </td>
+                    <td className="px-5 py-3.5 text-stone-600">
+                      {p.cardType || "SSLCommerz"}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Badge tone={getPaymentStatusTone(p.status)}>
+                        {p.status}
+                      </Badge>
+                    </td>
                     <td className="px-5 py-3.5 text-stone-500">
                       {formatDate(p.verifiedAt || p.createdAt)}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setSelectedTxn(p)}
+                      >
+                        View
+                      </Button>
                     </td>
                   </tr>
                 ))
@@ -93,6 +226,54 @@ export default function AdminTransactionsPage() {
           </table>
         </div>
       </Card>
+
+      <Modal
+        open={Boolean(selectedTxn)}
+        onClose={() => setSelectedTxn(null)}
+        title="Transaction Details"
+        description={selectedTxn?.tranId}
+      >
+        {selectedTxn && (
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Status</span>
+              <Badge tone={getPaymentStatusTone(selectedTxn.status)}>
+                {selectedTxn.status}
+              </Badge>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Customer</span>
+              <span className="font-semibold">
+                {selectedTxn.customerName || "Customer"}
+              </span>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Catering Manager</span>
+              <span>{selectedTxn.managerName || "Catering Partner"}</span>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Package</span>
+              <span>{selectedTxn.packageTitle || "Catering Package"}</span>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Amount</span>
+              <span className="font-bold text-emerald-700">
+                {formatBDT(selectedTxn.amount)} ({selectedTxn.currency})
+              </span>
+            </div>
+            <div className="flex justify-between border-b border-stone-100 pb-2">
+              <span className="text-stone-500">Payment Method</span>
+              <span>{selectedTxn.cardType || "SSLCommerz"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-stone-500">Timestamp</span>
+              <span>
+                {formatDateTime(selectedTxn.verifiedAt || selectedTxn.createdAt)}
+              </span>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

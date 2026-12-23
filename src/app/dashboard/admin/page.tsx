@@ -1,6 +1,14 @@
 "use client";
 
-import { CreditCard, Package, ShieldCheck, Users, Wallet } from "lucide-react";
+import {
+  CalendarCheck,
+  ChefHat,
+  Package,
+  PartyPopper,
+  ShieldCheck,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   MonthlyRevenueChart,
@@ -27,6 +35,10 @@ export default function AdminOverviewPage() {
     return <div className="h-72 animate-pulse rounded-2xl bg-white" />;
   }
 
+  const completedEvents =
+    analytics?.statusDistribution.find((s) => s.status === "Completed")?.count ??
+    0;
+
   return (
     <div className="space-y-6">
       <div>
@@ -34,46 +46,41 @@ export default function AdminOverviewPage() {
           Platform Administration
         </h1>
         <p className="text-sm text-stone-500">
-          Platform-wide revenue, user distribution, bookings, and pending settlements.
+          Complete platform-wide overview of customers, catering managers,
+          packages, bookings, completed events, and verified revenue.
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* All 6 Required Admin Overview KPIs */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase text-stone-500">
-              Platform Revenue
-            </span>
-            <Wallet className="h-5 w-5 text-emerald-700" />
-          </div>
-          <p className="mt-2 text-2xl font-extrabold text-emerald-700">
-            {formatBDT(analytics?.totalRevenue ?? 0)}
-          </p>
-          <p className="mt-1 text-xs text-stone-500">
-            {analytics?.verifiedTransactions ?? 0} verified transactions
-          </p>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase text-stone-500">
-              Total Users
+              Total Registered Customers
             </span>
             <Users className="h-5 w-5 text-amber-700" />
           </div>
           <p className="mt-2 text-2xl font-extrabold text-stone-900">
-            {analytics?.totalUsers ?? 0}
-          </p>
-          <p className="mt-1 text-xs text-stone-500">
-            {analytics?.usersByRole?.manager ?? 0} managers ·{" "}
-            {analytics?.usersByRole?.customer ?? 0} customers
+            {analytics?.usersByRole?.customer ?? 0}
           </p>
         </Card>
 
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase text-stone-500">
-              Packages &amp; Categories
+              Total Catering Managers
+            </span>
+            <ChefHat className="h-5 w-5 text-amber-700" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-stone-900">
+            {analytics?.usersByRole?.manager ?? 0}
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Total Catering Packages
             </span>
             <Package className="h-5 w-5 text-amber-700" />
           </div>
@@ -88,15 +95,43 @@ export default function AdminOverviewPage() {
         <Card className="p-5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase text-stone-500">
-              Awaiting Payment
+              Total Bookings
             </span>
-            <CreditCard className="h-5 w-5 text-amber-700" />
+            <CalendarCheck className="h-5 w-5 text-blue-600" />
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-amber-800">
-            {analytics?.completedAwaitingPaymentCount ?? 0}
+          <p className="mt-2 text-2xl font-extrabold text-stone-900">
+            {analytics?.totalBookings ?? 0}
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Total Completed Events
+            </span>
+            <PartyPopper className="h-5 w-5 text-emerald-600" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-700">
+            {completedEvents}
           </p>
           <p className="mt-1 text-xs text-stone-500">
-            {formatBDT(analytics?.completedAwaitingPaymentAmount ?? 0)} due
+            {analytics?.completedAwaitingPaymentCount ?? 0} awaiting payment (
+            {formatBDT(analytics?.completedAwaitingPaymentAmount ?? 0)})
+          </p>
+        </Card>
+
+        <Card className="p-5">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase text-stone-500">
+              Total Revenue Received
+            </span>
+            <Wallet className="h-5 w-5 text-emerald-700" />
+          </div>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-700">
+            {formatBDT(analytics?.totalRevenue ?? 0)}
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            {analytics?.verifiedTransactions ?? 0} verified transactions
           </p>
         </Card>
       </div>
