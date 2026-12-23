@@ -19,9 +19,7 @@ const client =
     serverSelectionTimeoutMS: 8000,
   });
 
-if (process.env.NODE_ENV !== "production") {
-  globalForMongo.__caterproMongoClient = client;
-}
+globalForMongo.__caterproMongoClient = client;
 
 const db = client.db();
 
@@ -96,6 +94,7 @@ export const auth = betterAuth({
   ],
   plugins: [
     jwt({
+      disableSettingJwtHeader: true,
       jwt: {
         issuer: rawBaseUrl || undefined,
         audience: rawBaseUrl || undefined,
