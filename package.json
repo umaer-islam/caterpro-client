@@ -12,6 +12,7 @@
     "@better-auth/infra": "^0.4.36",
     "better-auth": "^1.7.31",
     "clsx": "^2.1.1",
+    "framer-motion": "^15.0.3",
     "lucide-react": "^1.95.0",
     "mongodb": "^7.10.1",
     "next": "16.5.3",
