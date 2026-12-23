@@ -7,14 +7,27 @@ import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
+import { clearCachedToken } from "@/lib/api";
 import { signIn } from "@/lib/auth-client";
+
+function sanitizeRedirectPath(raw: string | null): string {
+  if (
+    !raw ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    raw.startsWith("/\\")
+  ) {
+    return "/dashboard";
+  }
+  return raw;
+}
 
 function LoginFormInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useToast();
 
-  const redirectPath = searchParams.get("redirect") || "/dashboard";
+  const redirectPath = sanitizeRedirectPath(searchParams.get("redirect"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,9 +51,10 @@ function LoginFormInner() {
     e.preventDefault();
     setError("");
     setLoading(true);
+    clearCachedToken();
 
     const res = await signIn.email({
-      email,
+      email: email.trim().toLowerCase(),
       password,
     });
 
