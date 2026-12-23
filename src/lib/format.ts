@@ -15,6 +15,19 @@ export function formatDate(dateInput?: string | Date | null): string {
   });
 }
 
+export function formatDateTime(dateInput?: string | Date | null): string {
+  if (!dateInput) return "—";
+  const d = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(d.getTime())) return String(dateInput);
+  return d.toLocaleString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+
 export type BadgeTone =
   | "neutral"
   | "amber"
@@ -41,6 +54,15 @@ export function getBookingStatusTone(status: BookingStatus | string): BadgeTone 
     default:
       return "neutral";
   }
+}
+
+export function getPaymentDisplayLabel(
+  bookingStatus: BookingStatus | string,
+  paymentStatus: PaymentStatus | string
+): string {
+  if (paymentStatus === "paid") return "Paid";
+  if (bookingStatus === "Completed") return "Awaiting Payment";
+  return paymentStatus.charAt(0).toUpperCase() + paymentStatus.slice(1);
 }
 
 export function getPaymentStatusTone(status: PaymentStatus | string): BadgeTone {

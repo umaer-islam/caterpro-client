@@ -81,10 +81,17 @@ async function getClientBearerToken(): Promise<string | null> {
 interface RequestOptions extends RequestInit {
   auth?: boolean;
   token?: string | null;
+  _retried?: boolean;
 }
 
 async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { auth = false, token: explicitToken, headers: customHeaders, ...rest } = options;
+  const {
+    auth = false,
+    token: explicitToken,
+    headers: customHeaders,
+    _retried = false,
+    ...rest
+  } = options;
 
   const headers = new Headers(customHeaders);
   if (!headers.has("Content-Type") && rest.body && !(rest.body instanceof FormData)) {
@@ -104,7 +111,13 @@ async function apiRequest<T>(path: string, options: RequestOptions = {}): Promis
     cache: "no-store",
   });
 
-  if (response.status === 401 && !explicitToken) {
+  if (response.status === 401 && auth && !explicitToken && !_retried) {
+    clearCachedToken();
+    const freshJwt = await getClientBearerToken();
+    if (freshJwt) {
+      return apiRequest<T>(path, { ...options, _retried: true });
+    }
+  } else if (response.status === 401 && !explicitToken) {
     clearCachedToken();
   }
 
@@ -144,6 +157,9 @@ export const api = {
       name?: string;
       phone?: string;
       businessName?: string;
+      businessDescription?: string;
+      businessAddress?: string;
+      businessImage?: string | null;
       image?: string | null;
     }) =>
       apiRequest<UserProfile>("/api/users/me", {
@@ -271,6 +287,8 @@ export const api = {
   },
 
   bookings: {
+    getById: (id: string) =>
+      apiRequest<Booking>(`/api/bookings/${id}`, { auth: true }),
     create: (payload: {
       packageId: string;
       eventDate: string;
@@ -302,6 +320,8 @@ export const api = {
         limit?: number;
         status?: string;
         paymentStatus?: string;
+        managerId?: string;
+        eventDate?: string;
         search?: string;
       } = {}
     ) =>
@@ -347,6 +367,8 @@ export const api = {
   },
 
   reviews: {
+    listRecent: (limit = 6) =>
+      apiRequest<Review[]>(`/api/reviews/recent?limit=${limit}`),
     listByPackage: (packageId: string, page = 1) =>
       apiRequest<PaginatedResult<Review>>(
         `/api/reviews/package/${packageId}?page=${page}`

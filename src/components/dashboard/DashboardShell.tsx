@@ -21,7 +21,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiError, api, clearCachedToken } from "@/lib/api";
-import { signOut } from "@/lib/auth-client";
+import { authClient, signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
 import { Badge } from "../ui/Badge";
 
@@ -34,6 +34,7 @@ interface NavItem {
 const ROLE_NAV: Record<UserRole, NavItem[]> = {
   customer: [
     { href: "/dashboard/customer", label: "Overview", icon: LayoutDashboard },
+    { href: "/dashboard/customer/packages", label: "Explore Packages", icon: Package },
     { href: "/dashboard/customer/bookings", label: "My Bookings", icon: ClipboardList },
     { href: "/dashboard/customer/payments", label: "Payments", icon: CreditCard },
   ],
@@ -41,12 +42,13 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/manager", label: "Overview", icon: LayoutDashboard },
     { href: "/dashboard/manager/packages", label: "Packages & Menus", icon: Package },
     { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: ClipboardList },
-    { href: "/dashboard/manager/events", label: "Event Execution", icon: CalendarClock },
-    { href: "/dashboard/manager/revenue", label: "Verified Revenue", icon: TrendingUp },
+    { href: "/dashboard/manager/events", label: "Confirmed Events", icon: CalendarClock },
+    { href: "/dashboard/manager/payments", label: "Payments & Revenue", icon: TrendingUp },
   ],
   admin: [
     { href: "/dashboard/admin", label: "Platform Overview", icon: LayoutDashboard },
-    { href: "/dashboard/admin/users", label: "Users & Managers", icon: Users },
+    { href: "/dashboard/admin/managers", label: "Catering Managers", icon: ChefHat },
+    { href: "/dashboard/admin/customers", label: "Customers", icon: Users },
     { href: "/dashboard/admin/categories", label: "Categories", icon: FolderTree },
     { href: "/dashboard/admin/packages", label: "All Packages", icon: Package },
     { href: "/dashboard/admin/bookings", label: "All Bookings", icon: ClipboardList },
@@ -90,7 +92,14 @@ export function DashboardShell({
             setAccountSuspended(true);
           } else if (err.status === 401) {
             clearCachedToken();
-            router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+            authClient
+              .getSession()
+              .then((sess) => {
+                if (active && !sess.data?.session) {
+                  router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+                }
+              })
+              .catch(() => {});
           }
         }
       });
@@ -113,9 +122,8 @@ export function DashboardShell({
 
   const isRoleMismatch =
     (pathname.startsWith("/dashboard/admin") && activeRole !== "admin") ||
-    (pathname.startsWith("/dashboard/manager") &&
-      activeRole !== "manager" &&
-      activeRole !== "admin");
+    (pathname.startsWith("/dashboard/manager") && activeRole !== "manager") ||
+    (pathname.startsWith("/dashboard/customer") && activeRole !== "customer");
 
   const navItems = ROLE_NAV[activeRole];
 
@@ -192,10 +200,18 @@ export function DashboardShell({
           </Link>
 
           <Link
-            href="/dashboard/profile"
+            href={
+              activeRole === "customer"
+                ? "/dashboard/customer/profile"
+                : activeRole === "manager"
+                  ? "/dashboard/manager/profile"
+                  : "/dashboard/profile"
+            }
             onClick={() => setSidebarOpen(false)}
             className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
-              pathname === "/dashboard/profile"
+              pathname === "/dashboard/profile" ||
+              pathname === "/dashboard/customer/profile" ||
+              pathname === "/dashboard/manager/profile"
                 ? "bg-amber-700 text-white"
                 : "text-stone-700 hover:bg-stone-100"
             }`}

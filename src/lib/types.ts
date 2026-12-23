@@ -24,6 +24,9 @@ export interface UserProfile {
   status: UserStatus;
   phone?: string;
   businessName?: string;
+  businessDescription?: string;
+  businessAddress?: string;
+  businessImage?: string | null;
   createdAt?: string | null;
 }
 
@@ -41,6 +44,7 @@ export interface EmbeddedMenuItem {
   _id?: string;
   name: string;
   description: string;
+  imageUrl?: string;
   course: MenuCourse;
   dietaryTags: string[];
   isSignature: boolean;
@@ -137,6 +141,9 @@ export interface PaymentRecord {
   tranId: string;
   valId?: string;
   bankTranId?: string;
+  customerName?: string;
+  managerName?: string;
+  packageTitle?: string;
   amount: number;
   currency: string;
   provider: "sslcommerz";
@@ -152,6 +159,7 @@ export interface Review {
   packageId: string;
   customerId: string;
   customerName: string;
+  packageTitle?: string;
   rating: number;
   comment: string;
   createdAt: string;

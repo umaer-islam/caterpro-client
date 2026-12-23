@@ -53,7 +53,7 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
         `Booking ${created.bookingCode} submitted! Awaiting manager confirmation.`,
         "success"
       );
-      router.push("/dashboard/customer/bookings");
+      router.push(`/dashboard/bookings/${created._id}`);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to submit booking request",
