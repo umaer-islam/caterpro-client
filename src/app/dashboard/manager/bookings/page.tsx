@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar, CheckCircle2, ClipboardList, XCircle } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -175,27 +176,34 @@ export default function ManagerBookingsPage() {
                 </p>
               )}
 
-              {b.status === "Pending" && (
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-100 pt-4">
-                  <Button
-                    size="sm"
-                    loading={busyId === b._id}
-                    onClick={() => void handleDecision(b._id, "Confirmed")}
-                  >
-                    <CheckCircle2 className="h-4 w-4" />
-                    Confirm Booking
+              <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-100 pt-4">
+                <Link href={`/dashboard/bookings/${b._id}`}>
+                  <Button variant="outline" size="sm">
+                    View Details
                   </Button>
-                  <Button
-                    variant="danger"
-                    size="sm"
-                    loading={busyId === b._id}
-                    onClick={() => void handleDecision(b._id, "Rejected")}
-                  >
-                    <XCircle className="h-4 w-4" />
-                    Reject
-                  </Button>
-                </div>
-              )}
+                </Link>
+                {b.status === "Pending" && (
+                  <>
+                    <Button
+                      size="sm"
+                      loading={busyId === b._id}
+                      onClick={() => void handleDecision(b._id, "Confirmed")}
+                    >
+                      <CheckCircle2 className="h-4 w-4" />
+                      Confirm Booking
+                    </Button>
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      loading={busyId === b._id}
+                      onClick={() => void handleDecision(b._id, "Rejected")}
+                    >
+                      <XCircle className="h-4 w-4" />
+                      Reject
+                    </Button>
+                  </>
+                )}
+              </div>
             </Card>
           ))}
         </div>

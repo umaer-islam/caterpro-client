@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
@@ -34,6 +35,9 @@ export default function ManagerPackagesPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPkg, setEditingPkg] = useState<CateringPackage | null>(null);
+  const [viewingMenuPkg, setViewingMenuPkg] = useState<CateringPackage | null>(null);
+  const [deletingPkg, setDeletingPkg] = useState<CateringPackage | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -268,7 +272,14 @@ export default function ManagerPackagesPage() {
                     </p>
                   </div>
 
-                  <div className="mt-4 flex gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setViewingMenuPkg(pkg)}
+                    >
+                      View Menu
+                    </Button>
                     <Button
                       variant="outline"
                       size="sm"
@@ -279,7 +290,7 @@ export default function ManagerPackagesPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => void handleDelete(pkg._id)}
+                      onClick={() => setDeletingPkg(pkg)}
                     >
                       <Trash2 className="h-4 w-4 text-rose-600" />
                     </Button>
@@ -526,6 +537,18 @@ export default function ManagerPackagesPage() {
                     className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
                   />
 
+                  <input
+                    type="url"
+                    placeholder="Optional item image URL (https://...)"
+                    value={item.imageUrl || ""}
+                    onChange={(e) => {
+                      const copy = [...menuItems];
+                      copy[idx] = { ...item, imageUrl: e.target.value };
+                      setMenuItems(copy);
+                    }}
+                    className="w-full rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-sm"
+                  />
+
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <label className="inline-flex items-center gap-2 text-xs font-semibold text-stone-700">
                       <input
@@ -572,6 +595,73 @@ export default function ManagerPackagesPage() {
           </div>
         </form>
       </Modal>
+
+      <Modal
+        open={Boolean(viewingMenuPkg)}
+        onClose={() => setViewingMenuPkg(null)}
+        title={viewingMenuPkg ? `${viewingMenuPkg.title} — Menu` : "Package Menu"}
+        description={
+          viewingMenuPkg
+            ? `${viewingMenuPkg.menuItems.length} embedded dish(es) • ${formatBDT(viewingMenuPkg.pricePerPerson)} / person`
+            : undefined
+        }
+      >
+        {viewingMenuPkg && (
+          <div className="space-y-3">
+            {viewingMenuPkg.menuItems.map((item, idx) => (
+              <div
+                key={item._id || idx}
+                className="flex gap-3 rounded-xl border border-stone-200 bg-stone-50 p-3.5"
+              >
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-16 w-16 shrink-0 rounded-lg object-cover border border-stone-200"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-stone-900">{item.name}</span>
+                    <div className="flex items-center gap-1.5">
+                      {item.isSignature && (
+                        <Badge tone="amber">Signature</Badge>
+                      )}
+                      <Badge tone="neutral">{item.course}</Badge>
+                    </div>
+                  </div>
+                  <p className="mt-1 text-xs text-stone-600">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deletingPkg)}
+        onClose={() => setDeletingPkg(null)}
+        title="Delete Catering Package?"
+        description={
+          deletingPkg
+            ? `Are you sure you want to permanently delete "${deletingPkg.title}"? Packages with existing bookings cannot be deleted and should be archived instead.`
+            : ""
+        }
+        confirmLabel="Delete Package"
+        loading={deleting}
+        onConfirm={async () => {
+          if (!deletingPkg) return;
+          setDeleting(true);
+          try {
+            await handleDelete(deletingPkg._id);
+          } finally {
+            setDeleting(false);
+            setDeletingPkg(null);
+          }
+        }}
+      />
     </div>
   );
 }
