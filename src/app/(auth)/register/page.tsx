@@ -1,13 +1,23 @@
 "use client";
 
-import { ChefHat, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ChefHat, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
+import { clearCachedToken } from "@/lib/api";
 import { signIn, signUp } from "@/lib/auth-client";
+
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -15,13 +25,25 @@ export default function RegisterPage() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [image, setImage] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const passwordChecks = [
+    { label: "At least 8 characters", met: password.length >= 8 },
+    { label: "One uppercase letter (A–Z)", met: /[A-Z]/.test(password) },
+    { label: "One lowercase letter (a–z)", met: /[a-z]/.test(password) },
+    { label: "One number (0–9)", met: /\d/.test(password) },
+  ];
+  const isPasswordStrong = passwordChecks.every((rule) => rule.met);
+
   const handleGoogleSignUp = async () => {
     setError("");
+    clearCachedToken();
     setGoogleLoading(true);
     const res = await signIn.social({
       provider: "google",
@@ -36,18 +58,61 @@ export default function RegisterPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    setLoading(true);
 
-    const res = await signUp.email({
-      name,
-      email,
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+    const cleanImage = image.trim();
+
+    if (cleanName.length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!isPasswordStrong) {
+      setError(
+        "Password must be at least 8 characters and include uppercase, lowercase, and a number."
+      );
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+
+    if (cleanImage && !isValidHttpUrl(cleanImage)) {
+      setError("Profile photo URL must start with https:// or http://.");
+      return;
+    }
+
+    setLoading(true);
+    clearCachedToken();
+
+    const payload: Parameters<typeof signUp.email>[0] & { phone?: string } = {
+      name: cleanName,
+      email: cleanEmail,
       password,
-    });
+      ...(cleanImage ? { image: cleanImage } : {}),
+      ...(cleanPhone ? { phone: cleanPhone } : {}),
+    };
+
+    const res = await signUp.email(payload);
 
     setLoading(false);
 
     if (res.error) {
-      setError(res.error.message || "Unable to create account");
+      const msg = res.error.message || "Unable to create account";
+      setError(
+        /already|exists|duplicate/i.test(msg)
+          ? "An account with this email address already exists. Please sign in instead."
+          : msg
+      );
       return;
     }
 
@@ -84,7 +149,7 @@ export default function RegisterPage() {
         <form onSubmit={handleRegister} className="mt-6 space-y-4">
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              Full Name
+              Full Name <span className="text-rose-600">*</span>
             </label>
             <input
               type="text"
@@ -99,7 +164,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              Email Address
+              Email Address <span className="text-rose-600">*</span>
             </label>
             <input
               type="email"
@@ -111,9 +176,37 @@ export default function RegisterPage() {
             />
           </div>
 
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+                Phone Number
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+88017..."
+                className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+                Photo URL
+              </label>
+              <input
+                type="url"
+                value={image}
+                onChange={(e) => setImage(e.target.value)}
+                placeholder="https://..."
+                className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
-              Password (min 8 chars)
+              Password <span className="text-rose-600">*</span>
             </label>
             <input
               type="password"
@@ -121,7 +214,40 @@ export default function RegisterPage() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              placeholder="Create a strong password"
+              className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
+            />
+            {password.length > 0 && (
+              <ul className="mt-2 grid grid-cols-2 gap-1.5">
+                {passwordChecks.map((rule) => (
+                  <li
+                    key={rule.label}
+                    className={`flex items-center gap-1 text-[11px] font-medium ${
+                      rule.met ? "text-emerald-700" : "text-stone-400"
+                    }`}
+                  >
+                    <CheckCircle2
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        rule.met ? "text-emerald-600" : "text-stone-300"
+                      }`}
+                    />
+                    <span>{rule.label}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-600">
+              Confirm Password <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="password"
+              required
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Re-enter your password"
               className="mt-1.5 w-full rounded-xl border border-stone-300 px-3.5 py-2.5 text-sm focus:border-amber-600 focus:outline-none"
             />
           </div>
