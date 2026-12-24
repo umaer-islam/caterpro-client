@@ -45,6 +45,7 @@ export default function ManagerPackagesPage() {
 
   // Form states
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [description, setDescription] = useState("");
   const [coverImage, setCoverImage] = useState("");
@@ -107,6 +108,7 @@ export default function ManagerPackagesPage() {
   const openCreateModal = () => {
     setEditingPkg(null);
     setTitle("");
+    setSlug("");
     setCategoryId(categories[0]?._id || "");
     setDescription("");
     setCoverImage("");
@@ -123,6 +125,7 @@ export default function ManagerPackagesPage() {
   const openEditModal = (pkg: CateringPackage) => {
     setEditingPkg(pkg);
     setTitle(pkg.title);
+    setSlug(pkg.slug || "");
     setCategoryId(pkg.categoryId);
     setDescription(pkg.description);
     setCoverImage(pkg.coverImage);
@@ -160,9 +163,16 @@ export default function ManagerPackagesPage() {
     e.preventDefault();
     setSaving(true);
     try {
+      const cleanSlug = slug
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
       const payload = {
         categoryId,
         title,
+        ...(cleanSlug ? { slug: cleanSlug } : {}),
         description,
         coverImage,
         pricePerPerson: Number(pricePerPerson),
@@ -270,6 +280,9 @@ export default function ManagerPackagesPage() {
                       </Badge>
                     </div>
                     <h3 className="mt-2 font-bold text-stone-900">{pkg.title}</h3>
+                    <p className="mt-0.5 truncate font-mono text-[11px] text-amber-800/90">
+                      /packages/{pkg.slug || pkg._id}
+                    </p>
                     <p className="mt-1 text-xs text-stone-500">
                       {formatBDT(pkg.pricePerPerson)} / person · {pkg.minGuests}–
                       {pkg.maxGuests} guests · {pkg.menuItems.length} menu items
@@ -342,6 +355,61 @@ export default function ManagerPackagesPage() {
                 }))}
               />
             </div>
+          </div>
+
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold uppercase text-stone-600">
+                Custom URL Slug{" "}
+                <span className="font-normal normal-case text-stone-400">
+                  (optional)
+                </span>
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setSlug(
+                    title
+                      .toLowerCase()
+                      .trim()
+                      .replace(/[^a-z0-9]+/g, "-")
+                      .replace(/^-+|-+$/g, "")
+                  )
+                }
+                className="text-xs font-semibold text-amber-800 hover:underline cursor-pointer"
+              >
+                Auto-generate from title
+              </button>
+            </div>
+            <div className="mt-1 flex overflow-hidden rounded-xl border border-stone-300 focus-within:border-amber-600">
+              <span className="flex items-center bg-stone-50 px-3 text-xs font-medium text-stone-500 border-r border-stone-200">
+                /packages/
+              </span>
+              <input
+                type="text"
+                maxLength={120}
+                value={slug}
+                onChange={(e) =>
+                  setSlug(
+                    e.target.value
+                      .toLowerCase()
+                      .replace(/[^a-z0-9-]+/g, "-")
+                      .replace(/-{2,}/g, "-")
+                  )
+                }
+                placeholder={
+                  title
+                    .toLowerCase()
+                    .trim()
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "") || "royal-wedding-banquet"
+                }
+                className="w-full px-3 py-2 font-mono text-sm focus:outline-none"
+              />
+            </div>
+            <p className="mt-1 text-[11px] text-stone-500">
+              Leave blank to generate automatically. Must be unique across all packages.
+            </p>
           </div>
 
           <div>

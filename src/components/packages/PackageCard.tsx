@@ -11,7 +11,7 @@ export function PackageCard({ pkg }: { pkg: CateringPackage }) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:-translate-y-1 hover:border-amber-300 hover:shadow-lg">
       <Link
-        href={`/packages/${pkg._id}`}
+        href={`/packages/${pkg.slug || pkg._id}`}
         className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100"
       >
         <GlareHover
@@ -52,7 +52,7 @@ export function PackageCard({ pkg }: { pkg: CateringPackage }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <Link href={`/packages/${pkg._id}`}>
+        <Link href={`/packages/${pkg.slug || pkg._id}`}>
           <h3 className="line-clamp-1 font-serif text-lg font-bold text-stone-900 transition group-hover:text-amber-800">
             {pkg.title}
           </h3>
@@ -92,7 +92,7 @@ export function PackageCard({ pkg }: { pkg: CateringPackage }) {
           </div>
 
           <Link
-            href={`/packages/${pkg._id}`}
+            href={`/packages/${pkg.slug || pkg._id}`}
             className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700"
           >
             View Details

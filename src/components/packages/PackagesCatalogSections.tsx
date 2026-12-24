@@ -97,7 +97,7 @@ export function CatalogListRow({
   return (
     <article className="group grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md md:grid-cols-12">
       <Link
-        href={`/packages/${pkg._id}`}
+        href={`/packages/${pkg.slug || pkg._id}`}
         className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 md:col-span-4 md:aspect-auto md:min-h-[200px]"
       >
         <GlareHover
@@ -162,7 +162,7 @@ export function CatalogListRow({
             </button>
           </div>
 
-          <Link href={`/packages/${pkg._id}`}>
+          <Link href={`/packages/${pkg.slug || pkg._id}`}>
             <h3 className="mt-3 font-serif text-xl font-bold text-stone-900 transition group-hover:text-amber-800">
               {pkg.title}
             </h3>
@@ -201,7 +201,7 @@ export function CatalogListRow({
             </p>
           </div>
 
-          <Link href={`/packages/${pkg._id}`}>
+          <Link href={`/packages/${pkg.slug || pkg._id}`}>
             <Button size="md">
               View Full Menu
               <ArrowRight className="h-4 w-4" />
@@ -367,7 +367,7 @@ export function CatalogCompareBar({
                 )}
 
                 <div className="mt-auto pt-4">
-                  <Link href={`/packages/${pkg._id}`} onClick={onClose}>
+                  <Link href={`/packages/${pkg.slug || pkg._id}`} onClick={onClose}>
                     <Button className="w-full" size="sm">
                       View Details
                       <ArrowRight className="h-3.5 w-3.5" />

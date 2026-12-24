@@ -260,6 +260,7 @@ export const api = {
     create: (payload: {
       categoryId: string;
       title: string;
+      slug?: string;
       description: string;
       coverImage: string;
       galleryImages?: string[];
