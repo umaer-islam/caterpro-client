@@ -134,8 +134,8 @@ export default function AdminOverviewPage() {
           </Link>
           <Link href="/dashboard/admin/transactions">
             <Button
-              variant="outline"
-              className="border-stone-700 bg-stone-800 text-white hover:bg-stone-700"
+              variant="secondary"
+              className="border border-stone-600/80 !bg-stone-800/90 text-white hover:!bg-stone-700"
             >
               Transactions
             </Button>

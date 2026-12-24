@@ -436,8 +436,8 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
-          <div className="mx-auto max-w-6xl">
+        <main className="flex-1 p-4 sm:p-5 lg:p-6">
+          <div className="w-full">
             {accountSuspended ? (
               <div className="rounded-2xl border border-rose-200 bg-white p-8 text-center">
                 <h2 className="text-lg font-bold text-rose-800">

@@ -599,9 +599,9 @@ export function CatalogPartnerCta() {
           </MagneticButton>
           <Link href="/register">
             <Button
-              variant="outline"
+              variant="secondary"
               size="lg"
-              className="border-stone-600 bg-stone-900/75 text-white hover:bg-stone-800"
+              className="border border-stone-600/80 !bg-stone-900/80 text-white hover:!bg-stone-800"
             >
               <CreditCard className="h-4 w-4" />
               Create Account
