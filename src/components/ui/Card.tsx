@@ -1,10 +1,11 @@
 import clsx from "clsx";
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export function Card({
   children,
   className,
-}: {
+  ...props
+}: HTMLAttributes<HTMLDivElement> & {
   children: ReactNode;
   className?: string;
 }) {
@@ -14,6 +15,7 @@ export function Card({
         "rounded-2xl border border-stone-200/90 bg-white shadow-xs",
         className
       )}
+      {...props}
     >
       {children}
     </div>
