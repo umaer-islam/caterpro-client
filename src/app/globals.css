@@ -10,6 +10,14 @@
   --border: #e7e5e4;
   --brand: #b45309;
   --brand-hover: #92400e;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #292524;
+  --sidebar-primary: #b45309;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f5f2ed;
+  --sidebar-accent-foreground: #1c1917;
+  --sidebar-border: #e7e5e4;
+  --sidebar-ring: #d97706;
 }
 
 .dark {
@@ -22,6 +30,14 @@
   --brand: #d97706;
   --brand-hover: #f59e0b;
   color-scheme: dark;
+  --sidebar: #1c1917;
+  --sidebar-foreground: #f5f0e8;
+  --sidebar-primary: #d97706;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #2a2521;
+  --sidebar-accent-foreground: #f5f0e8;
+  --sidebar-border: #332e2a;
+  --sidebar-ring: #f59e0b;
 }
 
 @theme inline {
@@ -29,6 +45,14 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-plus-jakarta), system-ui, sans-serif;
   --font-serif: var(--font-playfair), Georgia, serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
 }
 
 body {
@@ -204,6 +228,26 @@ button {
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Smooth Infinite Category Marquee */
+@keyframes cp-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.cp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: cp-marquee 34s linear infinite;
+}
+
+.cp-marquee:hover .cp-marquee-track {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cp-skeleton {
     animation: none;
@@ -215,5 +259,11 @@ button {
   .cp-pop-content[data-state="open"],
   .cp-pop-content[data-state="closed"] {
     animation: none;
+  }
+  .cp-marquee-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
   }
 }
