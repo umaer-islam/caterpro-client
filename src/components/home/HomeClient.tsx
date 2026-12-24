@@ -1,11 +1,8 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   AnimatePresence,
   motion,
-  useReducedMotion,
   useScroll,
   useSpring,
 } from "framer-motion";
@@ -28,37 +25,119 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BudgetEstimator } from "@/components/home/BudgetEstimator";
 import {
   BookingJourneyTimeline,
   ComparisonCard,
-  HeroCircularSeal,
   HomeFaqSection,
   StakeholderShowcase,
 } from "@/components/home/HomeSections";
-import { AnnotationText } from "@/components/motion-brew/annotation-text";
 import { AvatarTestimonial } from "@/components/motion-brew/avatar-testimonial";
 import { HighlightText } from "@/components/motion-brew/highlight-text";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
 import { PillTabs } from "@/components/motion-brew/pill-tabs";
-import { TiltCard } from "@/components/motion-brew/tilt-card";
 import { PackageCard } from "@/components/packages/PackageCard";
 import Aurora from "@/components/react-bits/Aurora";
 import BlurText from "@/components/react-bits/BlurText";
-import ClickSpark from "@/components/react-bits/ClickSpark";
 import CountUp from "@/components/react-bits/CountUp";
-import ShinyText from "@/components/react-bits/ShinyText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { GoRide, type GoridePhoneCopy } from "@/components/ui/goride";
 import { Input } from "@/components/ui/input";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage, Review } from "@/lib/types";
 
-gsap.registerPlugin(ScrollTrigger);
+const HERO_DISTRICTS = [
+  { name: "Old Dhaka", x: 0.55, y: 0.26 },
+  { name: "Bashundhara", x: 0.87, y: 0.2 },
+  { name: "Gulshan", x: 0.66, y: 0.56 },
+  { name: "Banani", x: 0.91, y: 0.66 },
+  { name: "Dhanmondi", x: 0.5, y: 0.84 },
+  { name: "Uttara", x: 0.8, y: 0.93 },
+];
+
+const HERO_ROADS = [
+  "Gulshan Ave",
+  "Kamal Ataturk",
+  "Airport Rd",
+  "Mirpur Rd",
+  "Satmasjid Rd",
+  "Banani Rd 11",
+  "Lake Drive",
+];
+
+const HERO_THEME_LIGHT = {
+  page: "#faf8f5",
+  panel: "#f7f3eb",
+  card: "#ffffff",
+  ink: "#1c1917",
+  grey: "#6b655e",
+  line: "rgba(28, 25, 23, 0.08)",
+  accent: "#d97706",
+  accentSoft: "#fef3c7",
+  mapBlock: "#efe9dd",
+  mapRoad: "#ffffff",
+  mapPark: "#dbe6c8",
+  mapWater: "#c8dce6",
+  paperBlock: "#ede6d8",
+  paperWater: "#dce5e9",
+  paperPark: "#e2e7d4",
+};
+
+const HERO_THEME_DARK = {
+  page: "#12100e",
+  panel: "#1a1613",
+  card: "#24201c",
+  ink: "#f5f0e8",
+  grey: "#a89f93",
+  line: "rgba(245, 240, 232, 0.1)",
+  accent: "#f59e0b",
+  accentSoft: "#3b2912",
+  mapBlock: "#28231e",
+  mapRoad: "#3a332c",
+  mapPark: "#253022",
+  mapWater: "#1e2c35",
+  paperBlock: "#221d18",
+  paperWater: "#1a252d",
+  paperPark: "#20291e",
+};
+
+const HERO_BRAND = { name: "CaterPro", href: "/" };
+
+const HERO_DRIVER = {
+  name: "Kamrul Hasan",
+  initials: "KH",
+  rating: "4.9",
+  trips: "Live Demo",
+  plate: "DHAKA-14",
+  pin: "4821",
+};
+
+const HERO_PAYMENT = {
+  method: "SSLCommerz",
+  note: "Pay after event completion",
+};
+
+const HERO_PHONE_COPY: GoridePhoneCopy = {
+  userBadge: "Host",
+  pickupLabel: "Kitchen hub",
+  dropoffPlaceholder: "Tap the map to pick a venue",
+  chooseHeading: "Choose service tier",
+  choosePrefix: "Deliver to",
+  holdPrefix: "Hold to dispatch",
+  findingLabel: "Assigning kitchen team",
+  arrivedHeading: "Kitchen team arrived",
+  tripHeading: "On the way to venue",
+  droppedPrefix: "Delivered to",
+  rideLabels: ["Buffet", "Banquet", "Live BBQ"],
+  rideVehicles: ["Thermal Catering Van", "Full Banquet Fleet", "Mobile Grill Setup"],
+  cursorPrefix: "Deliver to",
+  hideFare: true,
+};
 
 const WHY_CHOOSE = [
   {
@@ -101,7 +180,6 @@ const noopSubscribe = () => () => {};
 export function HomeClient() {
   const router = useRouter();
   const { resolvedTheme } = useTheme();
-  const prefersReduced = useReducedMotion();
   const isMounted = useSyncExternalStore(
     noopSubscribe,
     () => true,
@@ -118,7 +196,6 @@ export function HomeClient() {
   const [activeCategoryTab, setActiveCategoryTab] = useState("all");
   const [quickSearch, setQuickSearch] = useState("");
 
-  const heroParallaxRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -169,26 +246,6 @@ export function HomeClient() {
       active = false;
     };
   }, []);
-
-  // GSAP subtle scroll parallax on hero showcase card
-  useEffect(() => {
-    if (prefersReduced || !heroParallaxRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.to(heroParallaxRef.current, {
-        yPercent: -6,
-        ease: "none",
-        scrollTrigger: {
-          trigger: heroParallaxRef.current,
-          start: "top center",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      });
-    });
-    return () => {
-      ctx.revert();
-    };
-  }, [prefersReduced]);
 
   const packageTabs = useMemo(() => {
     const base = [{ id: "all", label: "All Menus", badge: packages.length }];
@@ -241,6 +298,53 @@ export function HomeClient() {
     return [...base, ...base];
   }, [categories]);
 
+  const heroCopy = useMemo(
+    () => ({
+      headline: "Catering for",
+      phrases: ["weddings.", "summits.", "galas.", "birthdays.", "every table."],
+      phraseEvery: 2.9,
+      lede: "Connect with verified catering kitchens, lock fixed per-person BDT pricing, track every preparation milestone live, and pay via SSLCommerz only after your event is delivered.",
+      primary: { label: "Explore Menus", hover: "Browse Now", href: "/packages" },
+      secondary: { label: "Ask CaterPro AI", href: "/assistant" },
+      stores: [],
+      riders: [],
+      rating: averageRating ?? "",
+      ratingNote: averageRating
+        ? `${testimonials.length} verified review${testimonials.length === 1 ? "" : "s"}`
+        : "",
+      stat: { value: "0%", label: "Advance due" },
+    }),
+    [averageRating, testimonials.length]
+  );
+
+  const heroTickerContent = useMemo(() => {
+    const pkgCount = totalPackages || packages.length;
+    if (loadingPackages && pkgCount === 0) {
+      return "Loading verified catering kitchens";
+    }
+    if (pkgCount === 0) {
+      return "Verified kitchens · Pay after event completion";
+    }
+    return (
+      <>
+        <strong className="font-semibold text-[var(--gr-ink)] tabular-nums">
+          {pkgCount}
+        </strong>{" "}
+        live {pkgCount === 1 ? "menu" : "menus"}
+        {categories.length > 0 && (
+          <>
+            {" "}
+            across{" "}
+            <strong className="font-semibold text-[var(--gr-ink)] tabular-nums">
+              {categories.length}
+            </strong>{" "}
+            {categories.length === 1 ? "category" : "categories"}
+          </>
+        )}
+      </>
+    );
+  }, [categories.length, loadingPackages, packages.length, totalPackages]);
+
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = quickSearch.trim();
@@ -256,211 +360,81 @@ export function HomeClient() {
         className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-700"
       />
 
-      {/* 1. Editorial Hero Section */}
-      <ClickSpark
-        sparkColor={["#b45309", "#d97706", "#f59e0b"]}
-        sparkSize={10}
-        sparkRadius={26}
-        sparkCount={8}
-        duration={450}
-      >
-        <section className="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-br from-amber-50/90 via-[#faf8f5] to-stone-100">
-          {/* Minimal ambient light blob */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-amber-400/12 blur-3xl"
-          />
+      {/* 1. Interactive City-Map Dispatch Hero (GoRide adapted for CaterPro) */}
+      <GoRide
+        showNavbar={false}
+        showSplash={false}
+        colorScheme={isDark ? "dark" : "light"}
+        theme={isDark ? HERO_THEME_DARK : HERO_THEME_LIGHT}
+        brand={HERO_BRAND}
+        brandMark={<BrandIcon className="h-[18px] w-[18px] shrink-0" />}
+        copy={heroCopy}
+        tickerContent={heroTickerContent}
+        secondaryIcon={<Sparkles aria-hidden className="size-[18px] text-amber-600" />}
+        driver={HERO_DRIVER}
+        payment={HERO_PAYMENT}
+        phoneCopy={HERO_PHONE_COPY}
+        districts={HERO_DISTRICTS}
+        roads={HERO_ROADS}
+      />
 
-          <div className="mx-auto max-w-7xl px-4 pb-16 pt-14 sm:px-6 lg:px-8 lg:pb-24 lg:pt-20">
-            <div className="grid items-center gap-12 lg:grid-cols-12">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="lg:col-span-7"
-              >
-                <Badge tone="amber" className="mb-5">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  <ShinyText
-                    text="Pay After Service Completion Guarantee"
-                    color={isDark ? "#fcd34d" : "#92400e"}
-                    shineColor="#fef08a"
-                    speed={3.2}
-                  />
-                </Badge>
-
-                <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-stone-900 sm:text-5xl lg:text-[3.85rem]">
-                  Curated Catering for{" "}
-                  <AnnotationText
-                    type="underline"
-                    color="#d97706"
-                    strokeWidth={3.5}
-                    delay={0.45}
-                  >
-                    Unforgettable
-                  </AnnotationText>{" "}
-                  Gatherings.
-                </h1>
-
-                <p className="mt-6 max-w-2xl text-base leading-relaxed text-stone-600 sm:text-lg">
-                  A calmer, transparent marketplace connecting event hosts with
-                  verified catering kitchens. Compare fixed per-person menus, track
-                  every preparation milestone live, and pay via SSLCommerz only
-                  after the event is delivered.
-                </p>
-
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <MagneticButton
-                    variant="solid"
-                    size="lg"
-                    strength={0.22}
-                    onClick={() => router.push("/packages")}
-                    className="rounded-xl bg-amber-700 px-6 text-white hover:bg-amber-800 shadow-[0_12px_28px_-12px_rgba(180,83,9,0.55)]"
-                  >
-                    Explore Catering Services
-                    <ArrowRight className="h-4 w-4" />
-                  </MagneticButton>
-                  <MagneticButton
-                    variant="outline"
-                    size="lg"
-                    strength={0.18}
-                    onClick={() => router.push("/assistant")}
-                    className="rounded-xl border-stone-300 bg-white px-6 text-stone-800 hover:bg-stone-50"
-                  >
-                    <Sparkles className="h-4 w-4 text-amber-700" />
-                    Ask CaterPro AI
-                  </MagneticButton>
-                </div>
-
-                {/* Minimal anchor navigation pills */}
-                <div className="mt-8 flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-[11px] font-bold uppercase tracking-widest text-stone-400">
-                    Jump to
-                  </span>
-                  {QUICK_JUMPS.map((jump) => (
-                    <a
-                      key={jump.href}
-                      href={jump.href}
-                      className="rounded-full border border-stone-200/90 bg-white/80 px-3 py-1 text-xs font-semibold text-stone-600 transition hover:border-amber-400 hover:text-amber-800"
-                    >
-                      {jump.label}
-                    </a>
-                  ))}
-                </div>
-              </motion.div>
-
-              <motion.div
-                ref={heroParallaxRef}
-                initial={{ opacity: 0, scale: 0.96, y: 12 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="relative lg:col-span-5"
-              >
-                <TiltCard
-                  maxTilt={6}
-                  hoverScale={1.012}
-                  glareOpacity={0.2}
-                  className="w-full rounded-3xl border border-stone-200 bg-white p-3 shadow-[0_24px_60px_-24px_rgba(28,25,23,0.22)]"
-                >
-                  {packages[0]?.coverImage ? (
-                    <div className="relative overflow-hidden rounded-2xl">
-                      <img
-                        src={packages[0].coverImage}
-                        alt={packages[0].title}
-                        className="aspect-[4/3] w-full object-cover"
-                      />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/75 via-stone-950/25 to-transparent p-4 text-white">
-                        <p className="text-[11px] font-semibold uppercase tracking-widest text-amber-300">
-                          Top-Rated Live Menu
-                        </p>
-                        <p className="truncate font-serif text-lg font-bold">
-                          {packages[0].title}
-                        </p>
-                      </div>
-                    </div>
-                  ) : loadingPackages ? (
-                    <Skeleton className="aspect-[4/3] w-full rounded-2xl" />
-                  ) : (
-                    <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-2xl bg-amber-50/70 text-amber-800">
-                      <BrandIcon animated className="h-20 w-20" />
-                      <span className="mt-2 text-sm font-semibold">
-                        Live Menus Loading Soon
-                      </span>
-                    </div>
-                  )}
-
-                  <div className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-stone-50 p-3.5 text-center">
-                    <div>
-                      <p className="text-lg font-extrabold text-amber-800">Fixed</p>
-                      <p className="text-[11px] font-medium text-stone-500">
-                        Per-person rate
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-lg font-extrabold text-emerald-700">
-                        <CountUp to={0} suffix="%" duration={0.8} trigger="load" />
-                      </p>
-                      <p className="text-[11px] font-medium text-stone-500">
-                        Advance due
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-lg font-extrabold text-stone-900">5-Step</p>
-                      <p className="text-[11px] font-medium text-stone-500">
-                        Live tracking
-                      </p>
-                    </div>
-                  </div>
-                </TiltCard>
-
-                {/* Floating React Bits CircularText Seal */}
-                <div className="pointer-events-auto absolute -bottom-7 -left-5 hidden sm:block lg:-left-9">
-                  <HeroCircularSeal />
-                </div>
-              </motion.div>
+      {/* Live Platform Metrics Strip & Quick Section Jump Pills */}
+      <section className="border-b border-stone-200/80 bg-[#faf8f5] pb-12 pt-8">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15 }}
+            className="grid grid-cols-2 gap-4 rounded-3xl border border-stone-200/80 bg-white/90 p-6 shadow-xs backdrop-blur-sm sm:grid-cols-4"
+          >
+            <div className="text-center sm:border-r sm:border-stone-200/70">
+              <p className="font-serif text-3xl font-bold text-stone-900">
+                <CountUp to={totalPackages || packages.length} duration={1.1} trigger="load" />
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Published Packages
+              </p>
             </div>
+            <div className="text-center sm:border-r sm:border-stone-200/70">
+              <p className="font-serif text-3xl font-bold text-stone-900">
+                <CountUp to={categories.length} duration={1.1} trigger="load" />
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Event Categories
+              </p>
+            </div>
+            <div className="text-center sm:border-r sm:border-stone-200/70">
+              <p className="font-serif text-3xl font-bold text-amber-700">
+                {averageRating ?? "Live"}
+              </p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                {averageRating ? `Avg (${testimonials.length} Reviews)` : "Verified Reviews"}
+              </p>
+            </div>
+            <div className="text-center">
+              <p className="font-serif text-3xl font-bold text-emerald-700">100%</p>
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
+                Post-Event Payment
+              </p>
+            </div>
+          </motion.div>
 
-            {/* Live Platform Metrics Strip */}
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.25 }}
-              className="mt-16 grid grid-cols-2 gap-4 rounded-3xl border border-stone-200/80 bg-white/85 p-6 shadow-xs backdrop-blur-sm sm:grid-cols-4"
-            >
-              <div className="text-center sm:border-r sm:border-stone-200/70">
-                <p className="font-serif text-3xl font-bold text-stone-900">
-                  <CountUp to={totalPackages || packages.length} duration={1.1} trigger="load" />
-                </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Published Packages
-                </p>
-              </div>
-              <div className="text-center sm:border-r sm:border-stone-200/70">
-                <p className="font-serif text-3xl font-bold text-stone-900">
-                  <CountUp to={categories.length} duration={1.1} trigger="load" />
-                </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Event Categories
-                </p>
-              </div>
-              <div className="text-center sm:border-r sm:border-stone-200/70">
-                <p className="font-serif text-3xl font-bold text-amber-700">
-                  {averageRating ?? "Live"}
-                </p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  {averageRating ? `Avg (${testimonials.length} Reviews)` : "Verified Reviews"}
-                </p>
-              </div>
-              <div className="text-center">
-                <p className="font-serif text-3xl font-bold text-emerald-700">100%</p>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  Post-Event Payment
-                </p>
-              </div>
-            </motion.div>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <span className="mr-1 text-[11px] font-bold uppercase tracking-widest text-stone-400">
+              Jump to
+            </span>
+            {QUICK_JUMPS.map((jump) => (
+              <a
+                key={jump.href}
+                href={jump.href}
+                className="rounded-full border border-stone-200/90 bg-white px-3.5 py-1 text-xs font-semibold text-stone-600 transition hover:border-amber-400 hover:text-amber-800"
+              >
+                {jump.label}
+              </a>
+            ))}
           </div>
-        </section>
-      </ClickSpark>
+        </div>
+      </section>
 
       {/* 2. Infinite Live Category Marquee */}
       {marqueeItems.length > 0 && (
