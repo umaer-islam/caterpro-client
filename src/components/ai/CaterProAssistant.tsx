@@ -6,18 +6,25 @@ import {
   ArrowUpRight,
   Check,
   Copy,
+  MessageSquare,
   PanelLeft,
   PanelLeftClose,
   Plus,
   SlidersHorizontal,
   Star,
+  Trash2,
   Users,
   Utensils,
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AiMarkdownMessage } from "@/components/ai/AiMarkdownMessage";
+import {
+  buildChatTitle,
+  chatHistoryStore,
+  type ChatTurn,
+} from "@/components/ai/chatHistoryStore";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { ShimmerText } from "@/components/motion-brew/shimmer-text";
 import { Button } from "@/components/ui/Button";
@@ -25,15 +32,7 @@ import { Input } from "@/components/ui/input";
 import { StyledSelect } from "@/components/ui/select";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
-import type { AiRecommendationResponse, GroundedAiPackage } from "@/lib/types";
-
-interface ChatTurn {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  packages?: GroundedAiPackage[];
-  suggestions?: string[];
-}
+import type { AiRecommendationResponse } from "@/lib/types";
 
 const DIETARY_CHIPS = [
   "halal",
@@ -56,7 +55,15 @@ export function CaterProAssistant() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const idCounterRef = useRef(1);
 
+  const sessions = useSyncExternalStore(
+    chatHistoryStore.subscribe,
+    chatHistoryStore.getSnapshot,
+    chatHistoryStore.getServerSnapshot
+  );
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [eventType, setEventType] = useState("");
   const [guestCount, setGuestCount] = useState("");
@@ -66,7 +73,13 @@ export function CaterProAssistant() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [turns, setTurns] = useState<ChatTurn[]>([]);
+
+  const activeSession = useMemo(
+    () => sessions.find((s) => s.id === activeChatId) ?? null,
+    [sessions, activeChatId]
+  );
+
+  const turns = useMemo(() => activeSession?.turns ?? [], [activeSession]);
 
   const parsedDietary = useMemo(
     () =>
@@ -109,12 +122,28 @@ export function CaterProAssistant() {
     const promptText = (overrideMessage ?? message).trim();
     if (!promptText || loading) return;
 
-    const userTurnId = `u-${idCounterRef.current++}`;
+    const now = Date.now();
+    const userTurn: ChatTurn = {
+      id: `u-${now}-${idCounterRef.current++}`,
+      role: "user",
+      content: promptText,
+    };
+
+    let targetChatId = activeChatId;
+    if (!targetChatId || !sessions.some((s) => s.id === targetChatId)) {
+      targetChatId = `chat-${now}-${idCounterRef.current++}`;
+      chatHistoryStore.upsertSession({
+        id: targetChatId,
+        title: buildChatTitle(promptText),
+        updatedAt: now,
+        turns: [userTurn],
+      });
+      setActiveChatId(targetChatId);
+    } else {
+      chatHistoryStore.appendTurn(targetChatId, userTurn, now);
+    }
+
     setError("");
-    setTurns((prev) => [
-      ...prev,
-      { id: userTurnId, role: "user", content: promptText },
-    ]);
     if (!overrideMessage) setMessage("");
     if (inputRef.current) inputRef.current.style.height = "auto";
     setLoading(true);
@@ -129,17 +158,14 @@ export function CaterProAssistant() {
         dietaryPreferences: parsedDietary.length > 0 ? parsedDietary : undefined,
       });
 
-      const assistantTurnId = `a-${idCounterRef.current++}`;
-      setTurns((prev) => [
-        ...prev,
-        {
-          id: assistantTurnId,
-          role: "assistant",
-          content: res.reply,
-          packages: res.recommendedPackages,
-          suggestions: res.followUpSuggestions,
-        },
-      ]);
+      const assistantTurn: ChatTurn = {
+        id: `a-${Date.now()}-${idCounterRef.current++}`,
+        role: "assistant",
+        content: res.reply,
+        packages: res.recommendedPackages,
+        suggestions: res.followUpSuggestions,
+      };
+      chatHistoryStore.appendTurn(targetChatId, assistantTurn, Date.now());
     } catch (err) {
       setError(
         err instanceof Error
@@ -201,11 +227,32 @@ export function CaterProAssistant() {
   };
 
   const handleNewChat = () => {
-    setTurns([]);
+    setActiveChatId(null);
     setError("");
     setMessage("");
     setSidebarOpen(false);
     inputRef.current?.focus();
+  };
+
+  const handleSelectChat = (chatId: string) => {
+    setActiveChatId(chatId);
+    setError("");
+    setSidebarOpen(false);
+  };
+
+  const handleDeleteChat = (chatId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    chatHistoryStore.deleteSession(chatId);
+    if (activeChatId === chatId) {
+      setActiveChatId(null);
+      setError("");
+    }
+  };
+
+  const handleClearAllChats = () => {
+    chatHistoryStore.clearAll();
+    setActiveChatId(null);
+    setError("");
   };
 
   const handleTextareaChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -350,21 +397,21 @@ export function CaterProAssistant() {
         )}
       </AnimatePresence>
 
-      {/* Collapsible Minimal Preferences Sidebar */}
+      {/* Collapsible Minimal History & Preferences Sidebar */}
       <aside
         className={`fixed inset-y-0 left-0 z-40 flex w-[280px] shrink-0 flex-col border-r border-stone-200/80 bg-white transition-transform duration-200 ease-out lg:static lg:z-auto lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:hidden"
         }`}
       >
-        <div className="flex h-14 items-center justify-between border-b border-stone-100 px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between border-b border-stone-100 px-4">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-600">
-            <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
-            Preferences
+            <MessageSquare className="h-3.5 w-3.5 text-amber-700" />
+            Chats
           </div>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            aria-label="Close preferences panel"
+            aria-label="Close sidebar"
             className="cursor-pointer rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
           >
             <X className="h-4 w-4 lg:hidden" />
@@ -372,18 +419,107 @@ export function CaterProAssistant() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4" data-lenis-prevent>
+        <div className="flex-1 overflow-y-auto p-3" data-lenis-prevent>
           <button
             type="button"
             onClick={handleNewChat}
-            className="mb-5 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50/60"
+            className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50/60"
           >
             <Plus className="h-4 w-4" />
             New chat
           </button>
 
-          {preferencesForm}
+          {/* Saved Local Chat History */}
+          {sessions.length > 0 && (
+            <div className="mb-4">
+              <div className="mb-1.5 flex items-center justify-between px-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                  Recent
+                </span>
+                <button
+                  type="button"
+                  onClick={handleClearAllChats}
+                  className="cursor-pointer text-[11px] font-medium text-stone-400 transition hover:text-rose-600"
+                >
+                  Clear all
+                </button>
+              </div>
+              <div className="space-y-0.5">
+                {sessions.map((session) => {
+                  const isActive = session.id === activeChatId;
+                  return (
+                    <div
+                      key={session.id}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleSelectChat(session.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleSelectChat(session.id);
+                        }
+                      }}
+                      className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition ${
+                        isActive
+                          ? "bg-amber-50 font-semibold text-amber-900"
+                          : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                      }`}
+                    >
+                      <span className="min-w-0 flex-1 truncate">
+                        {session.title}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteChat(session.id, e)}
+                        aria-label={`Delete chat ${session.title}`}
+                        className="shrink-0 cursor-pointer rounded-md p-1 text-stone-400 opacity-0 transition hover:bg-white hover:text-rose-600 group-hover:opacity-100 focus:opacity-100"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Collapsible Optional Event Filters */}
+          <div className="border-t border-stone-100 pt-3">
+            <button
+              type="button"
+              onClick={() => setShowFilters((prev) => !prev)}
+              aria-expanded={showFilters}
+              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2 py-2 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 hover:text-stone-900"
+            >
+              <span className="inline-flex items-center gap-2">
+                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
+                Event Filters
+                {activePrefCount > 0 ? ` (${activePrefCount})` : ""}
+              </span>
+              <span className="text-[11px] font-medium text-stone-400">
+                {showFilters ? "Hide" : "Show"}
+              </span>
+            </button>
+
+            <AnimatePresence initial={false}>
+              {showFilters && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-1 pb-2 pt-3">{preferencesForm}</div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
+
+        <p className="shrink-0 border-t border-stone-100 px-4 py-2.5 text-[11px] text-stone-400">
+          Chats are saved locally in your browser.
+        </p>
       </aside>
 
       {/* Main Centered Chat Canvas */}
@@ -394,12 +530,13 @@ export function CaterProAssistant() {
             <button
               type="button"
               onClick={() => setSidebarOpen((prev) => !prev)}
-              aria-label={sidebarOpen ? "Hide preferences" : "Show preferences"}
+              aria-label={sidebarOpen ? "Hide sidebar" : "Show chats and filters"}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
             >
               <PanelLeft className="h-4 w-4" />
               <span className="hidden sm:inline">
-                Filters{activePrefCount > 0 ? ` (${activePrefCount})` : ""}
+                Chats
+                {sessions.length > 0 ? ` (${sessions.length})` : ""}
               </span>
             </button>
           </div>
