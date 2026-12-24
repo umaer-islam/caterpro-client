@@ -134,7 +134,7 @@ const SpotlightCard = ({
     if (!root || !light || !noise || !edge) return undefined;
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: true };
+    const state = { x: 0, y: 0, presence: 0, flare: 0, time: Math.random() * 60, pressed: false, visible: false };
     const pointer = { x: 0, y: 0, active: false };
     const drawn = { light: '', edge: '', noise: '' };
     let focus: Element | null = null;
@@ -177,6 +177,7 @@ const SpotlightCard = ({
     const tick = (now: number) => {
       raf = 0;
       if (!alive) return;
+      if (!state.visible && state.presence === 0 && !(focus && root.contains(focus))) return;
       const s = settingsRef.current;
       const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
       last = now;
@@ -233,6 +234,7 @@ const SpotlightCard = ({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
+      if (!state.visible && state.presence === 0) return;
       if (state.presence > 0 || settingsRef.current.proximity > 0 || root.contains(event.target as Node | null)) wake();
     };
     const onOut = (event: PointerEvent) => {
@@ -264,7 +266,8 @@ const SpotlightCard = ({
       wake();
     };
     const onScroll = () => {
-      if (pointer.active || state.presence > 0) wake();
+      if (!state.visible) return;
+      if (state.presence > 0 || (pointer.active && settingsRef.current.proximity > 0)) wake();
     };
 
     const observer = new IntersectionObserver(entries => {

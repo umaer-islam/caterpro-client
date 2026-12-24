@@ -25,6 +25,7 @@ import {
   Sparkles,
   Utensils,
 } from "lucide-react";
+import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -96,6 +97,7 @@ const CONTACT_EMAIL = "concierge@caterpro.bd";
 
 export function Footer() {
   const router = useRouter();
+  const lenis = useLenis();
   const prefersReduced = useReducedMotion();
   const footerRef = useRef<HTMLElement>(null);
 
@@ -189,6 +191,10 @@ export function Footer() {
   };
 
   const scrollToTop = () => {
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: Boolean(prefersReduced), duration: 1.1 });
+      return;
+    }
     window.scrollTo({
       top: 0,
       behavior: prefersReduced ? "auto" : "smooth",
@@ -222,6 +228,8 @@ export function Footer() {
             amplitude={0.75}
             blend={0.7}
             speed={0.3}
+            dpr={1}
+            layers={2}
             mouseInteraction={false}
           />
         </div>

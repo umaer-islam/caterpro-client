@@ -879,6 +879,8 @@ export function HomeClient() {
               amplitude={0.85}
               blend={0.65}
               speed={0.45}
+              dpr={1}
+              layers={2}
               mouseInteraction={false}
             />
           </div>

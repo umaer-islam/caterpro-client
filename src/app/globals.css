@@ -241,6 +241,7 @@ button {
 .cp-marquee-track {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: cp-marquee 34s linear infinite;
 }
 
