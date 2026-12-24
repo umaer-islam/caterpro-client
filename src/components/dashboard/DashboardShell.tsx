@@ -122,19 +122,23 @@ function CaterProSidebar({
   return (
     <Sidebar variant="floating" collapsible="icon">
       <SidebarHeader className="p-3">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild tooltip="CaterPro Home">
-              <Link href="/" onClick={() => setOpenMobile(false)}>
-                {isCollapsed ? (
-                  <BrandIcon className="h-8 w-8 shrink-0" />
-                ) : (
-                  <BrandLogo interactive className="h-8 w-auto" />
-                )}
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+        <div
+          className={`flex items-center ${isCollapsed ? "justify-center py-1" : "px-1.5 py-1.5"}`}
+        >
+          <Link
+            href="/"
+            onClick={() => setOpenMobile(false)}
+            aria-label="CaterPro Home"
+            title="CaterPro Home"
+            className="group inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/60"
+          >
+            {isCollapsed ? (
+              <BrandIcon className="h-9 w-9 shrink-0" />
+            ) : (
+              <BrandLogo interactive className="h-11 w-auto max-w-full" />
+            )}
+          </Link>
+        </div>
 
         {!isCollapsed && (
           <div className="mt-2 rounded-xl border border-stone-200/80 bg-stone-50/90 p-3 dark:border-stone-700/80 dark:bg-stone-800/60">
