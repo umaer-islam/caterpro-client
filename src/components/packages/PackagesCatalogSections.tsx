@@ -95,37 +95,39 @@ export function CatalogListRow({
   onToggleCompare: (pkg: CateringPackage) => void;
 }) {
   return (
-    <article className="group grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md md:grid-cols-12">
+    <article className="group grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md md:h-[232px] md:grid-cols-12">
       <Link
         href={`/packages/${pkg.slug || pkg._id}`}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 md:col-span-4 md:aspect-auto md:min-h-[200px]"
+        className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 md:col-span-4 md:aspect-auto md:h-full"
       >
-        <GlareHover
-          width="100%"
-          height="100%"
-          borderRadius="0px"
-          glareColor="#fef3c7"
-          glareOpacity={0.35}
-          glareSize={35}
-          transitionDuration={650}
-          className="h-full w-full"
-        >
-          {pkg.coverImage ? (
-            <img
-              src={pkg.coverImage}
-              alt={pkg.title}
-              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-            />
-          ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800">
-              <UtensilsCrossed className="h-8 w-8" />
-              <span className="mt-1.5 text-xs font-semibold">No image uploaded</span>
-            </div>
-          )}
-        </GlareHover>
+        <div className="absolute inset-0">
+          <GlareHover
+            width="100%"
+            height="100%"
+            borderRadius="0px"
+            glareColor="#fef3c7"
+            glareOpacity={0.35}
+            glareSize={35}
+            transitionDuration={650}
+            className="h-full w-full"
+          >
+            {pkg.coverImage ? (
+              <img
+                src={pkg.coverImage}
+                alt={pkg.title}
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              />
+            ) : (
+              <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800">
+                <UtensilsCrossed className="h-8 w-8" />
+                <span className="mt-1.5 text-xs font-semibold">No image uploaded</span>
+              </div>
+            )}
+          </GlareHover>
+        </div>
       </Link>
 
-      <div className="flex flex-col justify-between p-5 sm:p-6 md:col-span-8">
+      <div className="flex min-w-0 flex-col justify-between p-5 md:col-span-8 md:h-full md:px-6 md:py-4">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -163,17 +165,17 @@ export function CatalogListRow({
           </div>
 
           <Link href={`/packages/${pkg.slug || pkg._id}`}>
-            <h3 className="mt-3 font-serif text-xl font-bold text-stone-900 transition group-hover:text-amber-800">
+            <h3 className="mt-2 truncate font-serif text-xl font-bold text-stone-900 transition group-hover:text-amber-800">
               {pkg.title}
             </h3>
           </Link>
-          <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-stone-600">
+          <p className="mt-1 line-clamp-2 text-sm leading-snug text-stone-600">
             {pkg.description}
           </p>
 
           {pkg.menuItems.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {pkg.menuItems.slice(0, 4).map((item, idx) => (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {pkg.menuItems.slice(0, 3).map((item, idx) => (
                 <span
                   key={item._id || idx}
                   className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-xs text-stone-700"
@@ -182,16 +184,16 @@ export function CatalogListRow({
                   {item.name}
                 </span>
               ))}
-              {pkg.menuItems.length > 4 && (
+              {pkg.menuItems.length > 3 && (
                 <span className="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">
-                  +{pkg.menuItems.length - 4} more
+                  +{pkg.menuItems.length - 3} more
                 </span>
               )}
             </div>
           )}
         </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-4">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-2.5">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
               Fixed Price / Person
