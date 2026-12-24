@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { AssistantPageClient } from "@/components/ai/AssistantPageClient";
+import { CaterProAssistant } from "@/components/ai/CaterProAssistant";
 
 export const metadata: Metadata = {
-  title: "CaterPro AI Assistant — Live Grounded Menu Recommendations",
+  title: "CaterPro AI Assistant",
   description:
-    "Describe your event type, guest count, budget, and dietary preferences to get instant catering package recommendations grounded strictly in CaterPro's live published catalog.",
+    "Compare live catering packages, calculate event budgets, and ask questions about CaterPro bookings in a clean, minimal AI workspace.",
 };
 
 export default function AssistantPage() {
-  return <AssistantPageClient />;
+  return <CaterProAssistant />;
 }

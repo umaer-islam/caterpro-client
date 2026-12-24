@@ -1,5 +1,5 @@
-import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { PublicFooterGate } from "@/components/layout/PublicFooterGate";
 
 export default function PublicLayout({
   children,
@@ -10,7 +10,7 @@ export default function PublicLayout({
     <div className="flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">{children}</main>
-      <Footer />
+      <PublicFooterGate />
     </div>
   );
 }
