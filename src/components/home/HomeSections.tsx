@@ -21,8 +21,9 @@ import {
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
-import { BlurAccordion, type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
+import { type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
 import { PillTabs } from "@/components/motion-brew/pill-tabs";
+import { CaterProFaq } from "@/components/shared/CaterProFaq";
 import CircularText from "@/components/react-bits/CircularText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/Badge";
@@ -532,32 +533,13 @@ export function ComparisonCard() {
 
 export function HomeFaqSection() {
   return (
-    <section
+    <CaterProFaq
       id="faq"
-      data-gsap-reveal
-      className="mx-auto max-w-4xl px-4 py-20 sm:px-6 lg:px-8 lg:py-24"
-    >
-      <div className="text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">
-          Clear Answers
-        </span>
-        <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-          Frequently Asked Questions
-        </h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-stone-600 sm:text-base">
-          Everything you should know about booking, pricing locks, cancellations,
-          and post-completion SSLCommerz payments.
-        </p>
-      </div>
-
-      <div className="mt-10 rounded-3xl border border-stone-200 bg-white p-3 shadow-xs sm:p-5">
-        <BlurAccordion
-          items={FAQ_ITEMS}
-          defaultOpen={["pay-after"]}
-          blur={5}
-          stiffness={360}
-        />
-      </div>
-    </section>
+      eyebrow="Clear Answers"
+      title="Frequently Asked Questions"
+      subtitle="Everything you should know about booking, pricing locks, cancellations, and post-completion SSLCommerz payments."
+      items={FAQ_ITEMS}
+      defaultOpen={["pay-after"]}
+    />
   );
 }

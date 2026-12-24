@@ -19,12 +19,10 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandIcon } from "@/components/brand/BrandIcon";
-import {
-  BlurAccordion,
-  type BlurAccordionItem,
-} from "@/components/motion-brew/blur-accordion";
+import { type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
 import { HighlightText } from "@/components/motion-brew/highlight-text";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
+import { CaterProFaq } from "@/components/shared/CaterProFaq";
 import Aurora from "@/components/react-bits/Aurora";
 import GlareHover from "@/components/react-bits/GlareHover";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
@@ -545,27 +543,13 @@ export function CatalogAiBanner({ isDark }: { isDark: boolean }) {
 
 export function CatalogFaqSection() {
   return (
-    <section
-      data-gsap-reveal
-      className="mx-auto max-w-4xl px-4 pb-20 sm:px-6 lg:px-8"
-    >
-      <div className="text-center">
-        <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">
-          Catalog Questions
-        </span>
-        <h2 className="mt-2 font-serif text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-          Frequently Asked Questions
-        </h2>
-      </div>
-      <div className="mt-8 rounded-3xl border border-stone-200 bg-white p-3 shadow-xs sm:p-5">
-        <BlurAccordion
-          items={CATALOG_FAQ}
-          defaultOpen={["min-guests"]}
-          blur={5}
-          stiffness={360}
-        />
-      </div>
-    </section>
+    <CaterProFaq
+      eyebrow="Catalog Questions"
+      title="Frequently Asked Questions"
+      subtitle="Answers on guest limits, side-by-side comparison, server filtering, and payment timing."
+      items={CATALOG_FAQ}
+      defaultOpen={["min-guests"]}
+    />
   );
 }
 

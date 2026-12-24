@@ -41,13 +41,11 @@ import {
 } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { AvatarTestimonial } from "@/components/motion-brew/avatar-testimonial";
-import {
-  BlurAccordion,
-  type BlurAccordionItem,
-} from "@/components/motion-brew/blur-accordion";
+import { type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
 import { HighlightText } from "@/components/motion-brew/highlight-text";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
 import { PillTabs } from "@/components/motion-brew/pill-tabs";
+import { CaterProFaq } from "@/components/shared/CaterProFaq";
 import { BookingForm } from "@/components/packages/BookingForm";
 import { PackageCard } from "@/components/packages/PackageCard";
 import Aurora from "@/components/react-bits/Aurora";
@@ -840,19 +838,14 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
           </section>
 
           {/* 6. Package FAQ */}
-          <section id="package-faq" data-gsap-reveal className="scroll-mt-24">
-            <h2 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl">
-              Package FAQs
-            </h2>
-            <div className="mt-4 rounded-3xl border border-stone-200 bg-white p-3 shadow-xs sm:p-5">
-              <BlurAccordion
-                items={packageFaq}
-                defaultOpen={["guests"]}
-                blur={5}
-                stiffness={360}
-              />
-            </div>
-          </section>
+          <CaterProFaq
+            id="package-faq"
+            eyebrow="Good to Know"
+            title="Package FAQs"
+            items={packageFaq}
+            defaultOpen={["guests"]}
+            compact
+          />
         </div>
 
         {/* Right Sticky Booking Column */}

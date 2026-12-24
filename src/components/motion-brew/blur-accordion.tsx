@@ -152,8 +152,10 @@ function Row({ item, open, onToggle, blur, stiffness, still, uid, headerRef }: R
       initial={false}
       animate={open ? "open" : "closed"}
       className={cn(
-        "rounded-[18px] transition-colors duration-300",
-        open ? "bg-[#242423]/[0.045] dark:bg-white/[0.06]" : "bg-transparent",
+        "rounded-2xl border transition-all duration-300",
+        open
+          ? "border-amber-300/80 bg-amber-50/60 shadow-[0_10px_28px_-18px_rgba(180,83,9,0.28)] dark:border-amber-600/40 dark:bg-amber-950/25"
+          : "border-stone-200/80 bg-white hover:border-amber-200 hover:bg-stone-50/60 dark:border-stone-800 dark:bg-stone-900/60 dark:hover:border-stone-700",
       )}
     >
       <svg aria-hidden className="absolute size-0">
@@ -171,19 +173,21 @@ function Row({ item, open, onToggle, blur, stiffness, still, uid, headerRef }: R
           onClick={onToggle}
           whileTap={still ? undefined : { scale: 0.985 }}
           className={cn(
-            "group flex w-full cursor-pointer items-center justify-between gap-4 rounded-[18px] px-5 py-4 text-left text-base font-medium outline-none",
-            "focus-visible:ring-2 focus-visible:ring-zinc-400",
-            open ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100",
+            "group flex w-full cursor-pointer items-center justify-between gap-4 rounded-2xl px-5 py-4.5 text-left text-[15px] font-semibold outline-none sm:px-6 sm:text-base",
+            "focus-visible:ring-2 focus-visible:ring-amber-500/50",
+            open
+              ? "text-stone-900 dark:text-stone-100"
+              : "text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white",
           )}
         >
-          {item.title}
+          <span className="leading-snug">{item.title}</span>
           <span
             aria-hidden
             className={cn(
-              "relative grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-300",
+              "relative grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300",
               open
-                ? "bg-[#242423] text-white dark:bg-white dark:text-zinc-900"
-                : "bg-[#242423]/6 text-zinc-700 group-hover:bg-[#242423]/11 dark:bg-white/10 dark:text-zinc-200",
+                ? "bg-amber-700 text-white shadow-xs dark:bg-amber-600"
+                : "bg-stone-100 text-stone-700 group-hover:bg-amber-100 group-hover:text-amber-900 dark:bg-stone-800 dark:text-stone-300",
             )}
           >
             <span className="absolute h-[1.75px] w-3 rounded-full bg-current" />
@@ -208,7 +212,7 @@ function Row({ item, open, onToggle, blur, stiffness, still, uid, headerRef }: R
           ref={inner}
           variants={PANEL_CONTENT}
           transition={{ duration: still ? 0 : 0.4, ease: [0.22, 1, 0.36, 1], delay: open && !still ? 0.06 : 0 }}
-          className="px-5 pb-5 text-[14px] leading-relaxed text-zinc-500 dark:text-zinc-400"
+          className="px-5 pb-5 text-sm leading-relaxed text-stone-600 sm:px-6 sm:pb-6 dark:text-stone-300"
         >
           {item.content}
         </motion.div>
@@ -249,7 +253,7 @@ export const BlurAccordion = React.forwardRef<HTMLDivElement, BlurAccordionProps
         if (e.key === "End") (e.preventDefault(), focusAt(items.length - 1));
       }}
       className={cn(
-        "flex w-[420px] max-w-full flex-col gap-1 rounded-[26px] bg-white p-2 dark:bg-zinc-900",
+        "flex w-full flex-col gap-3 bg-transparent",
         className,
       )}
     >
