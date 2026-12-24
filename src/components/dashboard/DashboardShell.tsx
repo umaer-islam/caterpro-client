@@ -7,9 +7,11 @@ import {
   ClipboardList,
   CreditCard,
   FolderTree,
+  Keyboard,
   LayoutDashboard,
   LogOut,
   Package,
+  Search,
   ShieldAlert,
   TrendingUp,
   User,
@@ -23,6 +25,7 @@ import { authClient, signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
 import { BrandIcon } from "../brand/BrandIcon";
 import { BrandLogo } from "../brand/BrandLogo";
+import { DashboardCommandPalette } from "./DashboardCommandPalette";
 import { Badge } from "../ui/Badge";
 import {
   Breadcrumb,
@@ -308,6 +311,8 @@ export function DashboardShell({
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [accountSuspended, setAccountSuspended] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -420,6 +425,35 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Open command palette"
+              className="hidden sm:inline-flex items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50/80 px-3 py-1.5 text-xs font-medium text-stone-500 transition hover:border-amber-400 hover:bg-white hover:text-stone-800 cursor-pointer"
+            >
+              <Search className="h-3.5 w-3.5 text-stone-400" />
+              <span>Quick jump...</span>
+              <kbd className="rounded border border-stone-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-stone-500">
+                Ctrl K
+              </kbd>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Quick search"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 sm:hidden cursor-pointer"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              title="Keyboard shortcuts (?)"
+              aria-label="Show keyboard shortcuts"
+              className="hidden md:inline-flex h-9 w-9 items-center justify-center rounded-xl text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 cursor-pointer"
+            >
+              <Keyboard className="h-4 w-4" />
+            </button>
             <Link
               href="/dashboard/notifications"
               aria-label="Notifications"
@@ -475,6 +509,15 @@ export function DashboardShell({
           </div>
         </main>
       </SidebarInset>
+
+      <DashboardCommandPalette
+        role={activeRole}
+        navItems={ROLE_NAV[activeRole]}
+        paletteOpen={paletteOpen}
+        setPaletteOpen={setPaletteOpen}
+        helpOpen={helpOpen}
+        setHelpOpen={setHelpOpen}
+      />
     </SidebarProvider>
   );
 }
