@@ -1,11 +1,12 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { api } from "@/lib/api";
-import { auth } from "@/lib/auth";
+import { getAuth } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardIndexPage() {
+  const auth = await getAuth();
   const reqHeaders = await headers();
   const session = await auth.api.getSession({ headers: reqHeaders });
 
