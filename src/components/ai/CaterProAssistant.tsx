@@ -3,6 +3,7 @@
 import { Bot, Send, Sparkles, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { AiMarkdownMessage } from "@/components/ai/AiMarkdownMessage";
 import { BrandIcon } from "@/components/brand/BrandIcon";
 import { ShimmerText } from "@/components/motion-brew/shimmer-text";
 import ShinyText from "@/components/react-bits/ShinyText";
@@ -226,13 +227,17 @@ export function CaterProAssistant() {
               }`}
             >
               <div
-                className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                   turn.role === "user"
-                    ? "bg-stone-900 text-white"
-                    : "border border-stone-200 bg-stone-50 text-stone-800"
+                    ? "bg-stone-900 text-white whitespace-pre-line"
+                    : "border border-stone-200 bg-stone-50/90 text-stone-800"
                 }`}
               >
-                {turn.content}
+                {turn.role === "assistant" ? (
+                  <AiMarkdownMessage content={turn.content} />
+                ) : (
+                  turn.content
+                )}
               </div>
 
               {turn.packages && turn.packages.length > 0 && (
