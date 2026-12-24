@@ -1,12 +1,13 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { CalendarCheck, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DatePicker } from "@/components/ui/date-picker";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
@@ -58,27 +59,50 @@ export default function AdminBookingsPage() {
     };
   }, [search, statusFilter, paymentFilter, managerFilter, dateFilter]);
 
+  const hasFilters = Boolean(
+    search || statusFilter || paymentFilter || managerFilter || dateFilter
+  );
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-serif text-2xl font-bold text-stone-900">
-          All Platform Bookings
-        </h1>
-        <p className="text-sm text-stone-500">
-          Filter by customer, catering manager, event date, booking status, or
-          payment state across all vendors.
-        </p>
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-serif text-2xl font-bold text-stone-900">
+            All Platform Bookings
+          </h1>
+          <p className="text-sm text-stone-500">
+            Filter by customer, catering manager, event date, booking status, or
+            payment state across all vendors.
+          </p>
+        </div>
+        {hasFilters && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="self-start sm:self-auto"
+            onClick={() => {
+              setSearch("");
+              setStatusFilter("");
+              setPaymentFilter("");
+              setManagerFilter("");
+              setDateFilter("");
+            }}
+          >
+            Clear All Filters
+          </Button>
+        )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <div className="relative lg:col-span-2">
+      {/* Responsive Filter Grid */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="relative sm:col-span-2">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
           <input
             type="text"
             placeholder="Search booking code, customer, or package..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm"
+            className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
 
@@ -99,127 +123,148 @@ export default function AdminBookingsPage() {
           value={dateFilter}
           onChange={setDateFilter}
           clearable
-          placeholder="Filter by event date"
+          placeholder="Event date"
         />
 
-        <div className="flex gap-2">
-          <StyledSelect
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            placeholder="Status"
-            className="text-xs"
-            options={[
-              { value: "", label: "All Status" },
-              { value: "Pending", label: "Pending" },
-              { value: "Confirmed", label: "Confirmed" },
-              { value: "Preparation", label: "Preparation" },
-              { value: "In Progress", label: "In Progress" },
-              { value: "Completed", label: "Completed" },
-              { value: "Rejected", label: "Rejected" },
-              { value: "Cancelled", label: "Cancelled" },
-            ]}
-          />
+        <StyledSelect
+          value={statusFilter}
+          onValueChange={setStatusFilter}
+          placeholder="All Status"
+          options={[
+            { value: "", label: "All Status" },
+            { value: "Pending", label: "Pending" },
+            { value: "Confirmed", label: "Confirmed" },
+            { value: "Preparation", label: "Preparation" },
+            { value: "In Progress", label: "In Progress" },
+            { value: "Completed", label: "Completed" },
+            { value: "Rejected", label: "Rejected" },
+            { value: "Cancelled", label: "Cancelled" },
+          ]}
+        />
 
-          <StyledSelect
-            value={paymentFilter}
-            onValueChange={setPaymentFilter}
-            placeholder="Payment"
-            className="text-xs"
-            options={[
-              { value: "", label: "All Payments" },
-              { value: "unpaid", label: "Unpaid" },
-              { value: "pending", label: "Pending" },
-              { value: "paid", label: "Paid" },
-              { value: "failed", label: "Failed" },
-              { value: "cancelled", label: "Cancelled" },
-            ]}
-          />
-        </div>
+        <StyledSelect
+          value={paymentFilter}
+          onValueChange={setPaymentFilter}
+          placeholder="All Payments"
+          options={[
+            { value: "", label: "All Payments" },
+            { value: "unpaid", label: "Unpaid" },
+            { value: "pending", label: "Pending" },
+            { value: "paid", label: "Paid" },
+            { value: "failed", label: "Failed" },
+            { value: "cancelled", label: "Cancelled" },
+          ]}
+        />
       </div>
 
-      {(search || statusFilter || paymentFilter || managerFilter || dateFilter) && (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            setSearch("");
-            setStatusFilter("");
-            setPaymentFilter("");
-            setManagerFilter("");
-            setDateFilter("");
-          }}
-        >
-          Clear All Filters
-        </Button>
-      )}
-
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
-              <tr>
-                <th className="px-5 py-3.5">Code</th>
-                <th className="px-5 py-3.5">Package</th>
-                <th className="px-5 py-3.5">Customer</th>
-                <th className="px-5 py-3.5">Event Date</th>
-                <th className="px-5 py-3.5">Total</th>
-                <th className="px-5 py-3.5">Booking</th>
-                <th className="px-5 py-3.5">Payment</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-stone-100">
-              {loading ? (
-                Array.from({ length: 6 }).map((_, r) => (
-                  <tr key={r}>
-                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-28 rounded-md" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-36 rounded-md" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-24 rounded-md" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-4 w-20 rounded-md" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-20 rounded-full" /></td>
-                    <td className="px-5 py-3.5"><Skeleton className="h-5 w-16 rounded-full" /></td>
-                  </tr>
-                ))
-              ) : (
-                bookings.map((b) => (
-                  <tr key={b._id}>
-                    <td className="px-5 py-3.5 font-mono text-xs">
-                      <Link
-                        href={`/dashboard/bookings/${b._id}`}
-                        className="font-bold text-amber-800 hover:underline"
-                      >
+      {loading ? (
+        <Card className="p-4 sm:p-5 space-y-3">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-12 w-full rounded-xl" />
+          ))}
+        </Card>
+      ) : bookings.length === 0 ? (
+        <EmptyState
+          icon={<CalendarCheck className="h-6 w-6" />}
+          title="No bookings match your filters"
+          description="Try clearing filters or broadening your search query."
+        />
+      ) : (
+        <>
+          {/* Mobile / Tablet Card View */}
+          <div className="space-y-3 md:hidden">
+            {bookings.map((b) => (
+              <Link
+                key={b._id}
+                href={`/dashboard/bookings/${b._id}`}
+                className="block"
+              >
+                <Card className="p-4 transition hover:border-amber-400">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-bold text-amber-800">
                         {b.bookingCode}
-                      </Link>
-                    </td>
-                    <td className="px-5 py-3.5 font-semibold">
-                      {b.packageSnapshot.title}
-                    </td>
-                    <td className="px-5 py-3.5 text-stone-600">
-                      {b.customerName}
-                    </td>
-                    <td className="px-5 py-3.5 text-stone-600">
-                      {formatDate(b.eventDate)}
-                    </td>
-                    <td className="px-5 py-3.5 font-bold">
+                      </p>
+                      <h3 className="mt-0.5 truncate text-sm font-bold text-stone-900">
+                        {b.packageSnapshot.title}
+                      </h3>
+                      <p className="text-xs text-stone-500">
+                        {b.customerName} · {formatDate(b.eventDate)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-sm font-extrabold text-stone-900 tabular-nums">
                       {formatBDT(b.totalAmount)}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge tone={getBookingStatusTone(b.status)}>
-                        {b.status}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge tone={getPaymentStatusTone(b.paymentStatus)}>
-                        {b.paymentStatus}
-                      </Badge>
-                    </td>
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-2.5">
+                    <Badge tone={getBookingStatusTone(b.status)}>
+                      {b.status}
+                    </Badge>
+                    <Badge tone={getPaymentStatusTone(b.paymentStatus)}>
+                      {b.paymentStatus}
+                    </Badge>
+                  </div>
+                </Card>
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop Table View */}
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
+                  <tr>
+                    <th className="whitespace-nowrap px-5 py-3.5">Code</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Package</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Customer</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Event Date</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Total</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Booking</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Payment</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {bookings.map((b) => (
+                    <tr key={b._id} className="hover:bg-stone-50/60">
+                      <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs">
+                        <Link
+                          href={`/dashboard/bookings/${b._id}`}
+                          className="font-bold text-amber-800 hover:underline"
+                        >
+                          {b.bookingCode}
+                        </Link>
+                      </td>
+                      <td className="px-5 py-3.5 font-semibold text-stone-900">
+                        {b.packageSnapshot.title}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-stone-600">
+                        {b.customerName}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-stone-600">
+                        {formatDate(b.eventDate)}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 font-bold tabular-nums">
+                        {formatBDT(b.totalAmount)}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <Badge tone={getBookingStatusTone(b.status)}>
+                          {b.status}
+                        </Badge>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <Badge tone={getPaymentStatusTone(b.paymentStatus)}>
+                          {b.paymentStatus}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

@@ -85,7 +85,7 @@ export default function AdminCustomersPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <div>
         <h1 className="font-serif text-2xl font-bold text-stone-900">
           Manage Customers
@@ -96,14 +96,14 @@ export default function AdminCustomersPage() {
         </p>
       </div>
 
-      <div className="relative max-w-md">
+      <div className="relative w-full max-w-md">
         <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-stone-400" />
         <input
           type="text"
           placeholder="Search customers by name or email..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
+          className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
         />
       </div>
 
@@ -116,63 +116,108 @@ export default function AdminCustomersPage() {
           description="Registered customer accounts will appear here."
         />
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
-                <tr>
-                  <th className="px-5 py-3.5">Customer</th>
-                  <th className="px-5 py-3.5">Phone</th>
-                  <th className="px-5 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Change Role</th>
-                  <th className="px-5 py-3.5">Details</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-stone-100">
-                {customers.map((c) => (
-                  <tr key={c.id}>
-                    <td className="px-5 py-3.5">
-                      <p className="font-bold text-stone-900">{c.name}</p>
-                      <p className="text-xs text-stone-500">{c.email}</p>
-                    </td>
-                    <td className="px-5 py-3.5 text-stone-600">
-                      {c.phone || "—"}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge tone={c.status === "active" ? "emerald" : "rose"}>
-                        {c.status}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StyledSelect
-                        value={c.role}
-                        disabled={busyId === c.id}
-                        onValueChange={(val) =>
-                          void handleRoleChange(c.id, val as UserRole)
-                        }
-                        className="h-8 w-32 text-xs font-semibold"
-                        options={[
-                          { value: "customer", label: "Customer" },
-                          { value: "manager", label: "Manager" },
-                          { value: "admin", label: "Admin" },
-                        ]}
-                      />
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelected(c)}
-                      >
-                        View Profile
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <>
+          {/* Mobile Cards */}
+          <div className="space-y-3 md:hidden">
+            {customers.map((c) => (
+              <Card key={c.id} className="p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-stone-900">{c.name}</p>
+                    <p className="truncate text-xs text-stone-500">{c.email}</p>
+                    {c.phone && (
+                      <p className="mt-0.5 text-xs text-stone-500">{c.phone}</p>
+                    )}
+                  </div>
+                  <Badge tone={c.status === "active" ? "emerald" : "rose"}>
+                    {c.status}
+                  </Badge>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-2.5">
+                  <StyledSelect
+                    value={c.role}
+                    disabled={busyId === c.id}
+                    onValueChange={(val) =>
+                      void handleRoleChange(c.id, val as UserRole)
+                    }
+                    className="h-9 flex-1 min-w-[120px] text-xs font-semibold"
+                    options={[
+                      { value: "customer", label: "Customer" },
+                      { value: "manager", label: "Manager" },
+                      { value: "admin", label: "Admin" },
+                    ]}
+                  />
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelected(c)}
+                  >
+                    Profile
+                  </Button>
+                </div>
+              </Card>
+            ))}
           </div>
-        </Card>
+
+          {/* Desktop Table */}
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-stone-200 bg-stone-50 text-xs font-bold uppercase text-stone-500">
+                  <tr>
+                    <th className="whitespace-nowrap px-5 py-3.5">Customer</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Phone</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Status</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Change Role</th>
+                    <th className="whitespace-nowrap px-5 py-3.5">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-100">
+                  {customers.map((c) => (
+                    <tr key={c.id} className="hover:bg-stone-50/60">
+                      <td className="px-5 py-3.5">
+                        <p className="font-bold text-stone-900">{c.name}</p>
+                        <p className="text-xs text-stone-500">{c.email}</p>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-stone-600">
+                        {c.phone || "—"}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <Badge tone={c.status === "active" ? "emerald" : "rose"}>
+                          {c.status}
+                        </Badge>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <StyledSelect
+                          value={c.role}
+                          disabled={busyId === c.id}
+                          onValueChange={(val) =>
+                            void handleRoleChange(c.id, val as UserRole)
+                          }
+                          className="h-8 w-32 text-xs font-semibold"
+                          options={[
+                            { value: "customer", label: "Customer" },
+                            { value: "manager", label: "Manager" },
+                            { value: "admin", label: "Admin" },
+                          ]}
+                        />
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setSelected(c)}
+                        >
+                          View Profile
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
       )}
 
       <Modal
@@ -183,23 +228,23 @@ export default function AdminCustomersPage() {
       >
         {selected && (
           <div className="space-y-3 text-sm">
-            <div className="flex justify-between border-b border-stone-100 pb-2">
+            <div className="flex justify-between gap-3 border-b border-stone-100 pb-2">
               <span className="text-stone-500">Role</span>
               <Badge tone="amber">{selected.role}</Badge>
             </div>
-            <div className="flex justify-between border-b border-stone-100 pb-2">
+            <div className="flex justify-between gap-3 border-b border-stone-100 pb-2">
               <span className="text-stone-500">Status</span>
               <Badge tone={selected.status === "active" ? "emerald" : "rose"}>
                 {selected.status}
               </Badge>
             </div>
-            <div className="flex justify-between border-b border-stone-100 pb-2">
+            <div className="flex justify-between gap-3 border-b border-stone-100 pb-2">
               <span className="text-stone-500">Phone</span>
               <span>{selected.phone || "Not provided"}</span>
             </div>
-            <div className="flex justify-between">
+            <div className="flex justify-between gap-3">
               <span className="text-stone-500">Joined</span>
-              <span>{formatDate(selected.createdAt)}</span>
+              <span>{selected.createdAt ? formatDate(selected.createdAt) : "—"}</span>
             </div>
           </div>
         )}
