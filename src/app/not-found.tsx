@@ -1,13 +1,12 @@
-import { ArrowLeft, ChefHat, Compass, UtensilsCrossed } from "lucide-react";
+import { ArrowLeft, Compass, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
+import { BrandIcon } from "@/components/brand/BrandIcon";
 import { Button } from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#faf8f5] px-4 py-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 shadow-xs">
-        <ChefHat className="h-8 w-8" />
-      </div>
+      <BrandIcon animated className="h-24 w-24" />
 
       <p className="mt-5 font-mono text-xs font-bold uppercase tracking-widest text-amber-800">
         Error 404 — Page Not Found

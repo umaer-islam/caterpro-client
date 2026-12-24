@@ -26,6 +26,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ApiError, api, clearCachedToken } from "@/lib/api";
 import { authClient, signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
+import { BrandIcon } from "../brand/BrandIcon";
+import { BrandLogo } from "../brand/BrandLogo";
 import { Badge } from "../ui/Badge";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
@@ -144,14 +146,11 @@ export function DashboardShell({
     <div className="flex h-full flex-col justify-between p-3">
       <div>
         <div className={`flex items-center ${compact ? "justify-center" : "justify-between"} px-1 py-2`}>
-          <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-700 text-white shadow-xs">
-              <ChefHat className="h-5 w-5" />
-            </div>
-            {!compact && (
-              <span className="font-serif text-xl font-bold text-stone-900 whitespace-nowrap">
-                CaterPro
-              </span>
+          <Link href="/" className="group flex items-center overflow-hidden" aria-label="CaterPro Home">
+            {compact ? (
+              <BrandIcon className="h-9 w-9 shrink-0" />
+            ) : (
+              <BrandLogo interactive className="h-9 w-auto" />
             )}
           </Link>
           <button
@@ -330,9 +329,9 @@ export function DashboardShell({
           >
             {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-          <span className="font-serif text-lg font-bold text-stone-900">
-            CaterPro Dashboard
-          </span>
+          <Link href="/" className="inline-flex items-center" aria-label="CaterPro Home">
+            <BrandLogo className="h-8 w-auto" />
+          </Link>
           <div className="flex items-center gap-1.5">
             <ThemeToggle className="h-8 w-8" />
             <Link href="/dashboard/notifications" className="relative p-1.5">

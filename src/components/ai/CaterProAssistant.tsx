@@ -3,6 +3,7 @@
 import { Bot, Send, Sparkles, Star, Users } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { BrandIcon } from "@/components/brand/BrandIcon";
 import { ShimmerText } from "@/components/motion-brew/shimmer-text";
 import ShinyText from "@/components/react-bits/ShinyText";
 import { api } from "@/lib/api";
@@ -291,8 +292,8 @@ export function CaterProAssistant() {
           ))}
 
           {loading && (
-            <div className="flex items-center gap-2.5 text-sm text-stone-500">
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-amber-700 border-t-transparent" />
+            <div className="flex items-center gap-3 text-sm text-stone-500">
+              <BrandIcon animated className="h-8 w-8 shrink-0" />
               <ShimmerText
                 text="Checking live catering catalog with CaterPro Assistant..."
                 duration={1.6}

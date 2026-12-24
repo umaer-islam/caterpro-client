@@ -1,9 +1,10 @@
 "use client";
 
-import { CheckCircle2, ChefHat, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
@@ -124,13 +125,8 @@ export default function RegisterPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#faf8f5] px-4 py-12">
       <Card className="w-full max-w-md p-8">
-        <Link href="/" className="flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-700 text-white">
-            <ChefHat className="h-5 w-5" />
-          </div>
-          <span className="font-serif text-2xl font-bold text-stone-900">
-            CaterPro
-          </span>
+        <Link href="/" className="group flex items-center justify-center" aria-label="CaterPro Home">
+          <BrandLogo interactive className="h-12 w-auto" />
         </Link>
 
         <h1 className="mt-6 text-center text-xl font-bold text-stone-900">

@@ -2,7 +2,6 @@
 
 import {
   CheckCircle2,
-  ChefHat,
   Mail,
   MapPin,
   Phone,
@@ -11,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { BrandLogo } from "../brand/BrandLogo";
 
 export function Footer() {
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -29,13 +29,8 @@ export function Footer() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand & Social */}
           <div className="lg:col-span-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-600 text-white">
-                <ChefHat className="h-5 w-5" />
-              </div>
-              <span className="font-serif text-xl font-bold text-white">
-                Cater<span className="text-amber-500">Pro</span>
-              </span>
+            <Link href="/" className="group inline-flex items-center" aria-label="CaterPro Home">
+              <BrandLogo tone="light" interactive className="h-10 w-auto sm:h-11" />
             </Link>
             <p className="mt-3.5 max-w-sm text-sm leading-relaxed text-stone-400">
               CaterPro is a centralized catering service management platform

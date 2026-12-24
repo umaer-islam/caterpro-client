@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { SiteSplashLoader } from "@/components/brand/SiteSplashLoader";
 import { GsapScrollSync } from "@/components/providers/GsapScrollSync";
 import { MotionProvider } from "@/components/providers/MotionProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
@@ -37,6 +38,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900 transition-colors duration-300">
         <ThemeProvider>
           <MotionProvider>
+            <SiteSplashLoader />
             <SmoothScrollProvider>
               <GsapScrollSync />
               <ToastProvider>{children}</ToastProvider>

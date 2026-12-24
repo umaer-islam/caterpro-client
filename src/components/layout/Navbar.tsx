@@ -2,7 +2,6 @@
 
 import {
   Bell,
-  ChefHat,
   ChevronDown,
   LayoutDashboard,
   LogOut,
@@ -18,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, clearCachedToken } from "@/lib/api";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { UserProfile } from "@/lib/types";
+import { BrandLogo } from "../brand/BrandLogo";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
@@ -112,13 +112,8 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-700 text-white shadow-xs">
-            <ChefHat className="h-5 w-5" />
-          </div>
-          <span className="font-serif text-xl font-bold tracking-tight text-stone-900">
-            Cater<span className="text-amber-700">Pro</span>
-          </span>
+        <Link href="/" className="group flex items-center" aria-label="CaterPro Home">
+          <BrandLogo interactive className="h-9 w-auto sm:h-10" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
