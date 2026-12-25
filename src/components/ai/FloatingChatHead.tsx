@@ -579,7 +579,7 @@ export function FloatingChatHead() {
         whileHover={prefersReduced ? undefined : { scale: 1.07 }}
         whileTap={prefersReduced ? undefined : { scale: 0.94 }}
         transition={{ type: "spring", stiffness: 420, damping: 22 }}
-        className={`group relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full border-2 border-amber-500/80 bg-[#141210] text-white shadow-[0_14px_34px_-8px_rgba(28,25,23,0.55),0_0_0_4px_rgba(245,158,11,0.16)] transition-shadow hover:shadow-[0_18px_38px_-8px_rgba(217,119,6,0.5),0_0_0_6px_rgba(245,158,11,0.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 ${
+        className={`group relative flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border-2 border-amber-500/80 bg-[#141210] text-white shadow-[0_14px_34px_-8px_rgba(28,25,23,0.55),0_0_0_4px_rgba(245,158,11,0.16)] transition-shadow hover:shadow-[0_18px_38px_-8px_rgba(217,119,6,0.5),0_0_0_6px_rgba(245,158,11,0.22)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-500 sm:h-14 sm:w-14 ${
           open ? "hidden sm:flex" : "flex"
         }`}
       >

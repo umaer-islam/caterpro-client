@@ -110,10 +110,14 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center" aria-label="CaterPro Home">
-          <BrandLogo interactive className="h-9 w-auto sm:h-10" />
+    <header className="sticky top-0 z-40 overflow-x-clip border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className="group flex shrink-0 items-center"
+          aria-label="CaterPro Home"
+        >
+          <BrandLogo interactive className="h-8 w-auto sm:h-9 md:h-10" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">

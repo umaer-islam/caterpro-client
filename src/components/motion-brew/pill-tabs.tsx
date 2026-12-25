@@ -199,7 +199,7 @@ export const PillTabs = React.forwardRef<HTMLDivElement, PillTabsProps>(function
         if (e.key === "End") (e.preventDefault(), focusTab(tabs.length - 1));
       }}
       className={cn(
-        "relative inline-flex max-w-full items-center gap-1 rounded-full bg-[#242423]/6 p-1.5 dark:bg-white/8",
+        "relative inline-flex w-max items-center gap-1 rounded-full bg-[#242423]/6 p-1.5 dark:bg-white/8",
         className,
       )}
     >
@@ -246,7 +246,7 @@ export const PillTabs = React.forwardRef<HTMLDivElement, PillTabsProps>(function
             onClick={() => select(tab.id)}
             whileTap={{ scale: 0.96 }}
             className={cn(
-              "relative z-10 inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-5 text-[14px] max-[360px]:px-3 font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-zinc-400",
+              "relative z-10 inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-zinc-400 sm:px-5 sm:text-[14px]",
               active
                 ? "text-zinc-900 dark:text-zinc-100"
                 : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",

@@ -248,7 +248,7 @@ export function HomeClient() {
   };
 
   return (
-    <div className="bg-[#faf8f5]">
+    <div className="overflow-x-clip bg-[#faf8f5]">
       {/* Scroll Reading Progress Ribbon */}
       <motion.div
         aria-hidden="true"
@@ -281,12 +281,7 @@ export function HomeClient() {
       {/* Live Platform Metrics Strip & Quick Section Jump Pills */}
       <section className="border-b border-stone-200/80 bg-[#faf8f5] pb-12 pt-8">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="grid grid-cols-2 gap-4 rounded-3xl border border-stone-200/80 bg-white/90 p-6 shadow-xs backdrop-blur-sm sm:grid-cols-4"
-          >
+          <div className="grid grid-cols-2 gap-4 rounded-3xl border border-stone-200/80 bg-white p-5 shadow-xs sm:grid-cols-4 sm:p-6">
             <div className="text-center sm:border-r sm:border-stone-200/70">
               <p className="font-serif text-3xl font-bold text-stone-900">
                 <CountUp to={totalPackages || packages.length} duration={1.1} trigger="load" />
@@ -317,7 +312,7 @@ export function HomeClient() {
                 Post-Event Payment
               </p>
             </div>
-          </motion.div>
+          </div>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <span className="mr-1 text-[11px] font-bold uppercase tracking-widest text-stone-400">
