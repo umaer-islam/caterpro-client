@@ -7,6 +7,7 @@ import {
   useSpring,
 } from "framer-motion";
 import {
+  ArrowUpRight,
   Check,
   GitCompareArrows,
   LayoutGrid,
@@ -16,15 +17,15 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
+  Star,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { BrandIcon } from "@/components/brand/BrandIcon";
 import { AnnotationText } from "@/components/motion-brew/annotation-text";
 import { PillTabs } from "@/components/motion-brew/pill-tabs";
-import { TiltCard } from "@/components/motion-brew/tilt-card";
 import { PackageCard } from "@/components/packages/PackageCard";
 import {
   CatalogAiBanner,
@@ -34,6 +35,7 @@ import {
   CatalogListRow,
   CatalogPartnerCta,
 } from "@/components/packages/PackagesCatalogSections";
+import Aurora from "@/components/react-bits/Aurora";
 import BlurText from "@/components/react-bits/BlurText";
 import ClickSpark from "@/components/react-bits/ClickSpark";
 import CountUp from "@/components/react-bits/CountUp";
@@ -290,6 +292,11 @@ export function PackagesCatalogClient() {
     return Math.min(...packages.map((p) => p.pricePerPerson));
   }, [packages]);
 
+  const spotlightPackages = useMemo(
+    () => packages.filter((pkg) => Boolean(pkg.coverImage)).slice(0, 4),
+    [packages]
+  );
+
   const pageNumbers = useMemo(() => {
     const total = pagination.totalPages;
     const current = pagination.page;
@@ -304,7 +311,7 @@ export function PackagesCatalogClient() {
   const rangeEnd = Math.min(pagination.total, pagination.page * pagination.limit);
 
   return (
-    <div className="bg-[#faf8f5]">
+    <div className="bg-[#faf8f5] dark:bg-[#12100e]">
       {/* Scroll Progress Ribbon */}
       <motion.div
         aria-hidden="true"
@@ -312,7 +319,7 @@ export function PackagesCatalogClient() {
         className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-700"
       />
 
-      {/* 1. Editorial Catalog Hero */}
+      {/* 1. Redesigned Editorial Catalog Hero */}
       <ClickSpark
         sparkColor={["#b45309", "#d97706", "#f59e0b"]}
         sparkSize={9}
@@ -320,159 +327,259 @@ export function PackagesCatalogClient() {
         sparkCount={7}
         duration={420}
       >
-        <section className="relative overflow-hidden border-b border-stone-200/80 bg-gradient-to-br from-amber-50/90 via-[#faf8f5] to-stone-100">
+        <section className="relative overflow-hidden border-b border-stone-200/80 bg-[#faf8f5] dark:border-[#2a241f] dark:bg-[#12100e]">
+          {/* Subtle Ambient Aurora Backdrop */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-amber-400/12 blur-3xl"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[440px] opacity-25 dark:opacity-35"
+          >
+            <Aurora
+              colorStops={
+                isDark
+                  ? ["#78350f", "#d97706", "#292524"]
+                  : ["#fde68a", "#fbbf24", "#f5f2ed"]
+              }
+              amplitude={0.65}
+              blend={0.75}
+              speed={0.28}
+              dpr={1}
+              layers={2}
+              lightMode={!isDark}
+              mouseInteraction={false}
+            />
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-b from-transparent via-[#faf8f5]/45 to-[#faf8f5] dark:via-[#12100e]/50 dark:to-[#12100e]"
           />
 
-          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-20">
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pb-14 sm:pt-18 lg:px-8 lg:pb-16 lg:pt-22">
+            {/* Centered Editorial Header Stack */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-8"
+              className="mx-auto max-w-3xl text-center"
             >
-              <Badge tone="amber" className="mb-4">
+              <Badge tone="amber" className="mb-5 px-3.5 py-1">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 <ShinyText
-                  text="Live Verified Kitchen Catalog"
+                  text="Verified Kitchen Catalog · 0% Advance Required"
                   color={isDark ? "#fcd34d" : "#92400e"}
-                  shineColor="#fef08a"
-                  speed={3.2}
+                  shineColor={isDark ? "#fffbeb" : "#f59e0b"}
+                  speed={3.4}
                 />
               </Badge>
 
-              <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-stone-900 sm:text-5xl">
+              <h1 className="font-serif text-[2.5rem] font-bold leading-[1.04] tracking-[-0.03em] text-stone-900 sm:text-6xl lg:text-[4.25rem] dark:text-[#f5f0e8]">
                 Find the{" "}
                 <AnnotationText
                   type="underline"
                   color="#d97706"
                   strokeWidth={3.5}
-                  delay={0.4}
+                  delay={0.35}
                 >
                   Perfect Menu
                 </AnnotationText>{" "}
-                for Your Event
+                for Every Event
               </h1>
 
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
-                Browse live catering packages backed by MongoDB server filtering,
-                fixed per-person BDT pricing, embedded course previews, and
-                side-by-side comparison—with 0% advance deposit required.
+              <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base md:text-[17px] dark:text-stone-400">
+                Compare fixed per-person menus from vetted Dhaka kitchens with
+                server-backed filtering, embedded course previews, and verified
+                SSLCommerz payments after service completion.
               </p>
-
-              {/* Hero Inline Search */}
-              <form
-                onSubmit={handleApplyFilters}
-                className="mt-7 flex max-w-xl flex-col gap-2.5 sm:flex-row"
-              >
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                  <Input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search package, cuisine, or dish (e.g. Kacchi, Buffet)..."
-                    aria-label="Search catering packages"
-                    className="h-11 pl-10 pr-9"
-                  />
-                  {search && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearch("");
-                        setPage(1);
-                        syncUrl(1, { search: "" });
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 cursor-pointer"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-                <Button type="submit" size="lg" className="h-11 px-6">
-                  Search Menus
-                </Button>
-              </form>
-
-              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-semibold text-stone-600">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  0% Advance Payment
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  Compare up to 3 Menus
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                  Server-Filtered &amp; Sorted
-                </span>
-              </div>
             </motion.div>
 
-            {/* Right Live Stats Card */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="lg:col-span-4"
+            {/* Unified Floating Search & Category Command Bar */}
+            <motion.form
+              onSubmit={handleApplyFilters}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="mx-auto mt-8 flex max-w-3xl flex-col gap-2 rounded-3xl border border-stone-200/90 bg-white p-2 shadow-[0_22px_54px_-24px_rgba(28,25,23,0.22)] sm:flex-row sm:items-center sm:rounded-full dark:border-[#332c26] dark:bg-[#1c1917] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
             >
-              <TiltCard
-                maxTilt={6}
-                hoverScale={1.015}
-                glareOpacity={0.18}
-                className="rounded-3xl border border-stone-200 bg-white p-6 shadow-[0_22px_50px_-24px_rgba(28,25,23,0.18)]"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase tracking-widest text-amber-700">
-                      Live Catalog
-                    </span>
-                    <p className="mt-0.5 font-serif text-xl font-bold text-stone-900">
-                      Market Snapshot
-                    </p>
-                  </div>
-                  <BrandIcon animated className="h-12 w-12" />
-                </div>
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search dish, cuisine, or package (e.g. Kacchi, Buffet)..."
+                  aria-label="Search catering packages"
+                  className="h-12 w-full rounded-2xl border-0 bg-transparent pl-11 pr-9 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none sm:rounded-full dark:bg-transparent! dark:text-[#f5f0e8]"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch("");
+                      setPage(1);
+                      syncUrl(1, { search: "" });
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-full p-1 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
 
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-stone-50 p-3.5">
-                    <p className="font-serif text-2xl font-bold text-stone-900">
-                      <CountUp to={pagination.total} duration={0.9} trigger="load" />
-                    </p>
-                    <p className="text-[11px] font-medium text-stone-500">
-                      Matching Packages
-                    </p>
+              {categories.length > 0 && (
+                <>
+                  <div
+                    aria-hidden="true"
+                    className="hidden h-7 w-px bg-stone-200 sm:block dark:bg-[#332c26]"
+                  />
+                  <div className="sm:w-48">
+                    <StyledSelect
+                      value={category || "__all__"}
+                      onValueChange={(nextId) => {
+                        const nextCat = nextId === "__all__" ? "" : nextId;
+                        setCategory(nextCat);
+                        setPage(1);
+                        syncUrl(1, { category: nextCat });
+                      }}
+                      className="h-11 rounded-2xl border-0 bg-stone-100/80 text-sm font-medium sm:rounded-full sm:bg-transparent dark:bg-[#24201d] sm:dark:bg-transparent"
+                      options={[
+                        { value: "__all__", label: "All Categories" },
+                        ...categories.map((c) => ({
+                          value: c.slug,
+                          label: c.name,
+                        })),
+                      ]}
+                    />
                   </div>
-                  <div className="rounded-2xl bg-stone-50 p-3.5">
-                    <p className="font-serif text-2xl font-bold text-stone-900">
-                      <CountUp to={categories.length} duration={0.9} trigger="load" />
-                    </p>
-                    <p className="text-[11px] font-medium text-stone-500">
-                      Event Categories
-                    </p>
-                  </div>
-                  <div className="col-span-2 flex items-center justify-between rounded-2xl border border-emerald-200/70 bg-emerald-50/70 px-4 py-3">
-                    <span className="text-xs font-semibold text-emerald-900">
-                      {lowestRate ? "Starting in view from" : "Payment Model"}
-                    </span>
-                    <span className="text-sm font-extrabold text-emerald-800">
-                      {lowestRate ? `${formatBDT(lowestRate)}/guest` : "Pay After Event"}
-                    </span>
-                  </div>
-                </div>
-              </TiltCard>
+                </>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 shrink-0 rounded-2xl px-7 sm:rounded-full"
+              >
+                Search Menus
+              </Button>
+            </motion.form>
+
+            {/* Live Compact Metrics Rule */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.18 }}
+              className="mx-auto mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs font-semibold text-stone-600 sm:text-sm dark:text-stone-400"
+            >
+              <span className="inline-flex items-center gap-2">
+                <span className="font-serif text-lg font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
+                  <CountUp to={pagination.total} duration={0.9} trigger="load" />
+                </span>
+                <span>matching packages</span>
+              </span>
+              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
+              <span className="inline-flex items-center gap-2">
+                <span className="font-serif text-lg font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
+                  <CountUp to={categories.length} duration={0.9} trigger="load" />
+                </span>
+                <span>event categories</span>
+              </span>
+              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
+              <span className="inline-flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                {lowestRate ? (
+                  <span>
+                    From{" "}
+                    <strong className="font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                      {formatBDT(lowestRate)}
+                    </strong>
+                    /guest
+                  </span>
+                ) : (
+                  <span>Pay After Service</span>
+                )}
+              </span>
+              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                <span>Compare up to 3 menus</span>
+              </span>
             </motion.div>
+
+            {/* Live Editorial Menu Preview Strip (real MongoDB packages only) */}
+            {(loading || spotlightPackages.length > 0) && (
+              <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                {loading && spotlightPackages.length === 0
+                  ? Array.from({ length: 4 }).map((_, idx) => (
+                      <div
+                        key={idx}
+                        className="cp-skeleton aspect-[4/3] w-full rounded-3xl"
+                      />
+                    ))
+                  : spotlightPackages.map((pkg, idx) => (
+                      <motion.div
+                        key={pkg._id}
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: 0.22 + idx * 0.06,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      >
+                        <Link
+                          href={`/packages/${pkg.slug || pkg._id}`}
+                          className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-stone-200/80 bg-stone-200 shadow-[0_18px_40px_-24px_rgba(28,25,23,0.35)] dark:border-[#302923] dark:bg-[#1c1917]"
+                        >
+                          <img
+                            src={pkg.coverImage}
+                            alt={pkg.title}
+                            loading={idx < 2 ? "eager" : "lazy"}
+                            decoding="async"
+                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                          />
+                          <div
+                            aria-hidden="true"
+                            className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-transparent"
+                          />
+                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                            <span className="truncate rounded-full bg-stone-950/55 px-2.5 py-1 text-[10.5px] font-semibold text-amber-200 backdrop-blur-md">
+                              {pkg.categoryName || "Catering"}
+                            </span>
+                            {pkg.ratingCount > 0 && (
+                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-stone-950/55 px-2 py-1 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                {pkg.ratingAverage.toFixed(1)}
+                              </span>
+                            )}
+                          </div>
+                          <div className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-2">
+                            <div className="min-w-0">
+                              <p className="truncate font-serif text-sm font-bold text-white sm:text-base">
+                                {pkg.title}
+                              </p>
+                              <p className="mt-0.5 text-xs font-semibold text-amber-300 tabular-nums">
+                                {formatBDT(pkg.pricePerPerson)}
+                                <span className="font-normal text-stone-300">
+                                  /guest
+                                </span>
+                              </p>
+                            </div>
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-colors group-hover:bg-amber-600">
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </span>
+                          </div>
+                        </Link>
+                      </motion.div>
+                    ))}
+              </div>
+            )}
           </div>
         </section>
       </ClickSpark>
 
       {/* 2. Interactive Category PillTabs Strip */}
       {categories.length > 0 && (
-        <div className="border-b border-stone-200/80 bg-white">
+        <div className="border-b border-stone-200/80 bg-[#f6f3ee] dark:border-[#2a241f] dark:bg-[#171411]">
           <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-4 sm:px-6 lg:px-8">
             <PillTabs
               tabs={categoryTabs}
@@ -484,7 +591,7 @@ export function PackagesCatalogClient() {
                 syncUrl(1, { category: nextCat });
               }}
               label="Filter packages by category"
-              className="border border-stone-200/80 bg-stone-100"
+              className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
             />
           </div>
         </div>
