@@ -1,8 +1,15 @@
 "use client";
 
-import { Bell, CheckCheck } from "lucide-react";
+import {
+  Bell,
+  BellRing,
+  CheckCheck,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useNotificationAlerts } from "@/components/providers/NotificationAlertsProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -10,13 +17,22 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { NotificationListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
-import { formatDate } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import type { AppNotification } from "@/lib/types";
 
 export default function NotificationsPage() {
   const { showToast } = useToast();
+  const {
+    unreadCount,
+    setUnreadCount,
+    decrementUnread,
+    soundEnabled,
+    toggleSound,
+    browserPermission,
+    requestBrowserPermission,
+    triggerTestAlert,
+  } = useNotificationAlerts();
   const [items, setItems] = useState<AppNotification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -41,14 +57,14 @@ export default function NotificationsPage() {
     return () => {
       active = false;
     };
-  }, [showToast]);
+  }, [setUnreadCount, showToast]);
 
   const handleMarkRead = async (id: string) => {
     await api.notifications.markRead(id);
     setItems((prev) =>
       prev.map((n) => (n._id === id ? { ...n, isRead: true } : n))
     );
-    setUnreadCount((c) => Math.max(0, c - 1));
+    decrementUnread(1);
   };
 
   const handleMarkAll = async () => {
@@ -60,21 +76,53 @@ export default function NotificationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-serif text-2xl font-bold text-stone-900">
+          <h1 className="font-serif text-2xl font-bold text-stone-900 sm:text-3xl">
             Notifications
           </h1>
-          <p className="text-sm text-stone-500">
-            Real-time updates for bookings, event stages, reviews, and verified payments.
+          <p className="mt-1 text-sm text-stone-500">
+            Live alerts for bookings, event stages, support replies, reviews,
+            and verified payments.
           </p>
         </div>
-        {unreadCount > 0 && (
-          <Button variant="outline" size="sm" onClick={handleMarkAll}>
-            <CheckCheck className="h-4 w-4" />
-            Mark All Read ({unreadCount})
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={toggleSound}>
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4 text-emerald-700" />
+            ) : (
+              <VolumeX className="h-4 w-4 text-stone-500" />
+            )}
+            {soundEnabled ? "Sound On" : "Sound Muted"}
           </Button>
-        )}
+
+          {browserPermission === "default" && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void requestBrowserPermission()}
+            >
+              <BellRing className="h-4 w-4 text-amber-700" />
+              Enable Desktop Alerts
+            </Button>
+          )}
+
+          {browserPermission === "granted" && (
+            <Badge tone="emerald">Desktop Alerts On</Badge>
+          )}
+
+          <Button variant="outline" size="sm" onClick={triggerTestAlert}>
+            Test Alert
+          </Button>
+
+          {unreadCount > 0 && (
+            <Button size="sm" onClick={handleMarkAll}>
+              <CheckCheck className="h-4 w-4" />
+              Mark All Read ({unreadCount})
+            </Button>
+          )}
+        </div>
       </div>
 
       {loading ? (
@@ -83,32 +131,34 @@ export default function NotificationsPage() {
         <EmptyState
           icon={<Bell className="h-6 w-6" />}
           title="No notifications yet"
-          description="You will receive updates here whenever a booking changes status or a payment is verified."
+          description="You will receive sound, popup, and favicon badge alerts whenever a booking changes status, a ticket receives a reply, or a payment is verified."
         />
       ) : (
         <div className="space-y-3">
           {items.map((item) => (
             <Card
               key={item._id}
-              className={`p-4 transition ${
-                item.isRead ? "bg-white" : "border-amber-300 bg-amber-50/40"
+              className={`p-4 transition sm:p-5 ${
+                item.isRead
+                  ? "border-stone-200 bg-white"
+                  : "border-amber-300 bg-amber-50/40"
               }`}
             >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-stone-900">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-semibold text-stone-900">
                       {item.title}
                     </h3>
                     {!item.isRead && <Badge tone="amber">New</Badge>}
                   </div>
-                  <p className="text-sm text-stone-600">{item.message}</p>
-                  <p className="text-xs text-stone-400">
-                    {formatDate(item.createdAt)}
+                  <p className="mt-1 text-sm text-stone-600">{item.message}</p>
+                  <p className="mt-1.5 text-xs text-stone-400">
+                    {formatDateTime(item.createdAt)}
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-2">
                   {item.link && (
                     <Link href={item.link}>
                       <Button variant="outline" size="sm">
@@ -122,7 +172,7 @@ export default function NotificationsPage() {
                       size="sm"
                       onClick={() => void handleMarkRead(item._id)}
                     >
-                      Mark read
+                      Mark Read
                     </Button>
                   )}
                 </div>

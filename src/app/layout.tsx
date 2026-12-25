@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteSplashLoader } from "@/components/brand/SiteSplashLoader";
 import { GsapScrollSync } from "@/components/providers/GsapScrollSync";
 import { MotionProvider } from "@/components/providers/MotionProvider";
+import { NotificationAlertsProvider } from "@/components/providers/NotificationAlertsProvider";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -41,7 +42,9 @@ export default function RootLayout({
             <SiteSplashLoader />
             <SmoothScrollProvider>
               <GsapScrollSync />
-              <ToastProvider>{children}</ToastProvider>
+              <ToastProvider>
+                <NotificationAlertsProvider>{children}</NotificationAlertsProvider>
+              </ToastProvider>
             </SmoothScrollProvider>
           </MotionProvider>
         </ThemeProvider>

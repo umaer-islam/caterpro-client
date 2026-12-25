@@ -26,6 +26,7 @@ import { authClient, signOut } from "@/lib/auth-client";
 import type { UserProfile, UserRole } from "@/lib/types";
 import { BrandIcon } from "../brand/BrandIcon";
 import { BrandLogo } from "../brand/BrandLogo";
+import { useNotificationAlerts } from "../providers/NotificationAlertsProvider";
 import { DashboardCommandPalette } from "./DashboardCommandPalette";
 import { Badge } from "../ui/Badge";
 import {
@@ -312,8 +313,8 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const { unreadCount } = useNotificationAlerts();
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [accountSuspended, setAccountSuspended] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -345,13 +346,6 @@ export function DashboardShell({
           }
         }
       });
-
-    api.notifications
-      .list({ limit: 1, unreadOnly: true })
-      .then((res) => {
-        if (active) setUnreadCount(res.unreadCount);
-      })
-      .catch(() => {});
 
     return () => {
       active = false;

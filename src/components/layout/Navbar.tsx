@@ -18,6 +18,7 @@ import { api, clearCachedToken } from "@/lib/api";
 import { signOut, useSession } from "@/lib/auth-client";
 import type { UserProfile } from "@/lib/types";
 import { BrandLogo } from "../brand/BrandLogo";
+import { useNotificationAlerts } from "../providers/NotificationAlertsProvider";
 import { Button } from "../ui/Button";
 import { ThemeToggle } from "../ui/ThemeToggle";
 
@@ -25,10 +26,10 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
+  const { unreadCount } = useNotificationAlerts();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -50,13 +51,6 @@ export function Navbar() {
       .getMe()
       .then((me) => {
         if (active) setProfile(me);
-      })
-      .catch(() => {});
-
-    api.notifications
-      .list({ limit: 1, unreadOnly: true })
-      .then((res) => {
-        if (active) setUnreadCount(res.unreadCount);
       })
       .catch(() => {});
 
