@@ -45,99 +45,11 @@ import CountUp from "@/components/react-bits/CountUp";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { GoRide, type GoridePhoneCopy } from "@/components/ui/goride";
+import { AnimatedMarqueeHero } from "@/components/ui/hero-3";
 import { Input } from "@/components/ui/input";
 import { CardGridSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import type { Category, CateringPackage, Review } from "@/lib/types";
-
-const HERO_DISTRICTS = [
-  { name: "Old Dhaka", x: 0.55, y: 0.26 },
-  { name: "Bashundhara", x: 0.87, y: 0.2 },
-  { name: "Gulshan", x: 0.66, y: 0.56 },
-  { name: "Banani", x: 0.91, y: 0.66 },
-  { name: "Dhanmondi", x: 0.5, y: 0.84 },
-  { name: "Uttara", x: 0.8, y: 0.93 },
-];
-
-const HERO_ROADS = [
-  "Gulshan Ave",
-  "Kamal Ataturk",
-  "Airport Rd",
-  "Mirpur Rd",
-  "Satmasjid Rd",
-  "Banani Rd 11",
-  "Lake Drive",
-];
-
-const HERO_THEME_LIGHT = {
-  page: "#faf8f5",
-  panel: "#f7f3eb",
-  card: "#ffffff",
-  ink: "#1c1917",
-  grey: "#6b655e",
-  line: "rgba(28, 25, 23, 0.08)",
-  accent: "#d97706",
-  accentSoft: "#fef3c7",
-  mapBlock: "#efe9dd",
-  mapRoad: "#ffffff",
-  mapPark: "#dbe6c8",
-  mapWater: "#c8dce6",
-  paperBlock: "#ede6d8",
-  paperWater: "#dce5e9",
-  paperPark: "#e2e7d4",
-};
-
-const HERO_THEME_DARK = {
-  page: "#12100e",
-  panel: "#1a1613",
-  card: "#24201c",
-  ink: "#f5f0e8",
-  grey: "#a89f93",
-  line: "rgba(245, 240, 232, 0.1)",
-  accent: "#f59e0b",
-  accentSoft: "#3b2912",
-  mapBlock: "#28231e",
-  mapRoad: "#3a332c",
-  mapPark: "#253022",
-  mapWater: "#1e2c35",
-  paperBlock: "#221d18",
-  paperWater: "#1a252d",
-  paperPark: "#20291e",
-};
-
-const HERO_BRAND = { name: "CaterPro", href: "/" };
-
-const HERO_DRIVER = {
-  name: "Kamrul Hasan",
-  initials: "KH",
-  rating: "4.9",
-  trips: "Live Demo",
-  plate: "DHAKA-14",
-  pin: "4821",
-};
-
-const HERO_PAYMENT = {
-  method: "SSLCommerz",
-  note: "Pay after event completion",
-};
-
-const HERO_PHONE_COPY: GoridePhoneCopy = {
-  userBadge: "Host",
-  pickupLabel: "Kitchen hub",
-  dropoffPlaceholder: "Tap the map to pick a venue",
-  chooseHeading: "Choose service tier",
-  choosePrefix: "Deliver to",
-  holdPrefix: "Hold to dispatch",
-  findingLabel: "Assigning kitchen team",
-  arrivedHeading: "Kitchen team arrived",
-  tripHeading: "On the way to venue",
-  droppedPrefix: "Delivered to",
-  rideLabels: ["Buffet", "Banquet", "Live BBQ"],
-  rideVehicles: ["Thermal Catering Van", "Full Banquet Fleet", "Mobile Grill Setup"],
-  cursorPrefix: "Deliver to",
-  hideFare: true,
-};
 
 const WHY_CHOOSE = [
   {
@@ -298,52 +210,36 @@ export function HomeClient() {
     return [...base, ...base];
   }, [categories]);
 
-  const heroCopy = useMemo(
-    () => ({
-      headline: "Catering for",
-      phrases: ["weddings.", "summits.", "galas.", "birthdays.", "every table."],
-      phraseEvery: 2.9,
-      lede: "Connect with verified catering kitchens, lock fixed per-person BDT pricing, track every preparation milestone live, and pay via SSLCommerz only after your event is delivered.",
-      primary: { label: "Explore Menus", hover: "Browse Now", href: "/packages" },
-      secondary: { label: "Ask CaterPro AI", href: "/assistant" },
-      stores: [],
-      riders: [],
-      rating: averageRating ?? "",
-      ratingNote: averageRating
-        ? `${testimonials.length} verified review${testimonials.length === 1 ? "" : "s"}`
-        : "",
-      stat: { value: "0%", label: "Advance due" },
-    }),
-    [averageRating, testimonials.length]
+  const heroImages = useMemo(
+    () =>
+      packages
+        .filter((pkg) => Boolean(pkg.coverImage))
+        .map((pkg) => ({
+          src: pkg.coverImage,
+          alt: pkg.title,
+        })),
+    [packages]
   );
 
-  const heroTickerContent = useMemo(() => {
+  const heroTagline = useMemo(() => {
     const pkgCount = totalPackages || packages.length;
-    if (loadingPackages && pkgCount === 0) {
-      return "Loading verified catering kitchens";
-    }
-    if (pkgCount === 0) {
-      return "Verified kitchens · Pay after event completion";
+    if (pkgCount > 0) {
+      return (
+        <>
+          <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
+          <span>
+            {pkgCount} verified catering {pkgCount === 1 ? "menu" : "menus"} · 0% advance required
+          </span>
+        </>
+      );
     }
     return (
       <>
-        <strong className="font-semibold text-[var(--gr-ink)] tabular-nums">
-          {pkgCount}
-        </strong>{" "}
-        live {pkgCount === 1 ? "menu" : "menus"}
-        {categories.length > 0 && (
-          <>
-            {" "}
-            across{" "}
-            <strong className="font-semibold text-[var(--gr-ink)] tabular-nums">
-              {categories.length}
-            </strong>{" "}
-            {categories.length === 1 ? "category" : "categories"}
-          </>
-        )}
+        <ShieldCheck className="h-3.5 w-3.5 text-amber-700" />
+        <span>Pay After Service Completion Guarantee</span>
       </>
     );
-  }, [categories.length, loadingPackages, packages.length, totalPackages]);
+  }, [packages.length, totalPackages]);
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -360,22 +256,26 @@ export function HomeClient() {
         className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-700"
       />
 
-      {/* 1. Interactive City-Map Dispatch Hero (GoRide adapted for CaterPro) */}
-      <GoRide
-        showNavbar={false}
-        showSplash={false}
-        colorScheme={isDark ? "dark" : "light"}
-        theme={isDark ? HERO_THEME_DARK : HERO_THEME_LIGHT}
-        brand={HERO_BRAND}
-        brandMark={<BrandIcon className="h-[18px] w-[18px] shrink-0" />}
-        copy={heroCopy}
-        tickerContent={heroTickerContent}
-        secondaryIcon={<Sparkles aria-hidden className="size-[18px] text-amber-600" />}
-        driver={HERO_DRIVER}
-        payment={HERO_PAYMENT}
-        phoneCopy={HERO_PHONE_COPY}
-        districts={HERO_DISTRICTS}
-        roads={HERO_ROADS}
+      {/* 1. Animated Marquee Hero (hero-3 adapted for CaterPro with live catalog photos) */}
+      <AnimatedMarqueeHero
+        tagline={heroTagline}
+        title={
+          <>
+            Curated Catering
+            <br />
+            <span className="text-amber-700 dark:text-amber-400">
+              for Every Table
+            </span>
+          </>
+        }
+        description="Discover verified catering kitchens, lock fixed per-person BDT pricing, track every kitchen milestone live, and pay via SSLCommerz only after your event is delivered."
+        ctaText="Explore Catering Menus"
+        ctaHref="/packages"
+        secondaryCtaText="Ask CaterPro AI"
+        secondaryCtaHref="/assistant"
+        secondaryCtaIcon={<Sparkles className="h-4 w-4 text-amber-700" />}
+        images={heroImages}
+        loading={loadingPackages}
       />
 
       {/* Live Platform Metrics Strip & Quick Section Jump Pills */}
