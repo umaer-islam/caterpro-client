@@ -256,24 +256,19 @@ export function HomeClient() {
         className="fixed inset-x-0 top-0 z-50 h-0.5 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-700"
       />
 
-      {/* 1. Animated Marquee Hero (hero-3 adapted for CaterPro with live catalog photos) */}
+      {/* 1. Animated Marquee Hero (hero-3 exact layout in CaterPro theme) */}
       <AnimatedMarqueeHero
         tagline={heroTagline}
         title={
           <>
             Curated Catering
             <br />
-            <span className="text-amber-700 dark:text-amber-400">
-              for Every Table
-            </span>
+            for Every Table
           </>
         }
-        description="Discover verified catering kitchens, lock fixed per-person BDT pricing, track every kitchen milestone live, and pay via SSLCommerz only after your event is delivered."
+        description="Discover verified catering kitchens, lock fixed per-person BDT pricing, and pay via SSLCommerz only after your event is delivered."
         ctaText="Explore Catering Menus"
         ctaHref="/packages"
-        secondaryCtaText="Ask CaterPro AI"
-        secondaryCtaHref="/assistant"
-        secondaryCtaIcon={<Sparkles className="h-4 w-4 text-amber-700" />}
         images={heroImages}
         loading={loadingPackages}
       />
