@@ -33,12 +33,12 @@ import { BrandIcon } from "@/components/brand/BrandIcon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
 import { ShimmerText } from "@/components/motion-brew/shimmer-text";
-import Aurora from "@/components/react-bits/Aurora";
 import BlurText from "@/components/react-bits/BlurText";
 import CircularText from "@/components/react-bits/CircularText";
 import CountUp from "@/components/react-bits/CountUp";
 import ShinyText from "@/components/react-bits/ShinyText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
+import Threads from "@/components/react-bits/Threads";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
@@ -217,28 +217,38 @@ export function Footer() {
         className="h-[2px] w-full bg-gradient-to-r from-transparent via-amber-500/80 to-transparent"
       />
 
-      {/* Subtle React Bits Aurora ambient backdrop */}
-      {!prefersReduced && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[420px] opacity-25"
-        >
-          <Aurora
-            colorStops={["#78350f", "#d97706", "#292524"]}
-            amplitude={0.75}
-            blend={0.7}
-            speed={0.3}
-            dpr={1}
-            layers={2}
-            mouseInteraction={false}
-          />
-        </div>
-      )}
-
-      {/* Soft top vignette blending Aurora into espresso ground */}
+      {/* React Bits Threads WebGL2 ambient backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-b from-transparent via-[#0e0c0a]/55 to-[#0e0c0a]"
+        className="pointer-events-none absolute inset-0 opacity-65"
+      >
+        <Threads
+          color="#52525b"
+          accentColor="#d97706"
+          lineCount={90}
+          thickness={0.6}
+          softness={1.3}
+          amplitude={1.7}
+          distance={0.4}
+          waves={1.05}
+          speed={0.6}
+          split={0.04}
+          fray={0.5}
+          angle={25}
+          taper={0.85}
+          brightness={1.4}
+          parting={0}
+          enableMouseInteraction={true}
+          fade={0.18}
+          opacity={1}
+          paused={Boolean(prefersReduced)}
+        />
+      </div>
+
+      {/* Soft gradient scrim keeping footer typography crisp over Threads */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0e0c0a]/35 via-[#0e0c0a]/60 to-[#0e0c0a]/90"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
