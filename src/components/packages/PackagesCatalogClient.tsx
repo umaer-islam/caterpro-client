@@ -7,7 +7,6 @@ import {
   useSpring,
 } from "framer-motion";
 import {
-  ArrowUpRight,
   Check,
   GitCompareArrows,
   LayoutGrid,
@@ -16,29 +15,19 @@ import {
   Search,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
-  Star,
   X,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { AnnotationText } from "@/components/motion-brew/annotation-text";
-import { PillTabs } from "@/components/motion-brew/pill-tabs";
 import { PackageCard } from "@/components/packages/PackageCard";
 import {
-  CatalogAiBanner,
   CatalogCompareBar,
-  CatalogFaqSection,
-  CatalogInsightsSection,
   CatalogListRow,
-  CatalogPartnerCta,
 } from "@/components/packages/PackagesCatalogSections";
 import Aurora from "@/components/react-bits/Aurora";
-import BlurText from "@/components/react-bits/BlurText";
 import ClickSpark from "@/components/react-bits/ClickSpark";
-import CountUp from "@/components/react-bits/CountUp";
 import ShinyText from "@/components/react-bits/ShinyText";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -204,14 +193,6 @@ export function PackagesCatalogClient() {
     router.replace("/packages", { scroll: false });
   };
 
-  const handleApplyPriceRange = (min: string, max: string) => {
-    setMinPrice(min);
-    setMaxPrice(max);
-    setPage(1);
-    syncUrl(1, { minPrice: min, maxPrice: max });
-    document.getElementById("catalog-results")?.scrollIntoView({ behavior: "smooth" });
-  };
-
   const toggleCompare = (pkg: CateringPackage) => {
     setCompareIds((prev) => {
       if (prev.includes(pkg._id)) {
@@ -226,14 +207,6 @@ export function PackagesCatalogClient() {
   const selectedPackages = useMemo(
     () => compareIds.map((id) => compareMap[id]).filter(Boolean),
     [compareIds, compareMap]
-  );
-
-  const categoryTabs = useMemo(
-    () => [
-      { id: "__all__", label: "All Categories" },
-      ...categories.map((c) => ({ id: c.slug, label: c.name })),
-    ],
-    [categories]
   );
 
   const activeFilters = useMemo(() => {
@@ -291,11 +264,6 @@ export function PackagesCatalogClient() {
     if (packages.length === 0) return null;
     return Math.min(...packages.map((p) => p.pricePerPerson));
   }, [packages]);
-
-  const spotlightPackages = useMemo(
-    () => packages.filter((pkg) => Boolean(pkg.coverImage)).slice(0, 4),
-    [packages]
-  );
 
   const pageNumbers = useMemo(() => {
     const total = pagination.totalPages;
@@ -468,22 +436,22 @@ export function PackagesCatalogClient() {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.18 }}
-              className="mx-auto mt-7 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-xs font-semibold text-stone-600 sm:text-sm dark:text-stone-400"
+              className="mx-auto mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-stone-600 sm:text-sm dark:text-stone-400"
             >
-              <span className="inline-flex items-center gap-2">
-                <span className="font-serif text-lg font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
-                  <CountUp to={pagination.total} duration={0.9} trigger="load" />
-                </span>
-                <span>matching packages</span>
+              <span className="inline-flex items-center gap-1.5">
+                <strong className="font-serif text-base font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
+                  {pagination.total}
+                </strong>
+                <span>packages</span>
               </span>
-              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
-              <span className="inline-flex items-center gap-2">
-                <span className="font-serif text-lg font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
-                  <CountUp to={categories.length} duration={0.9} trigger="load" />
-                </span>
-                <span>event categories</span>
+              <span aria-hidden="true" className="hidden h-3.5 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
+              <span className="inline-flex items-center gap-1.5">
+                <strong className="font-serif text-base font-bold text-stone-900 tabular-nums dark:text-[#f5f0e8]">
+                  {categories.length}
+                </strong>
+                <span>categories</span>
               </span>
-              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
+              <span aria-hidden="true" className="hidden h-3.5 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 {lowestRate ? (
@@ -498,192 +466,60 @@ export function PackagesCatalogClient() {
                   <span>Pay After Service</span>
                 )}
               </span>
-              <span aria-hidden="true" className="hidden h-4 w-px bg-stone-300 sm:block dark:bg-[#332c26]" />
-              <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                <span>Compare up to 3 menus</span>
-              </span>
             </motion.div>
-
-            {/* Live Editorial Menu Preview Strip (real MongoDB packages only) */}
-            {(loading || spotlightPackages.length > 0) && (
-              <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {loading && spotlightPackages.length === 0
-                  ? Array.from({ length: 4 }).map((_, idx) => (
-                      <div
-                        key={idx}
-                        className="cp-skeleton aspect-[4/3] w-full rounded-3xl"
-                      />
-                    ))
-                  : spotlightPackages.map((pkg, idx) => (
-                      <motion.div
-                        key={pkg._id}
-                        initial={{ opacity: 0, y: 18 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{
-                          duration: 0.45,
-                          delay: 0.22 + idx * 0.06,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                      >
-                        <Link
-                          href={`/packages/${pkg.slug || pkg._id}`}
-                          className="group relative block aspect-[4/3] w-full overflow-hidden rounded-3xl border border-stone-200/80 bg-stone-200 shadow-[0_18px_40px_-24px_rgba(28,25,23,0.35)] dark:border-[#302923] dark:bg-[#1c1917]"
-                        >
-                          <img
-                            src={pkg.coverImage}
-                            alt={pkg.title}
-                            loading={idx < 2 ? "eager" : "lazy"}
-                            decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                          />
-                          <div
-                            aria-hidden="true"
-                            className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/25 to-transparent"
-                          />
-                          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                            <span className="truncate rounded-full bg-stone-950/55 px-2.5 py-1 text-[10.5px] font-semibold text-amber-200 backdrop-blur-md">
-                              {pkg.categoryName || "Catering"}
-                            </span>
-                            {pkg.ratingCount > 0 && (
-                              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-stone-950/55 px-2 py-1 text-[10.5px] font-semibold text-white backdrop-blur-md">
-                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                                {pkg.ratingAverage.toFixed(1)}
-                              </span>
-                            )}
-                          </div>
-                          <div className="absolute inset-x-3.5 bottom-3.5 flex items-end justify-between gap-2">
-                            <div className="min-w-0">
-                              <p className="truncate font-serif text-sm font-bold text-white sm:text-base">
-                                {pkg.title}
-                              </p>
-                              <p className="mt-0.5 text-xs font-semibold text-amber-300 tabular-nums">
-                                {formatBDT(pkg.pricePerPerson)}
-                                <span className="font-normal text-stone-300">
-                                  /guest
-                                </span>
-                              </p>
-                            </div>
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-colors group-hover:bg-amber-600">
-                              <ArrowUpRight className="h-3.5 w-3.5" />
-                            </span>
-                          </div>
-                        </Link>
-                      </motion.div>
-                    ))}
-              </div>
-            )}
           </div>
         </section>
       </ClickSpark>
 
-      {/* 2. Interactive Category PillTabs Strip */}
-      {categories.length > 0 && (
-        <div className="border-b border-stone-200/80 bg-[#f6f3ee] dark:border-[#2a241f] dark:bg-[#171411]">
-          <div className="mx-auto max-w-7xl overflow-x-auto px-4 py-4 sm:px-6 lg:px-8">
-            <PillTabs
-              tabs={categoryTabs}
-              value={category || "__all__"}
-              onValueChange={(nextId) => {
-                const nextCat = nextId === "__all__" ? "" : nextId;
-                setCategory(nextCat);
-                setPage(1);
-                syncUrl(1, { category: nextCat });
-              }}
-              label="Filter packages by category"
-              className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
-            />
-          </div>
-        </div>
-      )}
-
-      {/* 3. Main Catalog Area */}
+      {/* 2. Main Catalog Area */}
       <section
         id="catalog-results"
-        className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+        className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14"
       >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">
-              Curated Menus
-            </span>
-            <h2 className="mt-1 font-serif text-3xl font-bold text-stone-900">
-              <BlurText
-                text="Explore Catering Packages"
-                animateBy="words"
-                direction="top"
-                delay={55}
-              />
-            </h2>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="text-sm font-semibold text-stone-700 dark:text-stone-300">
+            {loading
+              ? "Searching live catalog..."
+              : pagination.total > 0
+                ? `Showing ${rangeStart}–${rangeEnd} of ${pagination.total} catering packages`
+                : "0 packages found"}
+          </p>
 
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700">
-              {loading
-                ? "Searching..."
-                : pagination.total > 0
-                  ? `Showing ${rangeStart}–${rangeEnd} of ${pagination.total}`
-                  : "0 packages found"}
-            </div>
-
-            <div className="flex items-center rounded-xl border border-stone-200 bg-white p-1">
-              <button
-                type="button"
-                aria-label="Grid view"
-                onClick={() => setViewMode("grid")}
-                className={`rounded-lg p-1.5 transition cursor-pointer ${
-                  viewMode === "grid"
-                    ? "bg-amber-700 text-white"
-                    : "text-stone-500 hover:text-stone-900"
-                }`}
-              >
-                <LayoutGrid className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-label="List view"
-                onClick={() => setViewMode("list")}
-                className={`rounded-lg p-1.5 transition cursor-pointer ${
-                  viewMode === "list"
-                    ? "bg-amber-700 text-white"
-                    : "text-stone-500 hover:text-stone-900"
-                }`}
-              >
-                <List className="h-4 w-4" />
-              </button>
-            </div>
+          <div className="flex items-center rounded-xl border border-stone-200 bg-white p-1 dark:border-[#332c26] dark:bg-[#1c1917]">
+            <button
+              type="button"
+              aria-label="Grid view"
+              onClick={() => setViewMode("grid")}
+              className={`rounded-lg p-1.5 transition cursor-pointer ${
+                viewMode === "grid"
+                  ? "bg-amber-700 text-white"
+                  : "text-stone-500 hover:text-stone-900 dark:hover:text-white"
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="List view"
+              onClick={() => setViewMode("list")}
+              className={`rounded-lg p-1.5 transition cursor-pointer ${
+                viewMode === "list"
+                  ? "bg-amber-700 text-white"
+                  : "text-stone-500 hover:text-stone-900 dark:hover:text-white"
+              }`}
+            >
+              <List className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        {/* Filter Toolbar */}
+        {/* Single Focused Price & Sort Toolbar */}
         <form
           onSubmit={handleApplyFilters}
-          className="mt-6 rounded-3xl border border-stone-200 bg-white p-5 shadow-xs"
+          className="mt-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-xs dark:border-[#2e2721] dark:bg-[#171411]"
         >
-          <div className="grid gap-4 md:grid-cols-12">
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-12 md:items-end">
             <div className="md:col-span-3">
-              <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
-                Category
-              </label>
-              <StyledSelect
-                value={category}
-                onValueChange={(nextCat) => {
-                  setCategory(nextCat);
-                  setPage(1);
-                  syncUrl(1, { category: nextCat });
-                }}
-                placeholder="All Categories"
-                options={[
-                  { value: "", label: "All Categories" },
-                  ...categories.map((cat) => ({
-                    value: cat.slug,
-                    label: cat.name,
-                  })),
-                ]}
-              />
-            </div>
-
-            <div className="md:col-span-2">
               <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 Min Price (BDT)
               </label>
@@ -696,7 +532,7 @@ export function PackagesCatalogClient() {
               />
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 Max Price (BDT)
               </label>
@@ -709,7 +545,7 @@ export function PackagesCatalogClient() {
               />
             </div>
 
-            <div className="md:col-span-3">
+            <div className="md:col-span-4">
               <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-stone-500">
                 Sort By
               </label>
@@ -918,22 +754,6 @@ export function PackagesCatalogClient() {
           )}
         </div>
       </section>
-
-      {/* 4. Dynamic Price Insights & Built-In Guarantees */}
-      <CatalogInsightsSection
-        packages={packages}
-        isDark={isDark}
-        onApplyRange={handleApplyPriceRange}
-      />
-
-      {/* 5. Grounded AI Concierge Banner */}
-      <CatalogAiBanner isDark={isDark} />
-
-      {/* 6. Catalog FAQ */}
-      <CatalogFaqSection />
-
-      {/* 7. Partner Kitchen CTA */}
-      <CatalogPartnerCta />
 
       {/* Floating Side-by-Side Compare Tray & Modal */}
       <CatalogCompareBar
