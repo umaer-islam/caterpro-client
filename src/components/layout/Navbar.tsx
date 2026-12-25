@@ -27,9 +27,19 @@ export function Navbar() {
   const { data: session, isPending } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 18);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!session?.user) {
@@ -110,14 +120,20 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 overflow-x-clip border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-2.5 sm:px-6 sm:pt-3.5">
+      <div
+        className={`pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border px-3.5 backdrop-blur-xl transition-all duration-300 sm:h-[60px] sm:px-5 ${
+          scrolled
+            ? "border-stone-200/95 bg-white/92 shadow-[0_14px_38px_-16px_rgba(28,25,23,0.26)] dark:border-stone-700/90 dark:bg-stone-950/90"
+            : "border-stone-200/75 bg-white/80 shadow-[0_8px_28px_-14px_rgba(28,25,23,0.16)] dark:border-stone-700/70 dark:bg-stone-950/75"
+        }`}
+      >
         <Link
           href="/"
           className="group flex shrink-0 items-center"
           aria-label="CaterPro Home"
         >
-          <BrandLogo interactive className="h-8 w-auto sm:h-9 md:h-10" />
+          <BrandLogo interactive className="h-8 w-auto sm:h-9" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex">
@@ -302,11 +318,11 @@ export function Navbar() {
       <AnimatePresence>
       {mobileOpen && (
         <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: "auto" }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="overflow-hidden border-t border-stone-200 bg-white px-4 py-4 lg:hidden"
+          initial={{ opacity: 0, y: -8, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.98 }}
+          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-auto mx-auto mt-2 max-w-6xl overflow-hidden rounded-2xl border border-stone-200/90 bg-white/95 px-4 py-4 shadow-[0_18px_44px_-16px_rgba(28,25,23,0.28)] backdrop-blur-xl lg:hidden dark:border-stone-700/80 dark:bg-stone-950/95"
         >
           <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => {
