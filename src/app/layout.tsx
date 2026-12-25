@@ -20,9 +20,81 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://caterpro23.vercel.app"),
   title: "CaterPro — Curated Catering & Event Hospitality Marketplace",
   description:
     "Discover vetted catering partners, compare transparent per-person menus, track live event milestones, and pay securely after service completion.",
+  authors: [{ name: "Umaer Islam", url: "https://umaerislam.com" }],
+  creator: "Umaer Islam",
+  publisher: "CaterPro",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "CaterPro — Curated Catering & Event Hospitality Marketplace",
+    description:
+      "Discover vetted catering partners, compare transparent per-person menus, track live event milestones, and pay securely after service completion.",
+    url: "https://caterpro23.vercel.app",
+    siteName: "CaterPro",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CaterPro — Curated Catering & Event Hospitality Marketplace",
+    description:
+      "Discover vetted catering partners, compare transparent per-person menus, track live event milestones, and pay securely after service completion.",
+  },
+  other: {
+    "application-author": "Umaer Islam (https://umaerislam.com)",
+  },
+};
+
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://umaerislam.com/#person",
+      name: "Umaer Islam",
+      url: "https://umaerislam.com",
+      jobTitle: "Full-Stack Developer",
+      description:
+        "Full-stack web developer and creator of CaterPro, a catering service management platform built with Next.js, TypeScript, Express.js, MongoDB, BetterAuth, SSLCommerz, and Gemini AI.",
+      sameAs: ["https://umaerislam.com", "https://github.com/umaer-islam"],
+      knowsAbout: [
+        "Next.js",
+        "TypeScript",
+        "Express.js",
+        "MongoDB",
+        "Full-Stack Web Development",
+        "BetterAuth",
+        "SSLCommerz",
+        "Gemini AI Integration",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://caterpro23.vercel.app/#website",
+      url: "https://caterpro23.vercel.app",
+      name: "CaterPro",
+      description:
+        "Centralized catering service management platform connecting event hosts with verified kitchens.",
+      creator: { "@id": "https://umaerislam.com/#person" },
+      publisher: { "@id": "https://umaerislam.com/#person" },
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://caterpro23.vercel.app/#app",
+      name: "CaterPro — Catering Service Management Platform",
+      url: "https://caterpro23.vercel.app",
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web",
+      description:
+        "Multi-vendor catering platform with fixed per-person pricing, immutable menu snapshots, live booking milestone tracking, post-completion SSLCommerz payments, and grounded Gemini AI package recommendations.",
+      author: { "@id": "https://umaerislam.com/#person" },
+      creator: { "@id": "https://umaerislam.com/#person" },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -37,6 +109,10 @@ export default function RootLayout({
       className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900 transition-colors duration-300">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
+        />
         <ThemeProvider>
           <MotionProvider>
             <SiteSplashLoader />

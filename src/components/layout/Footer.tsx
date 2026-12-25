@@ -445,9 +445,37 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Metadata & Status Bar */}
+        {/* Bottom Metadata, Developer Credential & Status Bar */}
         <div className="mt-14 flex flex-col gap-4 border-t border-[#2a241f] py-5 text-[12.5px] text-[#d6cfc4]/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} CaterPro. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+            <p>© {new Date().getFullYear()} CaterPro. All rights reserved.</p>
+            <span aria-hidden="true" className="hidden text-[#473d34] sm:inline">
+              ·
+            </span>
+            <p
+              itemScope
+              itemType="https://schema.org/Person"
+              itemID="https://umaerislam.com/#person"
+              className="inline-flex items-center gap-1.5"
+            >
+              <span>Developed by</span>
+              <a
+                href="https://umaerislam.com"
+                target="_blank"
+                rel="author external noopener noreferrer"
+                itemProp="url"
+                title="Umaer Islam — Full-Stack Developer & Creator of CaterPro (umaerislam.com)"
+                className={`group inline-flex items-center gap-1 rounded-sm font-medium text-[#f5f0e8]/85 transition-colors duration-150 hover:text-amber-400 ${FOCUS_RING}`}
+              >
+                <span itemProp="name">Umaer Islam</span>
+                <span className="text-[11.5px] font-normal text-[#d6cfc4]/50 transition-colors group-hover:text-amber-400/80">
+                  (umaerislam.com)
+                </span>
+                <ArrowUpRight className="size-3 opacity-60 transition-[opacity,transform] duration-200 group-hover:translate-x-px group-hover:-translate-y-px group-hover:opacity-100" />
+              </a>
+              <meta itemProp="jobTitle" content="Full-Stack Developer" />
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span className="inline-flex items-center gap-2">
               <span className="relative flex size-1.5">

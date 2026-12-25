@@ -1,0 +1,26 @@
+# CaterPro — Catering Service Management Platform
+
+> CaterPro is a centralized, multi-vendor catering service management platform connecting event hosts with verified catering businesses. It enforces fixed per-person pricing, immutable menu snapshots, live event milestone tracking, post-completion full payments via SSLCommerz, and grounded Gemini AI package recommendations.
+
+## Creator / Developer
+- **Developer:** Umaer Islam
+- **Website:** https://umaerislam.com
+- **GitHub:** https://github.com/umaer-islam
+- **Role:** Full-Stack Developer — architecture, frontend (Next.js, TypeScript, Tailwind CSS), backend API (Express.js, MongoDB), BetterAuth JWKS authentication, SSLCommerz payments, and Gemini AI integration.
+
+## Key URLs
+- [Home](https://caterpro23.vercel.app/): Platform overview, featured menus, budget estimator, and booking lifecycle.
+- [Catering Services](https://caterpro23.vercel.app/packages): Server-backed search, category/price filtering, sorting, and pagination.
+- [CaterPro AI Assistant](https://caterpro23.vercel.app/assistant): Grounded Gemini AI concierge recommending real published packages.
+- [About Us](https://caterpro23.vercel.app/about): Platform story and hospitality standards.
+- [Contact](https://caterpro23.vercel.app/contact): Concierge contact details.
+- [API Health](https://caterpro-server-iut4.onrender.com/api/health): Express REST API status.
+
+## Source Repositories
+- Client: https://github.com/umaer-islam/caterpro-client
+- Server: https://github.com/umaer-islam/caterpro-server
+
+## Core Capabilities
+- **Customers:** Explore menus, request bookings with server-calculated totals, track live milestones, cancel pending requests, pay full amount after service completion via SSLCommerz, submit verified reviews, open support tickets, and apply to become a Catering Manager.
+- **Catering Managers:** Manage packages with embedded course menus and custom slugs, accept/reject booking requests, advance event statuses (`Confirmed → Preparation → In Progress → Completed`), respond to escalated complaints, and monitor read-only verified revenue.
+- **Administrators:** Manage users/roles/suspensions, review manager applications, oversee all bookings and SSLCommerz transactions, escalate complaints with reply target routing, moderate packages/categories, inspect audit logs, manage newsletter subscribers, and view MongoDB aggregation analytics.
