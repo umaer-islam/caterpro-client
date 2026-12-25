@@ -188,8 +188,8 @@ body {
 .dark .hover\:bg-stone-100:hover {
   background-color: #2c2723 !important;
 }
-.dark input:not([type="checkbox"]):not([type="radio"]),
-.dark textarea {
+.dark input:not([type="checkbox"]):not([type="radio"]):not(.bg-transparent),
+.dark textarea:not(.bg-transparent) {
   background-color: #181513;
   color: #f5f0e8;
   border-color: #3f3832;
