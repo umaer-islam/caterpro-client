@@ -14,10 +14,17 @@ import type {
   ManagerApplication,
   ManagerApplicationPayload,
   ManagerApplicationStatus,
+  ManagerReplyTarget,
   PackageStatus,
   PaginatedResult,
   PaymentRecord,
   Review,
+  SupportMessageVisibility,
+  SupportTicket,
+  SupportTicketCategory,
+  SupportTicketCounts,
+  SupportTicketPriority,
+  SupportTicketStatus,
   UserProfile,
   UserRole,
   UserStatus,
@@ -400,6 +407,82 @@ export const api = {
       apiRequest<{ modifiedCount: number }>("/api/notifications/read-all", {
         method: "PATCH",
         auth: true,
+      }),
+  },
+
+  support: {
+    create: (payload: {
+      subject: string;
+      description: string;
+      category: SupportTicketCategory;
+      priority?: SupportTicketPriority;
+      bookingId?: string;
+    }) =>
+      apiRequest<SupportTicket>("/api/support/tickets", {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    listMy: (params: { page?: number; limit?: number; status?: string } = {}) =>
+      apiRequest<PaginatedResult<SupportTicket>>(
+        `/api/support/tickets/my${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listAssigned: (params: { page?: number; limit?: number; status?: string } = {}) =>
+      apiRequest<PaginatedResult<SupportTicket>>(
+        `/api/support/tickets/assigned${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listAdmin: (
+      params: {
+        page?: number;
+        limit?: number;
+        status?: string;
+        category?: string;
+        requesterRole?: string;
+        search?: string;
+        escalated?: string;
+      } = {}
+    ) =>
+      apiRequest<
+        PaginatedResult<SupportTicket> & { counts: SupportTicketCounts }
+      >(`/api/support/admin/tickets${buildQuery(params)}`, { auth: true }),
+    getById: (id: string) =>
+      apiRequest<SupportTicket>(`/api/support/tickets/${id}`, { auth: true }),
+    reply: (
+      id: string,
+      payload: { body: string; visibility?: SupportMessageVisibility }
+    ) =>
+      apiRequest<SupportTicket>(`/api/support/tickets/${id}/reply`, {
+        method: "POST",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    assignManager: (
+      id: string,
+      payload: {
+        managerId: string;
+        managerReplyTarget: ManagerReplyTarget;
+        note?: string;
+      }
+    ) =>
+      apiRequest<SupportTicket>(`/api/support/admin/tickets/${id}/assign`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    updateAdmin: (
+      id: string,
+      payload: {
+        status?: SupportTicketStatus;
+        priority?: SupportTicketPriority;
+        managerReplyTarget?: ManagerReplyTarget;
+      }
+    ) =>
+      apiRequest<SupportTicket>(`/api/support/admin/tickets/${id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
       }),
   },
 

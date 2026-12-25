@@ -289,3 +289,72 @@ export interface ManagerApplicationPayload {
   sampleMenuHighlight: string;
   portfolioUrl?: string;
 }
+
+export type SupportTicketCategory =
+  | "booking"
+  | "payment"
+  | "package"
+  | "account"
+  | "complaint"
+  | "technical"
+  | "other";
+
+export type SupportTicketPriority = "low" | "normal" | "high";
+
+export type SupportTicketStatus =
+  | "open"
+  | "in_progress"
+  | "awaiting_manager"
+  | "resolved"
+  | "closed";
+
+export type ManagerReplyTarget = "admin" | "customer";
+
+export type SupportMessageVisibility = "public" | "admin_manager";
+
+export interface SupportMessage {
+  _id: string;
+  senderId: string;
+  senderName: string;
+  senderRole: UserRole;
+  body: string;
+  visibility: SupportMessageVisibility;
+  recipientTarget: "all" | "admin" | "customer" | "manager";
+  createdAt: string;
+}
+
+export interface SupportTicket {
+  _id: string;
+  ticketCode: string;
+  requesterId: string;
+  requesterName: string;
+  requesterEmail?: string;
+  requesterRole: Exclude<UserRole, "admin">;
+  subject: string;
+  description: string;
+  category: SupportTicketCategory;
+  priority: SupportTicketPriority;
+  status: SupportTicketStatus;
+  bookingId?: string;
+  bookingCode?: string;
+  assignedManagerId?: string;
+  assignedManagerName?: string;
+  assignedAt?: string;
+  managerReplyTarget?: ManagerReplyTarget;
+  escalationNote?: string;
+  messages: SupportMessage[];
+  messageCount: number;
+  lastMessageAt: string;
+  createdAt: string;
+  updatedAt: string;
+  viewerRelation: "admin" | "assigned_manager" | "requester";
+}
+
+export interface SupportTicketCounts {
+  total: number;
+  open: number;
+  in_progress: number;
+  awaiting_manager: number;
+  resolved: number;
+  closed: number;
+}

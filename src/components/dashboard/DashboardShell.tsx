@@ -9,6 +9,7 @@ import {
   FolderTree,
   Keyboard,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Package,
   Search,
@@ -68,6 +69,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/customer/packages", label: "Explore Packages", icon: Package },
     { href: "/dashboard/customer/bookings", label: "My Bookings", icon: ClipboardList },
     { href: "/dashboard/customer/payments", label: "Payments", icon: CreditCard },
+    { href: "/dashboard/customer/support", label: "Support Tickets", icon: LifeBuoy },
     { href: "/dashboard/customer/become-manager", label: "Become a Manager", icon: ChefHat },
   ],
   manager: [
@@ -76,6 +78,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: ClipboardList },
     { href: "/dashboard/manager/events", label: "Confirmed Events", icon: CalendarClock },
     { href: "/dashboard/manager/payments", label: "Payments & Revenue", icon: TrendingUp },
+    { href: "/dashboard/manager/support", label: "Support & Complaints", icon: LifeBuoy },
   ],
   admin: [
     { href: "/dashboard/admin", label: "Platform Overview", icon: LayoutDashboard },
@@ -85,6 +88,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/admin/packages", label: "All Packages", icon: Package },
     { href: "/dashboard/admin/bookings", label: "All Bookings", icon: ClipboardList },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: CreditCard },
+    { href: "/dashboard/admin/support", label: "Support Tickets", icon: LifeBuoy },
     { href: "/dashboard/admin/audit-logs", label: "Audit Logs", icon: ShieldAlert },
   ],
 };
