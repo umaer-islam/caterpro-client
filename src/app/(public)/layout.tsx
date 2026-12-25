@@ -1,6 +1,7 @@
 import { FloatingChatHead } from "@/components/ai/FloatingChatHead";
 import { Navbar } from "@/components/layout/Navbar";
 import { PublicFooterGate } from "@/components/layout/PublicFooterGate";
+import { PublicGradualBlur } from "@/components/layout/PublicGradualBlur";
 
 export default function PublicLayout({
   children,
@@ -12,6 +13,7 @@ export default function PublicLayout({
       <Navbar />
       <main className="flex-1">{children}</main>
       <PublicFooterGate />
+      <PublicGradualBlur />
       <FloatingChatHead />
     </div>
   );
