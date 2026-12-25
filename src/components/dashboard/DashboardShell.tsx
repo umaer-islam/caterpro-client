@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   LogOut,
+  Mail,
   Package,
   Search,
   ShieldAlert,
@@ -90,6 +91,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/admin/bookings", label: "All Bookings", icon: ClipboardList },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: CreditCard },
     { href: "/dashboard/admin/support", label: "Support Tickets", icon: LifeBuoy },
+    { href: "/dashboard/admin/newsletter", label: "Newsletter", icon: Mail },
     { href: "/dashboard/admin/audit-logs", label: "Audit Logs", icon: ShieldAlert },
   ],
 };

@@ -358,3 +358,22 @@ export interface SupportTicketCounts {
   resolved: number;
   closed: number;
 }
+
+export type NewsletterSubscriberStatus = "active" | "unsubscribed";
+
+export interface NewsletterSubscriber {
+  _id: string;
+  email: string;
+  status: NewsletterSubscriberStatus;
+  source: string;
+  subscribedAt: string;
+  unsubscribedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NewsletterSubscriberCounts {
+  total: number;
+  active: number;
+  unsubscribed: number;
+}

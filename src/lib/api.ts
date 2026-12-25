@@ -14,6 +14,9 @@ import type {
   ManagerApplication,
   ManagerApplicationPayload,
   ManagerApplicationStatus,
+  NewsletterSubscriber,
+  NewsletterSubscriberCounts,
+  NewsletterSubscriberStatus,
   ManagerReplyTarget,
   PackageStatus,
   PaginatedResult,
@@ -531,6 +534,42 @@ export const api = {
         `/api/admin/audit-logs${buildQuery(params)}`,
         { auth: true }
       ),
+  },
+
+  newsletter: {
+    subscribe: (payload: { email: string; source?: string }) =>
+      apiRequest<{
+        subscriber: NewsletterSubscriber;
+        alreadySubscribed: boolean;
+        reactivated: boolean;
+      }>("/api/newsletter/subscribe", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    listAdmin: (
+      params: {
+        page?: number;
+        limit?: number;
+        status?: NewsletterSubscriberStatus;
+        search?: string;
+      } = {}
+    ) =>
+      apiRequest<
+        PaginatedResult<NewsletterSubscriber> & {
+          counts: NewsletterSubscriberCounts;
+        }
+      >(`/api/admin/newsletter${buildQuery(params)}`, { auth: true }),
+    updateStatus: (id: string, status: NewsletterSubscriberStatus) =>
+      apiRequest<NewsletterSubscriber>(`/api/admin/newsletter/${id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify({ status }),
+      }),
+    remove: (id: string) =>
+      apiRequest<{ deleted: boolean; id: string }>(`/api/admin/newsletter/${id}`, {
+        method: "DELETE",
+        auth: true,
+      }),
   },
 
   managerApplications: {

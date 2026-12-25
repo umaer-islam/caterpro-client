@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowUp, ArrowUpRight, Check, CheckCircle2, Copy, Send } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Check, CheckCircle2, Copy, Loader2, Send } from "lucide-react";
 import { useLenis } from "lenis/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -78,7 +78,11 @@ export function Footer() {
   const dhakaTime = useFooterClock("Asia/Dhaka");
 
   const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeState, setSubscribeState] = useState<
+    "idle" | "subscribed" | "already"
+  >("idle");
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [liveCategories, setLiveCategories] = useState<
     { id: string; name: string }[]
@@ -103,11 +107,28 @@ export function Footer() {
     };
   }, []);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
-    setNewsletterEmail("");
+    const cleaned = newsletterEmail.trim();
+    if (!cleaned || subscribing) return;
+    setSubscribing(true);
+    setSubscribeError(null);
+    try {
+      const res = await api.newsletter.subscribe({
+        email: cleaned,
+        source: "footer",
+      });
+      setSubscribeState(res.alreadySubscribed ? "already" : "subscribed");
+      setNewsletterEmail("");
+    } catch (err) {
+      setSubscribeError(
+        err instanceof Error
+          ? err.message
+          : "Could not subscribe right now. Please try again."
+      );
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   const handleCopyEmail = async () => {
@@ -214,10 +235,10 @@ export function Footer() {
               SSLCommerz payments.
             </p>
 
-            {/* Minimal Inline Newsletter (UI requirement) */}
+            {/* Inline Newsletter (persisted to MongoDB & sent to Admin panel) */}
             <div className="mt-6 w-full max-w-[300px]">
               <AnimatePresence mode="wait" initial={false}>
-                {subscribed ? (
+                {subscribeState !== "idle" ? (
                   <motion.div
                     key="subscribed"
                     initial={{ opacity: 0, y: 4 }}
@@ -228,44 +249,71 @@ export function Footer() {
                   >
                     <span className="inline-flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5 shrink-0" />
-                      Subscribed to CaterPro updates
+                      {subscribeState === "already"
+                        ? "You're already subscribed"
+                        : "Subscribed to CaterPro updates"}
                     </span>
                     <button
                       type="button"
-                      onClick={() => setSubscribed(false)}
+                      onClick={() => {
+                        setSubscribeState("idle");
+                        setSubscribeError(null);
+                      }}
                       className="cursor-pointer text-[11px] font-medium text-emerald-200/80 underline-offset-2 hover:text-emerald-100 hover:underline"
                     >
-                      Reset
+                      Add more
                     </button>
                   </motion.div>
                 ) : (
-                  <motion.form
-                    key="form"
+                  <motion.div
+                    key="form-wrap"
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ duration: 0.2 }}
-                    onSubmit={handleSubscribe}
-                    className="flex items-center gap-1.5 rounded-full border border-[#302923] bg-[#161310]/80 p-1 pl-3.5 backdrop-blur-xs transition-colors focus-within:border-amber-500/60"
                   >
-                    <input
-                      type="email"
-                      required
-                      value={newsletterEmail}
-                      onChange={(e) => setNewsletterEmail(e.target.value)}
-                      placeholder="Newsletter email..."
-                      aria-label="Newsletter email address"
-                      className="w-full min-w-0 bg-transparent text-[13px] text-[#f5f0e8] placeholder:text-[#8f867b] focus:outline-none"
-                    />
-                    <button
-                      type="submit"
-                      aria-label="Subscribe to newsletter"
-                      className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-amber-600 px-3 text-[12px] font-medium text-[#fffaf2] transition-colors hover:bg-amber-500 ${FOCUS_RING}`}
+                    <form
+                      onSubmit={(e) => void handleSubscribe(e)}
+                      className="flex items-center gap-1.5 rounded-full border border-[#302923] bg-[#161310]/80 p-1 pl-3.5 backdrop-blur-xs transition-colors focus-within:border-amber-500/60"
                     >
-                      Join
-                      <Send className="size-3" />
-                    </button>
-                  </motion.form>
+                      <input
+                        type="email"
+                        required
+                        disabled={subscribing}
+                        value={newsletterEmail}
+                        onChange={(e) => {
+                          setNewsletterEmail(e.target.value);
+                          if (subscribeError) setSubscribeError(null);
+                        }}
+                        placeholder="Newsletter email..."
+                        aria-label="Newsletter email address"
+                        className="w-full min-w-0 bg-transparent text-[13px] text-[#f5f0e8] placeholder:text-[#8f867b] focus:outline-none disabled:opacity-60"
+                      />
+                      <button
+                        type="submit"
+                        disabled={subscribing}
+                        aria-label="Subscribe to newsletter"
+                        className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-amber-600 px-3 text-[12px] font-medium text-[#fffaf2] transition-colors hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-70 ${FOCUS_RING}`}
+                      >
+                        {subscribing ? (
+                          <Loader2 className="size-3 animate-spin" />
+                        ) : (
+                          <>
+                            Join
+                            <Send className="size-3" />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                    {subscribeError && (
+                      <p
+                        role="alert"
+                        className="mt-1.5 pl-3 text-[11.5px] text-rose-400"
+                      >
+                        {subscribeError}
+                      </p>
+                    )}
+                  </motion.div>
                 )}
               </AnimatePresence>
             </div>
