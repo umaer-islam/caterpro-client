@@ -1,3 +1,4 @@
+import { FloatingChatHead } from "@/components/ai/FloatingChatHead";
 import { Navbar } from "@/components/layout/Navbar";
 import { PublicFooterGate } from "@/components/layout/PublicFooterGate";
 
@@ -11,6 +12,7 @@ export default function PublicLayout({
       <Navbar />
       <main className="flex-1">{children}</main>
       <PublicFooterGate />
+      <FloatingChatHead />
     </div>
   );
 }

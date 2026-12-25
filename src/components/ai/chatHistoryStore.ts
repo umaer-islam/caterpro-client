@@ -97,6 +97,16 @@ export function buildChatTitle(firstMessage: string): string {
   return clean.length > 48 ? `${clean.slice(0, 48).trimEnd()}…` : clean;
 }
 
+export function makeLocalId(prefix: string): string {
+  const ts = Date.now().toString(36);
+  const rand = Math.random().toString(36).slice(2, 7);
+  return `${prefix}-${ts}-${rand}`;
+}
+
+export function nowTimestamp(): number {
+  return Date.now();
+}
+
 export const chatHistoryStore = {
   subscribe,
   getSnapshot,
