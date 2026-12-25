@@ -19,9 +19,9 @@ export function PublicGradualBlur() {
       <GradualBlur
         target="page"
         position="top"
-        height="5.25rem"
-        strength={1.4}
-        layers={5}
+        height="9rem"
+        strength={1.5}
+        layers={7}
         curve="bezier"
         exponential
         autoHide
@@ -30,9 +30,9 @@ export function PublicGradualBlur() {
       <GradualBlur
         target="page"
         position="bottom"
-        height="4.5rem"
-        strength={1.3}
-        layers={5}
+        height="8rem"
+        strength={1.4}
+        layers={7}
         curve="bezier"
         exponential
         autoHide
