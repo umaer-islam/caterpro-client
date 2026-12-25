@@ -113,13 +113,21 @@ export function Navbar() {
     { href: "/assistant", label: "CaterPro AI", icon: Sparkles },
   ];
 
+  const isHome = pathname === "/";
+
   return (
-    <header className="pointer-events-none sticky top-0 z-40 px-3 pt-2.5 sm:px-6 sm:pt-3.5">
+    <header
+      className={`pointer-events-none z-40 px-3 pt-3 sm:px-6 sm:pt-5 ${
+        isHome ? "fixed inset-x-0 top-0" : "sticky top-0"
+      }`}
+    >
       <div
-        className={`pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 rounded-2xl border px-3.5 backdrop-blur-xl transition-all duration-300 sm:h-[60px] sm:px-5 ${
+        className={`pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl border px-4 transition-all duration-300 sm:h-[76px] sm:px-7 ${
           scrolled
-            ? "border-stone-200/95 bg-white/92 shadow-[0_14px_38px_-16px_rgba(28,25,23,0.26)] dark:border-stone-700/90 dark:bg-stone-950/90"
-            : "border-stone-200/75 bg-white/80 shadow-[0_8px_28px_-14px_rgba(28,25,23,0.16)] dark:border-stone-700/70 dark:bg-stone-950/75"
+            ? "border-stone-200/45 bg-white/45 shadow-[0_12px_36px_-18px_rgba(28,25,23,0.22)] backdrop-blur-xl dark:border-stone-700/45 dark:bg-stone-950/45"
+            : isHome
+              ? "border-transparent bg-transparent backdrop-blur-none"
+              : "border-stone-200/35 bg-white/30 backdrop-blur-lg dark:border-stone-700/35 dark:bg-stone-950/30"
         }`}
       >
         <Link
@@ -127,10 +135,10 @@ export function Navbar() {
           className="group flex shrink-0 items-center"
           aria-label="CaterPro Home"
         >
-          <BrandLogo interactive className="h-8 w-auto sm:h-9" />
+          <BrandLogo interactive className="h-9 w-auto sm:h-11" />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1.5 lg:flex">
           {navLinks.map((link) => {
             const active =
               link.href === "/"
@@ -141,20 +149,20 @@ export function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+                className={`relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition ${
                   active
-                    ? "text-amber-800"
-                    : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                    ? "text-amber-800 dark:text-amber-400"
+                    : "text-stone-700 hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-200 dark:hover:bg-white/10 dark:hover:text-white"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="navbar-active-pill"
                     transition={{ type: "spring", stiffness: 430, damping: 32 }}
-                    className="absolute inset-0 -z-0 rounded-xl bg-amber-50"
+                    className="absolute inset-0 -z-0 rounded-xl bg-amber-500/12 dark:bg-amber-400/15"
                   />
                 )}
-                {Icon && <Icon className="relative z-10 h-4 w-4 text-amber-700" />}
+                {Icon && <Icon className="relative z-10 h-4 w-4 text-amber-700 dark:text-amber-400" />}
                 <span className="relative z-10">{link.label}</span>
               </Link>
             );
@@ -164,17 +172,17 @@ export function Navbar() {
         <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle />
           {isPending ? (
-            <div className="h-9 w-32 animate-pulse rounded-xl bg-stone-100" />
+            <div className="h-10 w-36 animate-pulse rounded-xl bg-stone-900/5 dark:bg-white/10" />
           ) : session?.user ? (
             <>
               <Link
                 href="/dashboard/notifications"
-                className="relative rounded-xl p-2 text-stone-600 hover:bg-stone-100 hover:text-stone-900"
+                className="relative rounded-xl p-2.5 text-stone-700 transition hover:bg-stone-900/5 hover:text-stone-900 dark:text-stone-200 dark:hover:bg-white/10"
                 aria-label="Notifications"
               >
                 <Bell className="h-5 w-5" />
                 {badgeCount > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-700 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-700 px-1 text-[10px] font-bold text-white">
                     {badgeCount > 9 ? "9+" : badgeCount}
                   </span>
                 )}
@@ -186,7 +194,7 @@ export function Navbar() {
                   onClick={() => setDropdownOpen((prev) => !prev)}
                   aria-expanded={dropdownOpen}
                   aria-haspopup="menu"
-                  className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50/80 py-1 pl-1.5 pr-3 text-sm font-semibold text-stone-800 transition hover:border-amber-300 hover:bg-white cursor-pointer"
+                  className="flex items-center gap-2.5 rounded-full border border-stone-200/60 bg-white/55 py-1.5 pl-1.5 pr-3.5 text-sm font-semibold text-stone-800 backdrop-blur-md transition hover:border-amber-300 hover:bg-white/80 dark:border-stone-700/60 dark:bg-stone-900/55 dark:text-stone-100 dark:hover:bg-stone-900/80 cursor-pointer"
                 >
                   {avatarUrl ? (
                     <img
@@ -285,12 +293,12 @@ export function Navbar() {
           ) : (
             <>
               <Link href="/login">
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="md">
                   Login
                 </Button>
               </Link>
               <Link href="/register">
-                <Button size="sm">Register</Button>
+                <Button size="md">Register</Button>
               </Link>
             </>
           )}
@@ -300,7 +308,7 @@ export function Navbar() {
           <ThemeToggle />
           <button
             type="button"
-            className="rounded-xl p-2 text-stone-700 hover:bg-stone-100"
+            className="rounded-xl p-2 text-stone-700 hover:bg-stone-900/5 dark:text-stone-200 dark:hover:bg-white/10"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
           >
@@ -316,7 +324,7 @@ export function Navbar() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.98 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-auto mx-auto mt-2 max-w-6xl overflow-hidden rounded-2xl border border-stone-200/90 bg-white/95 px-4 py-4 shadow-[0_18px_44px_-16px_rgba(28,25,23,0.28)] backdrop-blur-xl lg:hidden dark:border-stone-700/80 dark:bg-stone-950/95"
+          className="pointer-events-auto mx-auto mt-2 max-w-7xl overflow-hidden rounded-2xl border border-stone-200/70 bg-white/85 px-4 py-4 shadow-[0_18px_44px_-16px_rgba(28,25,23,0.22)] backdrop-blur-xl lg:hidden dark:border-stone-700/70 dark:bg-stone-950/85"
         >
           <div className="flex flex-col gap-1.5">
             {navLinks.map((link) => {

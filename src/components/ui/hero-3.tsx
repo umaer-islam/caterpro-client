@@ -61,7 +61,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
   return (
     <section
       className={cn(
-        "relative flex w-full flex-col items-center overflow-hidden bg-[#faf8f5] pt-10 pb-8 text-center sm:pt-14 sm:pb-10 lg:pt-20 lg:pb-12 dark:bg-[#0e0c0a]",
+        "relative flex w-full flex-col items-center overflow-hidden bg-[#faf8f5] pt-32 pb-10 text-center sm:pt-40 sm:pb-12 md:pt-44 lg:pt-52 lg:pb-14 dark:bg-[#0e0c0a]",
         className
       )}
     >
@@ -115,7 +115,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-30 mt-7 -mb-7 sm:mt-8 sm:-mb-9"
+          className="relative z-30 mt-8 -mb-7 sm:mt-10 sm:-mb-9"
         >
           {ctaHref ? (
             <motion.div
