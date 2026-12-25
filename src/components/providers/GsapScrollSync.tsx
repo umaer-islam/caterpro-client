@@ -26,16 +26,16 @@ export function GsapScrollSync() {
       els.forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0, y: 24 },
+          { opacity: 0, y: 20 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.65,
-            ease: "power3.out",
-            clearProps: "transform",
+            duration: 0.58,
+            ease: "power2.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
-              start: "top 88%",
+              start: "top 90%",
               once: true,
             },
           }
@@ -43,8 +43,12 @@ export function GsapScrollSync() {
       });
     });
 
-    ScrollTrigger.refresh();
+    const rafId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
     return () => {
+      cancelAnimationFrame(rafId);
       ctx.revert();
     };
   }, [pathname]);
