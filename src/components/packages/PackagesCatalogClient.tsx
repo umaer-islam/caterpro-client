@@ -322,7 +322,7 @@ export function PackagesCatalogClient() {
             className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-b from-transparent via-[#faf8f5]/45 to-[#faf8f5] dark:via-[#12100e]/50 dark:to-[#12100e]"
           />
 
-          <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 sm:pb-14 sm:pt-18 lg:px-8 lg:pb-16 lg:pt-22">
+          <div className="relative z-10 mx-auto max-w-7xl px-4 pb-12 pt-28 sm:px-6 sm:pb-14 sm:pt-36 lg:px-8 lg:pb-16 lg:pt-40">
             {/* Centered Editorial Header Stack */}
             <motion.div
               initial={{ opacity: 0, y: 18 }}

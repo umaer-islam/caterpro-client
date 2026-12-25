@@ -113,19 +113,20 @@ export function Navbar() {
     { href: "/assistant", label: "CaterPro AI", icon: Sparkles },
   ];
 
-  const isHome = pathname === "/";
+  const overlayHero =
+    pathname === "/" || pathname === "/packages" || pathname === "/about";
 
   return (
     <header
       className={`pointer-events-none z-40 px-3 pt-3 sm:px-6 sm:pt-5 ${
-        isHome ? "fixed inset-x-0 top-0" : "sticky top-0"
+        overlayHero ? "fixed inset-x-0 top-0" : "sticky top-0"
       }`}
     >
       <div
         className={`pointer-events-auto mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 rounded-2xl border px-4 transition-all duration-300 sm:h-[76px] sm:px-7 ${
           scrolled
             ? "border-stone-200/45 bg-white/45 shadow-[0_12px_36px_-18px_rgba(28,25,23,0.22)] backdrop-blur-xl dark:border-stone-700/45 dark:bg-stone-950/45"
-            : isHome
+            : overlayHero
               ? "border-transparent bg-transparent backdrop-blur-none"
               : "border-stone-200/35 bg-white/30 backdrop-blur-lg dark:border-stone-700/35 dark:bg-stone-950/30"
         }`}

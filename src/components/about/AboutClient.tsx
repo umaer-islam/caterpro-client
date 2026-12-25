@@ -327,7 +327,7 @@ export function AboutClient() {
             className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-amber-400/12 blur-3xl"
           />
 
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pb-20 sm:pt-36 lg:px-8 lg:pb-24 lg:pt-40">
             <div className="grid items-center gap-12 lg:grid-cols-12">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
