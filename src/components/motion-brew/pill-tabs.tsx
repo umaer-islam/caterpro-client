@@ -219,15 +219,15 @@ export const PillTabs = React.forwardRef<HTMLDivElement, PillTabsProps>(function
         }}
       >
         <motion.span
-          className="absolute left-0 top-0 rounded-full bg-white dark:bg-zinc-700"
+          className="absolute left-0 top-0 rounded-full bg-white dark:bg-[#332c26]"
           style={{ x: left, width: height, height }}
         />
         <motion.span
-          className="absolute left-0 top-0 w-px origin-left bg-white dark:bg-zinc-700"
+          className="absolute left-0 top-0 w-px origin-left bg-white dark:bg-[#332c26]"
           style={{ x: midX, scaleX: midScale, height }}
         />
         <motion.span
-          className="absolute left-0 top-0 rounded-full bg-white dark:bg-zinc-700"
+          className="absolute left-0 top-0 rounded-full bg-white dark:bg-[#332c26]"
           style={{ x: capX, width: height, height }}
         />
       </motion.span>
@@ -246,10 +246,10 @@ export const PillTabs = React.forwardRef<HTMLDivElement, PillTabsProps>(function
             onClick={() => select(tab.id)}
             whileTap={{ scale: 0.96 }}
             className={cn(
-              "relative z-10 inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-4 text-[13px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-zinc-400 sm:px-5 sm:text-[14px]",
+              "relative z-10 inline-flex h-9 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[12.5px] font-medium outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-amber-500/60 sm:h-10 sm:px-5 sm:text-[13.5px]",
               active
-                ? "text-zinc-900 dark:text-zinc-100"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",
+                ? "text-stone-900 dark:text-[#f5f0e8]"
+                : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-[#f5f0e8]",
             )}
           >
             {tab.label}
@@ -258,8 +258,13 @@ export const PillTabs = React.forwardRef<HTMLDivElement, PillTabsProps>(function
                 initial={{ scale: 0.4, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 500, damping: 20, delay: 0.15 }}
-                aria-label={`${tab.badge} new`}
-                className="grid h-5 min-w-5 place-items-center rounded-full bg-[#242423] px-1.5 text-[12px] font-semibold tabular-nums text-white dark:bg-white dark:text-zinc-900"
+                aria-label={`${tab.badge} items`}
+                className={cn(
+                  "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums transition-colors",
+                  active
+                    ? "bg-amber-600/15 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                    : "bg-stone-900/8 text-stone-600 dark:bg-white/10 dark:text-stone-300",
+                )}
               >
                 {tab.badge}
               </motion.span>

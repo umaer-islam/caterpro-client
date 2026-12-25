@@ -400,7 +400,7 @@ export function HomeClient() {
                   type="text"
                   value={quickSearch}
                   onChange={(e) => setQuickSearch(e.target.value)}
-                  placeholder="Search wedding, buffet, corporate..."
+                  placeholder="Search menus, dishes..."
                   aria-label="Search catering packages"
                   className="pl-9"
                 />
@@ -412,14 +412,53 @@ export function HomeClient() {
           </div>
 
           {packageTabs.length > 1 && (
-            <div className="mt-8 overflow-x-auto pb-1">
-              <PillTabs
-                tabs={packageTabs}
-                value={activeCategoryTab}
-                onValueChange={setActiveCategoryTab}
-                label="Filter featured packages by category"
-                className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
-              />
+            <div className="mt-7">
+              {/* Mobile: clean wrapping filter chips — zero right-edge clipping */}
+              <div
+                role="tablist"
+                aria-label="Filter featured packages by category"
+                className="flex flex-wrap gap-2 md:hidden"
+              >
+                {packageTabs.map((tab) => {
+                  const active = activeCategoryTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveCategoryTab(tab.id)}
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? "border-amber-600 bg-amber-600 text-white shadow-xs dark:border-amber-500 dark:bg-amber-600"
+                          : "border-stone-200 bg-white text-stone-700 hover:border-amber-400 dark:border-[#302923] dark:bg-[#221d19] dark:text-stone-300"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums ${
+                          active
+                            ? "bg-white/20 text-white"
+                            : "bg-stone-100 text-stone-600 dark:bg-white/10 dark:text-stone-300"
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Desktop / Tablet: animated sliding PillTabs */}
+              <div className="hidden overflow-x-auto pb-1 md:block">
+                <PillTabs
+                  tabs={packageTabs}
+                  value={activeCategoryTab}
+                  onValueChange={setActiveCategoryTab}
+                  label="Filter featured packages by category"
+                  className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
+                />
+              </div>
             </div>
           )}
 
