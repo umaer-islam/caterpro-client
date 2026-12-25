@@ -248,7 +248,7 @@ export function HomeClient() {
   };
 
   return (
-    <div className="overflow-x-clip bg-[#faf8f5]">
+    <div className="overflow-x-clip bg-[#faf8f5] dark:bg-[#12100e]">
       {/* Scroll Reading Progress Ribbon */}
       <motion.div
         aria-hidden="true"
@@ -369,7 +369,7 @@ export function HomeClient() {
       <section
         id="featured-packages"
         data-gsap-reveal
-        className="border-y border-stone-200/80 bg-white/80 py-20 lg:py-24"
+        className="border-y border-stone-200/80 bg-[#f6f3ee] py-20 lg:py-24 dark:border-[#2a241f] dark:bg-[#171411]"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -418,7 +418,7 @@ export function HomeClient() {
                 value={activeCategoryTab}
                 onValueChange={setActiveCategoryTab}
                 label="Filter featured packages by category"
-                className="border border-stone-200/80 bg-stone-100"
+                className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
               />
             </div>
           )}
@@ -477,7 +477,7 @@ export function HomeClient() {
               size="lg"
               strength={0.16}
               onClick={() => router.push("/packages")}
-              className="rounded-xl bg-stone-900 px-7 text-white hover:bg-amber-700"
+              className="rounded-xl bg-stone-900 px-7 text-white hover:bg-amber-700 dark:bg-amber-600 dark:text-white dark:hover:bg-amber-500"
             >
               Browse All {totalPackages > 0 ? totalPackages : ""} Catering Packages
               <ArrowRight className="h-4 w-4" />
@@ -490,7 +490,7 @@ export function HomeClient() {
       <BookingJourneyTimeline />
 
       {/* 6. Interactive Live Package Budget Estimator */}
-      <div className="border-y border-stone-200/80 bg-white/80">
+      <div className="border-y border-stone-200/80 bg-[#f6f3ee] dark:border-[#2a241f] dark:bg-[#171411]">
         <BudgetEstimator packages={packages} loading={loadingPackages} />
       </div>
 
@@ -682,7 +682,7 @@ export function HomeClient() {
 
       {/* 10. Dynamic Customer Testimonials */}
       {testimonials.length > 0 && (
-        <section className="border-y border-stone-200/80 bg-white py-20 lg:py-24">
+        <section className="border-y border-stone-200/80 bg-[#f6f3ee] py-20 lg:py-24 dark:border-[#2a241f] dark:bg-[#171411]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">
@@ -803,7 +803,7 @@ export function HomeClient() {
               size="lg"
               strength={0.22}
               onClick={() => router.push("/contact")}
-              className="rounded-xl bg-amber-600 px-6 text-white hover:bg-amber-500 shadow-[0_12px_28px_-12px_rgba(245,158,11,0.5)]"
+              className="rounded-xl bg-amber-600 px-6 text-white hover:bg-amber-500 dark:bg-amber-600 dark:text-white dark:hover:bg-amber-500 shadow-[0_12px_28px_-12px_rgba(245,158,11,0.5)]"
             >
               Become a Catering Partner
               <ArrowRight className="h-4 w-4" />

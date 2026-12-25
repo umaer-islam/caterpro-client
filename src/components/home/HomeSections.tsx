@@ -376,7 +376,7 @@ export function StakeholderShowcase({ isDark }: { isDark: boolean }) {
   return (
     <section
       data-gsap-reveal
-      className="border-y border-stone-200/80 bg-white py-20 lg:py-24"
+      className="border-y border-stone-200/80 bg-[#f6f3ee] py-20 lg:py-24 dark:border-[#2a241f] dark:bg-[#171411]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center text-center">
@@ -397,7 +397,7 @@ export function StakeholderShowcase({ isDark }: { isDark: boolean }) {
               value={activeTab}
               onValueChange={setActiveTab}
               label="Platform roles"
-              className="border border-stone-200/80 bg-stone-100"
+              className="border border-stone-200/80 bg-stone-100 dark:border-[#302923] dark:bg-[#221d19]"
             />
           </div>
         </div>

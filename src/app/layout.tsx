@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import { SiteSplashLoader } from "@/components/brand/SiteSplashLoader";
 import { GsapScrollSync } from "@/components/providers/GsapScrollSync";
 import { MotionProvider } from "@/components/providers/MotionProvider";
@@ -16,6 +16,11 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
   subsets: ["latin"],
 });
 
@@ -106,7 +111,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${playfair.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${playfair.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#faf8f5] text-stone-900 transition-colors duration-300">
         <script

@@ -61,7 +61,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
   return (
     <section
       className={cn(
-        "relative flex w-full flex-col items-center overflow-hidden bg-[#faf8f5] pt-40 pb-10 text-center sm:pt-48 sm:pb-12 md:pt-56 lg:pt-64 lg:pb-14 dark:bg-[#0e0c0a]",
+        "relative flex w-full flex-col items-center overflow-hidden bg-[#faf8f5] pt-40 pb-10 text-center sm:pt-48 sm:pb-12 md:pt-56 lg:pt-64 lg:pb-14 dark:bg-[#12100e]",
         className
       )}
     >
@@ -77,7 +77,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
           {tagline}
         </motion.div>
 
-        {/* Bold 2-line Geometric Headline */}
+        {/* Bold Editorial Serif Headline (consistent site-wide typography) */}
         <motion.h1
           initial={prefersReduced ? false : "hidden"}
           animate="show"
@@ -85,7 +85,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
             hidden: {},
             show: { transition: { staggerChildren: 0.08 } },
           }}
-          className="font-sans text-[2.35rem] font-extrabold leading-[1.03] tracking-[-0.04em] text-stone-900 sm:text-6xl md:text-7xl lg:text-[5rem] dark:text-[#f5f0e8]"
+          className="font-serif text-[2.5rem] font-bold leading-[1.03] tracking-[-0.03em] text-stone-900 sm:text-6xl md:text-7xl lg:text-[5.25rem] dark:text-[#f5f0e8]"
         >
           {typeof title === "string"
             ? title.split(" ").map((word, i) => (
@@ -146,7 +146,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
           {/* Soft white (light) / espresso (dark) top fade overlay above tilted cards */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-[#faf8f5] via-[#faf8f5]/80 to-transparent sm:h-36 md:h-44 dark:from-[#0e0c0a] dark:via-[#0e0c0a]/80"
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-gradient-to-b from-[#faf8f5] via-[#faf8f5]/80 to-transparent sm:h-36 md:h-44 dark:from-[#12100e] dark:via-[#12100e]/85"
           />
           {loading && baseImages.length === 0 ? (
             <div className="flex items-center justify-center gap-4 overflow-hidden px-4 sm:gap-5">

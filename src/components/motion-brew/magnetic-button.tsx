@@ -45,7 +45,7 @@ const HOVER = { scale: 1.02 } as const;
 
 const VARIANTS = {
   solid:
-    "bg-zinc-900 text-white shadow-[0_1px_0_0_rgba(255,255,255,0.12)_inset,0_8px_24px_-8px_rgba(0,0,0,0.5)] dark:bg-white dark:text-zinc-900",
+    "bg-stone-900 text-white shadow-[0_1px_0_0_rgba(255,255,255,0.12)_inset,0_8px_24px_-8px_rgba(0,0,0,0.5)] hover:bg-stone-800 dark:bg-amber-600 dark:text-white dark:hover:bg-amber-500",
   outline:
     "border border-zinc-300 bg-white/60 text-zinc-900 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/60 dark:text-zinc-100",
   ghost:
