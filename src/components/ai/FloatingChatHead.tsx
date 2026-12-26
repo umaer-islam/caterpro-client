@@ -107,14 +107,14 @@ export function FloatingChatHead() {
 
     const full = turn.content;
     let cursor = 0;
-    const stepSize = Math.max(4, Math.ceil(full.length / 55));
+    const stepSize = Math.max(2, Math.ceil(full.length / 180));
 
     const timer = window.setInterval(() => {
       cursor = Math.min(full.length, cursor + stepSize);
       // Avoid slicing mid-word when possible for cleaner reading rhythm
       if (cursor < full.length) {
         const nextSpace = full.indexOf(" ", cursor);
-        if (nextSpace !== -1 && nextSpace - cursor < 10) {
+        if (nextSpace !== -1 && nextSpace - cursor < 8) {
           cursor = nextSpace + 1;
         }
       }
@@ -124,7 +124,7 @@ export function FloatingChatHead() {
         setStreamingTurnId(null);
         setStreamedText("");
       }
-    }, 22);
+    }, 32);
 
     return () => window.clearInterval(timer);
   }, [streamingTurnId, turns, prefersReduced]);
