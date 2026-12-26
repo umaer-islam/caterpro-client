@@ -20,13 +20,15 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AiMarkdownMessage } from "@/components/ai/AiMarkdownMessage";
+import { AiThinkingStatus } from "@/components/ai/AiThinkingStatus";
 import {
   buildChatTitle,
   chatHistoryStore,
+  makeLocalId,
+  nowTimestamp,
   type ChatTurn,
 } from "@/components/ai/chatHistoryStore";
 import { BrandIcon } from "@/components/brand/BrandIcon";
-import { ShimmerText } from "@/components/motion-brew/shimmer-text";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/input";
 import { StyledSelect } from "@/components/ui/select";
@@ -53,7 +55,6 @@ export function CaterProAssistant() {
   const prefersReduced = useReducedMotion();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const idCounterRef = useRef(1);
 
   const sessions = useSyncExternalStore(
     chatHistoryStore.subscribe,
@@ -73,6 +74,8 @@ export function CaterProAssistant() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [streamingTurnId, setStreamingTurnId] = useState<string | null>(null);
+  const [streamedText, setStreamedText] = useState("");
 
   const activeSession = useMemo(
     () => sessions.find((s) => s.id === activeChatId) ?? null,
@@ -109,29 +112,61 @@ export function CaterProAssistant() {
     return Math.round(total / g);
   }, [budgetTotal, guestCount]);
 
+  // Auto-scroll conversation stream to bottom (tracks progressive reveal too)
   useEffect(() => {
     const el = scrollAreaRef.current;
     if (!el || turns.length === 0) return;
     el.scrollTo({
       top: el.scrollHeight,
-      behavior: prefersReduced ? "auto" : "smooth",
+      behavior: streamingTurnId || prefersReduced ? "auto" : "smooth",
     });
-  }, [turns, loading, prefersReduced]);
+  }, [turns, loading, streamedText, streamingTurnId, prefersReduced]);
+
+  // Progressive typewriter reveal strictly for newly received AI responses
+  useEffect(() => {
+    if (!streamingTurnId) return undefined;
+    const turn = turns.find((t) => t.id === streamingTurnId);
+    if (!turn || prefersReduced) {
+      return undefined;
+    }
+
+    const full = turn.content;
+    let cursor = 0;
+    const stepSize = Math.max(4, Math.ceil(full.length / 55));
+
+    const timer = window.setInterval(() => {
+      cursor = Math.min(full.length, cursor + stepSize);
+      if (cursor < full.length) {
+        const nextSpace = full.indexOf(" ", cursor);
+        if (nextSpace !== -1 && nextSpace - cursor < 10) {
+          cursor = nextSpace + 1;
+        }
+      }
+      setStreamedText(full.slice(0, cursor));
+      if (cursor >= full.length) {
+        window.clearInterval(timer);
+        setStreamingTurnId(null);
+        setStreamedText("");
+      }
+    }, 22);
+
+    return () => window.clearInterval(timer);
+  }, [streamingTurnId, turns, prefersReduced]);
 
   const submitQuery = async (overrideMessage?: string) => {
     const promptText = (overrideMessage ?? message).trim();
     if (!promptText || loading) return;
 
-    const now = Date.now();
+    const now = nowTimestamp();
     const userTurn: ChatTurn = {
-      id: `u-${now}-${idCounterRef.current++}`,
+      id: makeLocalId("au"),
       role: "user",
       content: promptText,
     };
 
     let targetChatId = activeChatId;
     if (!targetChatId || !sessions.some((s) => s.id === targetChatId)) {
-      targetChatId = `chat-${now}-${idCounterRef.current++}`;
+      targetChatId = makeLocalId("chat");
       chatHistoryStore.upsertSession({
         id: targetChatId,
         title: buildChatTitle(promptText),
@@ -159,13 +194,17 @@ export function CaterProAssistant() {
       });
 
       const assistantTurn: ChatTurn = {
-        id: `a-${Date.now()}-${idCounterRef.current++}`,
+        id: makeLocalId("aa"),
         role: "assistant",
         content: res.reply,
         packages: res.recommendedPackages,
         suggestions: res.followUpSuggestions,
       };
-      chatHistoryStore.appendTurn(targetChatId, assistantTurn, Date.now());
+      chatHistoryStore.appendTurn(targetChatId, assistantTurn, nowTimestamp());
+      if (!prefersReduced) {
+        setStreamedText("");
+        setStreamingTurnId(assistantTurn.id);
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -380,9 +419,10 @@ export function CaterProAssistant() {
   );
 
   const isEmpty = turns.length === 0;
+  const canSend = !loading && message.trim().length > 0;
 
   return (
-    <div className="relative flex h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#faf8f5]">
+    <div className="relative flex h-[calc(100dvh-5rem)] w-full overflow-hidden bg-[#faf8f5] sm:h-[calc(100dvh-6rem)] dark:bg-[#12100e]">
       {/* Mobile Backdrop */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -419,7 +459,7 @@ export function CaterProAssistant() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3" data-lenis-prevent>
+        <div className="cp-thin-scroll flex-1 overflow-y-auto p-3" data-lenis-prevent>
           <button
             type="button"
             onClick={handleNewChat}
@@ -557,7 +597,7 @@ export function CaterProAssistant() {
         <div
           ref={scrollAreaRef}
           data-lenis-prevent
-          className="flex-1 overflow-y-auto px-4 sm:px-6"
+          className="cp-thin-scroll flex-1 overflow-y-auto px-4 sm:px-6"
         >
           {isEmpty ? (
             <div className="mx-auto flex h-full max-w-2xl flex-col items-center justify-center py-10 text-center">
@@ -610,147 +650,183 @@ export function CaterProAssistant() {
           ) : (
             <div className="mx-auto max-w-3xl space-y-7 pb-8 pt-2">
               <AnimatePresence initial={false}>
-                {turns.map((turn) => (
-                  <motion.div
-                    key={turn.id}
-                    initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className={
-                      turn.role === "user" ? "flex justify-end" : "flex gap-3.5"
-                    }
-                  >
-                    {turn.role === "user" ? (
-                      <div className="max-w-[82%] rounded-3xl rounded-br-lg bg-stone-900 px-4.5 py-3 text-[14.5px] leading-relaxed text-white whitespace-pre-line">
-                        {turn.content}
-                      </div>
-                    ) : (
-                      <>
-                        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white">
-                          <BrandIcon className="h-4.5 w-4.5" />
+                {turns.map((turn) => {
+                  const isStreaming =
+                    turn.role === "assistant" &&
+                    turn.id === streamingTurnId &&
+                    !prefersReduced;
+                  const visibleContent = isStreaming
+                    ? streamedText
+                    : turn.content;
+
+                  return (
+                    <motion.div
+                      key={turn.id}
+                      initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className={
+                        turn.role === "user" ? "flex justify-end" : "flex gap-3.5"
+                      }
+                    >
+                      {turn.role === "user" ? (
+                        <div className="max-w-[82%] rounded-3xl rounded-br-lg bg-stone-900 px-4.5 py-3 text-[14.5px] leading-relaxed text-white whitespace-pre-line dark:bg-amber-600 dark:text-[#fffaf2]">
+                          {turn.content}
                         </div>
-
-                        <div className="group min-w-0 flex-1 space-y-4">
-                          <AiMarkdownMessage content={turn.content} />
-
-                          {/* Clean Recommended Package Cards */}
-                          {turn.packages && turn.packages.length > 0 && (
-                            <div className="grid gap-3 pt-1 sm:grid-cols-2">
-                              {turn.packages.map((pkg) => {
-                                const estGuests = Number(guestCount);
-                                const showEstimate =
-                                  Number.isFinite(estGuests) &&
-                                  estGuests >= pkg.minGuests &&
-                                  estGuests <= pkg.maxGuests;
-                                return (
-                                  <Link
-                                    key={pkg.id}
-                                    href={`/packages/${pkg.id}`}
-                                    className="group/card flex items-center gap-3 rounded-2xl border border-stone-200/90 bg-white p-2.5 transition hover:border-amber-400 hover:shadow-sm"
-                                  >
-                                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-stone-100">
-                                      {pkg.coverImage ? (
-                                        <img
-                                          src={pkg.coverImage}
-                                          alt={pkg.title}
-                                          className="h-full w-full object-cover transition duration-300 group-hover/card:scale-105"
-                                        />
-                                      ) : (
-                                        <div className="flex h-full w-full items-center justify-center text-amber-700">
-                                          <Utensils className="h-5 w-5 opacity-60" />
-                                        </div>
-                                      )}
-                                    </div>
-
-                                    <div className="min-w-0 flex-1">
-                                      <h4 className="truncate text-sm font-semibold text-stone-900">
-                                        {pkg.title}
-                                      </h4>
-                                      <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-stone-500">
-                                        <span className="inline-flex items-center gap-1">
-                                          <Users className="h-3 w-3" />
-                                          {pkg.minGuests}–{pkg.maxGuests}
-                                        </span>
-                                        {pkg.ratingCount > 0 && (
-                                          <span className="inline-flex items-center gap-0.5">
-                                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                                            {pkg.ratingAverage.toFixed(1)}
-                                          </span>
-                                        )}
-                                      </div>
-                                      <p className="mt-1 text-xs font-bold text-amber-800">
-                                        {formatBDT(pkg.pricePerPerson)} / guest
-                                        {showEstimate && (
-                                          <span className="ml-1.5 font-medium text-emerald-700">
-                                            · {formatBDT(pkg.pricePerPerson * estGuests)}
-                                          </span>
-                                        )}
-                                      </p>
-                                    </div>
-
-                                    <ArrowUpRight className="mr-1 h-4 w-4 shrink-0 text-stone-400 transition group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-amber-700" />
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          {/* Subtle Action Row */}
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => void handleCopyTurn(turn)}
-                              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11.5px] font-medium text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
-                            >
-                              {copiedId === turn.id ? (
-                                <>
-                                  <Check className="h-3 w-3 text-emerald-600" />
-                                  Copied
-                                </>
-                              ) : (
-                                <>
-                                  <Copy className="h-3 w-3" />
-                                  Copy
-                                </>
-                              )}
-                            </button>
+                      ) : (
+                        <>
+                          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-900/[0.04] dark:bg-white/[0.06]">
+                            <BrandIcon animated={isStreaming} className="h-4.5 w-4.5" />
                           </div>
 
-                          {/* Follow-up Suggestions */}
-                          {turn.suggestions && turn.suggestions.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {turn.suggestions.map((suggestion) => (
-                                <button
-                                  key={suggestion}
-                                  type="button"
-                                  disabled={loading}
-                                  onClick={() => void submitQuery(suggestion)}
-                                  className="cursor-pointer rounded-full border border-stone-200 bg-white px-3 py-1 text-xs text-stone-600 transition hover:border-amber-400 hover:text-amber-800 disabled:opacity-50"
-                                >
-                                  {suggestion}
-                                </button>
-                              ))}
+                          <div className="group min-w-0 flex-1 space-y-4">
+                            <div>
+                              <AiMarkdownMessage content={visibleContent} />
+                              {isStreaming && (
+                                <motion.span
+                                  aria-hidden="true"
+                                  animate={{ opacity: [1, 0, 1] }}
+                                  transition={{ duration: 0.75, repeat: Infinity }}
+                                  className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 rounded-full bg-amber-500"
+                                />
+                              )}
                             </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </motion.div>
-                ))}
+
+                            {/* Clean Recommended Package Cards */}
+                            {!isStreaming && turn.packages && turn.packages.length > 0 && (
+                              <motion.div
+                                initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                                className="grid gap-3 pt-1 sm:grid-cols-2"
+                              >
+                                {turn.packages.map((pkg, pkgIdx) => {
+                                  const estGuests = Number(guestCount);
+                                  const showEstimate =
+                                    Number.isFinite(estGuests) &&
+                                    estGuests >= pkg.minGuests &&
+                                    estGuests <= pkg.maxGuests;
+                                  return (
+                                    <motion.div
+                                      key={pkg.id}
+                                      initial={
+                                        prefersReduced
+                                          ? false
+                                          : { opacity: 0, y: 10, scale: 0.98 }
+                                      }
+                                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                                      transition={{
+                                        duration: 0.28,
+                                        delay: pkgIdx * 0.08,
+                                        ease: [0.22, 1, 0.36, 1],
+                                      }}
+                                    >
+                                      <Link
+                                        href={`/packages/${pkg.id}`}
+                                        className="group/card flex h-full items-center gap-3 rounded-2xl bg-stone-900/[0.03] p-2.5 transition hover:bg-amber-500/[0.09] dark:bg-white/[0.04] dark:hover:bg-amber-500/[0.11]"
+                                      >
+                                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-stone-200/70 dark:bg-stone-800">
+                                          {pkg.coverImage ? (
+                                            <img
+                                              src={pkg.coverImage}
+                                              alt={pkg.title}
+                                              className="h-full w-full object-cover transition duration-300 group-hover/card:scale-105"
+                                            />
+                                          ) : (
+                                            <div className="flex h-full w-full items-center justify-center text-amber-700">
+                                              <Utensils className="h-5 w-5 opacity-60" />
+                                            </div>
+                                          )}
+                                        </div>
+
+                                        <div className="min-w-0 flex-1">
+                                          <h4 className="truncate text-sm font-semibold text-stone-900 dark:text-[#f5f0e8]">
+                                            {pkg.title}
+                                          </h4>
+                                          <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-stone-500 dark:text-stone-400">
+                                            <span className="inline-flex items-center gap-1">
+                                              <Users className="h-3 w-3" />
+                                              {pkg.minGuests}–{pkg.maxGuests}
+                                            </span>
+                                            {pkg.ratingCount > 0 && (
+                                              <span className="inline-flex items-center gap-0.5">
+                                                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                                                {pkg.ratingAverage.toFixed(1)}
+                                              </span>
+                                            )}
+                                          </div>
+                                          <p className="mt-1 text-xs font-bold text-amber-700 tabular-nums dark:text-amber-400">
+                                            {formatBDT(pkg.pricePerPerson)} / guest
+                                            {showEstimate && (
+                                              <span className="ml-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                                                · {formatBDT(pkg.pricePerPerson * estGuests)}
+                                              </span>
+                                            )}
+                                          </p>
+                                        </div>
+
+                                        <ArrowUpRight className="mr-1 h-4 w-4 shrink-0 text-stone-400 transition group-hover/card:translate-x-0.5 group-hover/card:-translate-y-0.5 group-hover/card:text-amber-600 dark:group-hover/card:text-amber-400" />
+                                      </Link>
+                                    </motion.div>
+                                  );
+                                })}
+                              </motion.div>
+                            )}
+
+                            {/* Subtle Action Row & Follow-ups */}
+                            {!isStreaming && (
+                              <motion.div
+                                initial={prefersReduced ? false : { opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.22 }}
+                                className="space-y-3"
+                              >
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() => void handleCopyTurn(turn)}
+                                    className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px] font-medium text-stone-400 transition hover:bg-stone-900/[0.05] hover:text-stone-700 dark:hover:bg-white/[0.06] dark:hover:text-stone-200"
+                                  >
+                                    {copiedId === turn.id ? (
+                                      <>
+                                        <Check className="h-3 w-3 text-emerald-500" />
+                                        Copied
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Copy className="h-3 w-3" />
+                                        Copy
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+
+                                {turn.suggestions && turn.suggestions.length > 0 && (
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {turn.suggestions.map((suggestion) => (
+                                      <button
+                                        key={suggestion}
+                                        type="button"
+                                        disabled={loading}
+                                        onClick={() => void submitQuery(suggestion)}
+                                        className="cursor-pointer rounded-full bg-stone-900/[0.04] px-3 py-1.5 text-xs text-stone-600 transition hover:bg-amber-500/12 hover:text-amber-800 disabled:opacity-50 dark:bg-white/[0.05] dark:text-stone-300 dark:hover:bg-amber-500/15 dark:hover:text-amber-200"
+                                      >
+                                        {suggestion}
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </motion.div>
+                            )}
+                          </div>
+                        </>
+                      )}
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
 
-              {loading && (
-                <div className="flex items-center gap-3.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-stone-200 bg-white">
-                    <BrandIcon animated className="h-4.5 w-4.5" />
-                  </div>
-                  <ShimmerText
-                    text="Checking live published menus..."
-                    duration={1.5}
-                    className="text-sm font-medium [--shimmer-base:#78716c] [--shimmer-shine:#b45309]"
-                  />
-                </div>
-              )}
+              {loading && <AiThinkingStatus />}
 
               {error && (
                 <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
@@ -770,11 +846,11 @@ export function CaterProAssistant() {
             }}
             className="mx-auto max-w-3xl"
           >
-            <div className="flex items-end gap-2 rounded-3xl border border-stone-200/90 bg-white p-2 pl-4 shadow-[0_10px_32px_-16px_rgba(28,25,23,0.16)] focus-within:border-amber-500/70">
+            <div className="flex items-end gap-2 rounded-[28px] border border-stone-200/85 bg-white py-2 pl-5 pr-2 shadow-[0_14px_38px_-18px_rgba(28,25,23,0.18)] transition-all focus-within:border-amber-500/55 focus-within:ring-2 focus-within:ring-amber-500/15 dark:border-white/[0.08] dark:bg-[#1a1714] dark:focus-within:border-amber-400/45 dark:focus-within:ring-amber-400/15">
               <textarea
                 ref={inputRef}
                 rows={1}
-                placeholder="Ask about menus, budgets, guest capacity, or booking..."
+                placeholder="Ask about menus, budgets, guest capacity, or booking…"
                 value={message}
                 onChange={handleTextareaChange}
                 onKeyDown={(e) => {
@@ -784,16 +860,21 @@ export function CaterProAssistant() {
                   }
                 }}
                 aria-label="Message CaterPro AI"
-                className="max-h-36 min-h-[40px] flex-1 resize-none bg-transparent py-2 text-[14.5px] leading-relaxed text-stone-900 placeholder:text-stone-400 focus:outline-none"
+                className="max-h-36 min-h-[40px] flex-1 resize-none border-0 bg-transparent py-2 text-[14.5px] leading-6 text-stone-900 placeholder:text-stone-400 focus:outline-none dark:text-[#f5f0e8] dark:placeholder:text-stone-500"
               />
-              <button
+              <motion.button
                 type="submit"
-                disabled={loading || !message.trim()}
+                disabled={!canSend}
                 aria-label="Send message"
-                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-stone-900 text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-35"
+                whileTap={prefersReduced || !canSend ? undefined : { scale: 0.9 }}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all ${
+                  canSend
+                    ? "cursor-pointer bg-amber-600 text-white shadow-[0_6px_16px_-6px_rgba(217,119,6,0.7)] hover:bg-amber-500"
+                    : "cursor-not-allowed bg-stone-900/[0.08] text-stone-400 dark:bg-white/[0.08] dark:text-stone-500"
+                }`}
               >
-                <ArrowUp className="h-4.5 w-4.5" />
-              </button>
+                <ArrowUp className="h-4.5 w-4.5" strokeWidth={2.25} />
+              </motion.button>
             </div>
             <p className="mt-2 text-center text-[11px] text-stone-400">
               Grounded in live published packages · No invented pricing
