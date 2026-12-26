@@ -8,6 +8,10 @@ import type {
   BookingStatus,
   Category,
   CateringPackage,
+  ContactInquiry,
+  ContactInquiryCounts,
+  ContactInquiryStatus,
+  ContactInquiryTopic,
   CustomerAnalytics,
   EmbeddedMenuItem,
   ManagerAnalytics,
@@ -567,6 +571,58 @@ export const api = {
       }),
     remove: (id: string) =>
       apiRequest<{ deleted: boolean; id: string }>(`/api/admin/newsletter/${id}`, {
+        method: "DELETE",
+        auth: true,
+      }),
+  },
+
+  inquiries: {
+    submit: (payload: {
+      name: string;
+      email: string;
+      topic: ContactInquiryTopic;
+      eventDate?: string;
+      guests?: number;
+      message: string;
+    }) =>
+      apiRequest<{ submitted: boolean; refCode: string }>("/api/inquiries", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    listAssigned: (
+      params: { page?: number; limit?: number; status?: ContactInquiryStatus } = {}
+    ) =>
+      apiRequest<PaginatedResult<ContactInquiry>>(
+        `/api/inquiries/assigned${buildQuery(params)}`,
+        { auth: true }
+      ),
+    listAdmin: (
+      params: {
+        page?: number;
+        limit?: number;
+        status?: ContactInquiryStatus;
+        topic?: ContactInquiryTopic;
+        search?: string;
+      } = {}
+    ) =>
+      apiRequest<
+        PaginatedResult<ContactInquiry> & { counts: ContactInquiryCounts }
+      >(`/api/admin/inquiries${buildQuery(params)}`, { auth: true }),
+    updateAdmin: (
+      id: string,
+      payload: {
+        status?: ContactInquiryStatus;
+        adminNote?: string;
+        assignedManagerId?: string | null;
+      }
+    ) =>
+      apiRequest<ContactInquiry>(`/api/admin/inquiries/${id}`, {
+        method: "PATCH",
+        auth: true,
+        body: JSON.stringify(payload),
+      }),
+    remove: (id: string) =>
+      apiRequest<{ deleted: boolean; id: string }>(`/api/admin/inquiries/${id}`, {
         method: "DELETE",
         auth: true,
       }),

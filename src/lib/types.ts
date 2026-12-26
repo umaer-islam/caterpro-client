@@ -377,3 +377,31 @@ export interface NewsletterSubscriberCounts {
   active: number;
   unsubscribed: number;
 }
+
+export type ContactInquiryTopic = "booking" | "partnership" | "billing" | "feedback";
+export type ContactInquiryStatus = "new" | "in_progress" | "replied" | "archived";
+
+export interface ContactInquiry {
+  _id: string;
+  refCode: string;
+  name: string;
+  email: string;
+  topic: ContactInquiryTopic;
+  eventDate?: string;
+  guests?: number;
+  message: string;
+  status: ContactInquiryStatus;
+  adminNote?: string;
+  assignedManagerId?: string;
+  assignedManagerName?: string;
+  assignedAt?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ContactInquiryCounts {
+  total: number;
+  new: number;
+  in_progress: number;
+  replied: number;
+}

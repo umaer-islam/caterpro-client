@@ -7,6 +7,7 @@ import {
   ClipboardList,
   CreditCard,
   FolderTree,
+  Inbox,
   Keyboard,
   LayoutDashboard,
   LifeBuoy,
@@ -80,6 +81,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/manager/bookings", label: "Booking Requests", icon: ClipboardList },
     { href: "/dashboard/manager/events", label: "Confirmed Events", icon: CalendarClock },
     { href: "/dashboard/manager/payments", label: "Payments & Revenue", icon: TrendingUp },
+    { href: "/dashboard/manager/inquiries", label: "Forwarded Leads", icon: Inbox },
     { href: "/dashboard/manager/support", label: "Support & Complaints", icon: LifeBuoy },
   ],
   admin: [
@@ -90,6 +92,7 @@ const ROLE_NAV: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/admin/packages", label: "All Packages", icon: Package },
     { href: "/dashboard/admin/bookings", label: "All Bookings", icon: ClipboardList },
     { href: "/dashboard/admin/transactions", label: "Transactions", icon: CreditCard },
+    { href: "/dashboard/admin/inquiries", label: "Contact Inquiries", icon: Inbox },
     { href: "/dashboard/admin/support", label: "Support Tickets", icon: LifeBuoy },
     { href: "/dashboard/admin/newsletter", label: "Newsletter", icon: Mail },
     { href: "/dashboard/admin/audit-logs", label: "Audit Logs", icon: ShieldAlert },

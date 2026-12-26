@@ -42,6 +42,7 @@ import { CaterProFaq } from "@/components/shared/CaterProFaq";
 import { Button } from "@/components/ui/Button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useToast } from "@/components/ui/Toast";
+import { api } from "@/lib/api";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -327,7 +328,7 @@ export function ContactClient() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanedName = name.trim();
     const cleanedEmail = email.trim();
@@ -346,11 +347,24 @@ export function ContactClient() {
       return;
     }
 
+    const parsedGuests =
+      topic === "booking" && guests.trim() ? Number(guests) : undefined;
+
     setSubmitting(true);
-    window.setTimeout(() => {
-      const refCode = `CPQ-${String(Date.now()).slice(-6)}`;
+    try {
+      const res = await api.inquiries.submit({
+        name: cleanedName,
+        email: cleanedEmail,
+        topic,
+        eventDate: topic === "booking" && eventDate ? eventDate : undefined,
+        guests:
+          typeof parsedGuests === "number" && Number.isFinite(parsedGuests)
+            ? Math.floor(parsedGuests)
+            : undefined,
+        message: cleanedMsg,
+      });
       setReceipt({
-        refCode,
+        refCode: res.refCode,
         name: cleanedName,
         email: cleanedEmail,
         topicLabel: activeTopic.label,
@@ -362,12 +376,17 @@ export function ContactClient() {
           timeStyle: "short",
         }).format(new Date()),
       });
-      setSubmitting(false);
+      showToast("Your message has been delivered to the CaterPro team.", "success");
+    } catch (err) {
       showToast(
-        "Inquiry drafted cleanly — copy your summary or open a tracked Support Ticket for live replies.",
-        "success"
+        err instanceof Error
+          ? err.message
+          : "Could not send your message right now. Please try again.",
+        "error"
       );
-    }, 320);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const mailtoHref = useMemo(() => {
@@ -826,17 +845,17 @@ export function ContactClient() {
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-base font-bold text-emerald-950 dark:text-emerald-200">
-                            Inquiry Prepared
+                            Message Received
                           </h3>
                           <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800 shadow-2xs dark:bg-[#171411] dark:text-emerald-300">
                             {receipt.refCode}
                           </span>
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-emerald-900/80 dark:text-emerald-200/80">
-                          Ready to send via your email app to{" "}
-                          <strong>{activeTopic.email}</strong>, or copy the
-                          summary below. For real-time replies on active
-                          bookings, open a tracked Support Ticket.
+                          Saved in our Admin inbox and routed to{" "}
+                          <strong>{activeTopic.email}</strong>. Our team will
+                          follow up within one business day—keep your reference
+                          code handy.
                         </p>
 
                         <dl className="mt-4 space-y-2 rounded-xl border border-emerald-200/80 bg-white/85 p-4 text-xs dark:border-emerald-500/20 dark:bg-[#171411]/85">
@@ -1069,7 +1088,7 @@ export function ContactClient() {
                           className="h-11 w-full shrink-0 whitespace-nowrap rounded-full px-7 text-sm font-semibold sm:w-auto"
                         >
                           <Send className="h-4 w-4" />
-                          Prepare Inquiry
+                          Send Message
                         </Button>
                       </ClickSpark>
                     </div>
