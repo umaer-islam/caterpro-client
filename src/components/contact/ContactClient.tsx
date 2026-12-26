@@ -1224,42 +1224,51 @@ export function ContactClient() {
         <div data-contact-reveal>
           <SpotlightCard
             theme="dark"
-            spotlightColor="rgba(245, 158, 11, 0.25)"
-            borderGlow={0.4}
-            className="overflow-hidden rounded-[2rem] border border-[#2f2822] bg-gradient-to-br from-[#1c140d] via-[#14100d] to-[#0e0c0a] p-8 text-[#f5f0e8] sm:p-12"
+            spotlightColor="rgba(245, 158, 11, 0.28)"
+            borderGlow={0.45}
+            className="relative overflow-hidden rounded-[2rem] border border-amber-500/20 bg-gradient-to-br from-[#1f160e] via-[#15110d] to-[#0e0c0a] px-6 py-9 text-[#f5f0e8] shadow-[0_28px_70px_-34px_rgba(28,25,23,0.45)] sm:px-10 sm:py-11 lg:px-12 lg:py-12"
           >
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-              <div className="max-w-2xl">
-                <span className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+            {/* Soft warm ambient accent glow */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-amber-500/18 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-orange-600/10 blur-3xl"
+            />
+
+            <div className="relative z-10 flex flex-col gap-7 lg:flex-row lg:items-center lg:justify-between">
+              <div className="max-w-xl">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-amber-400">
+                  <Sparkles className="h-3.5 w-3.5" />
                   Instant Planning
                 </span>
-                <h2 className="mt-2 text-2xl font-extrabold tracking-tight sm:text-4xl">
+                <h2 className="mt-2.5 text-2xl font-extrabold leading-tight tracking-[-0.03em] text-[#f5f0e8] sm:text-3xl lg:text-[2.15rem]">
                   Ready to explore live menus right now?
                 </h2>
-                <p className="mt-2 text-sm leading-relaxed text-stone-300 sm:text-base">
+                <p className="mt-2.5 text-sm leading-relaxed text-[#d6cfc4]/80 sm:text-[15px]">
                   Compare transparent per-person packages or ask CaterPro AI to
                   match your guest count and budget in seconds.
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link href="/packages">
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:shrink-0">
+                <Link href="/packages" className="w-full sm:w-auto">
                   <MagneticButton
                     variant="solid"
-                    className="h-12 rounded-full bg-amber-600 px-6 text-sm font-semibold text-white hover:bg-amber-500"
+                    className="inline-flex h-12 w-full items-center justify-center whitespace-nowrap rounded-full bg-amber-600 px-7 text-sm font-semibold text-white shadow-lg shadow-amber-950/40 transition hover:bg-amber-500 sm:w-auto"
                   >
                     Explore Packages
                     <ArrowRight className="ml-1.5 inline h-4 w-4" />
                   </MagneticButton>
                 </Link>
-                <Link href="/assistant">
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="h-12 rounded-full border-[#3d342c] bg-white/5 px-6 text-[#f5f0e8] hover:bg-white/10"
-                  >
-                    <Sparkles className="h-4 w-4 text-amber-400" />
-                    Try CaterPro AI
-                  </Button>
+                <Link
+                  href="/assistant"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-6 text-sm font-semibold text-[#f5f0e8] backdrop-blur-sm transition hover:border-white/35 hover:bg-white/15 sm:w-auto"
+                >
+                  <Sparkles className="h-4 w-4 text-amber-400" />
+                  Try CaterPro AI
                 </Link>
               </div>
             </div>
