@@ -514,11 +514,11 @@ export function Footer() {
         />
       </div>
 
-      {/* Tall Progressive Bottom Edge Blur over the Wordmark & Threads */}
+      {/* Progressive Bottom Edge Blur over the Wordmark & Threads */}
       <GradualBlur
         target="parent"
         position="bottom"
-        height="clamp(10rem, 22vw, 18rem)"
+        height="clamp(7rem, 15vw, 12.5rem)"
         strength={1.8}
         layers={9}
         curve="bezier"
