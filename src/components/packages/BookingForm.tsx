@@ -54,7 +54,7 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!session?.user) {
-      router.push(`/login?redirect=/packages/${pkg._id}`);
+      router.push(`/login?redirect=/packages/${pkg.slug || pkg._id}`);
       return;
     }
     if (!eventDate) {
@@ -91,33 +91,39 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
   return (
     <Card
       id="booking-section"
-      className="scroll-mt-24 overflow-hidden border-stone-200 p-0 shadow-[0_20px_50px_-24px_rgba(28,25,23,0.18)] lg:sticky lg:top-24"
+      className="min-w-0 scroll-mt-24 overflow-hidden border-stone-200 p-0 shadow-[0_20px_50px_-24px_rgba(28,25,23,0.18)] lg:sticky lg:top-24 dark:border-[#2a241f] dark:bg-[#171411]"
     >
       {/* Top Fixed Price Header */}
-      <div className="border-b border-stone-200/80 bg-gradient-to-br from-amber-50/80 via-white to-stone-50 p-6">
+      <div className="border-b border-stone-200/80 bg-gradient-to-br from-amber-50/80 via-white to-stone-50 p-4 sm:p-6 dark:border-[#2a241f] dark:from-[#211811] dark:via-[#171411] dark:to-[#171411]">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-widest text-amber-800">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-amber-800 dark:text-amber-400">
             Fixed Rate
           </span>
           <Badge tone="emerald">0% Advance</Badge>
         </div>
 
         <div className="mt-2 flex items-baseline gap-1.5">
-          <span className="font-serif text-3xl font-bold text-stone-900">
+          <span className="text-2xl font-extrabold tracking-tight text-stone-900 tabular-nums sm:text-3xl dark:text-[#f5f0e8]">
             {formatBDT(pkg.pricePerPerson)}
           </span>
-          <span className="text-sm font-medium text-stone-500">/ person</span>
+          <span className="text-sm font-medium text-stone-500 dark:text-stone-400">
+            / person
+          </span>
         </div>
 
         <div className="mt-3 space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-stone-600">
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <Users className="h-3.5 w-3.5 text-amber-700" />
-              Capacity: {pkg.minGuests}–{pkg.maxGuests} guests
+          <div className="flex items-center justify-between gap-2 text-xs text-stone-600 dark:text-stone-400">
+            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium">
+              <Users className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
+              <span className="truncate">
+                Capacity: {pkg.minGuests}–{pkg.maxGuests}
+              </span>
             </span>
-            <span className="font-semibold text-stone-800">{validGuests} selected</span>
+            <span className="shrink-0 font-semibold text-stone-800 tabular-nums dark:text-stone-200">
+              {validGuests} selected
+            </span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200/80">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200/80 dark:bg-[#2a241f]">
             <div
               className="h-full rounded-full bg-gradient-to-r from-amber-500 to-orange-600 transition-all duration-200"
               style={{ width: `${Math.max(8, Math.min(100, capacityPct))}%` }}
@@ -127,9 +133,9 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
       </div>
 
       {/* Form Body */}
-      <form onSubmit={handleSubmit} className="space-y-4 p-6">
+      <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:p-6">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="booking-date">Event Date</Label>
             <DatePicker
               value={eventDate}
@@ -139,20 +145,20 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
             />
           </div>
 
-          <div className="space-y-1.5">
+          <div className="min-w-0 space-y-1.5">
             <Label htmlFor="booking-time">Event Time</Label>
             <TimePicker value={eventTime} onChange={setEventTime} />
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <Label htmlFor="booking-guests">Guest Count</Label>
-            <span className="text-[11px] font-medium text-stone-500">
-              Min {pkg.minGuests} · Max {pkg.maxGuests}
+            <span className="font-mono text-[11px] font-medium text-stone-500 tabular-nums dark:text-stone-400">
+              {pkg.minGuests}–{pkg.maxGuests}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <input
               type="range"
               min={pkg.minGuests}
@@ -161,7 +167,7 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
               value={validGuests}
               onChange={(e) => setGuestCount(Number(e.target.value))}
               aria-label="Guest count slider"
-              className="h-2 flex-1 cursor-pointer appearance-none rounded-full bg-stone-200 accent-amber-700"
+              className="h-2 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-stone-200 accent-amber-700 dark:bg-[#2a241f]"
             />
             <Input
               id="booking-guests"
@@ -171,7 +177,7 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
               max={pkg.maxGuests}
               value={guestCount}
               onChange={(e) => setGuestCount(Number(e.target.value))}
-              className="w-24 text-center font-bold"
+              className="w-20 shrink-0 text-center font-bold tabular-nums sm:w-24"
             />
           </div>
         </div>
@@ -219,13 +225,13 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
         </div>
 
         {/* Dynamic Summary Box */}
-        <div className="rounded-2xl border border-stone-200/80 bg-[#faf8f5] p-4">
-          <div className="flex items-baseline justify-between gap-2">
+        <div className="rounded-2xl border border-stone-200/80 bg-[#faf8f5] p-3.5 sm:p-4 dark:border-[#2a241f] dark:bg-[#12100e]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <p className="text-xs font-medium text-stone-500">
+              <p className="text-xs font-medium text-stone-500 dark:text-stone-400">
                 {formatBDT(pkg.pricePerPerson)} × {validGuests} guests
               </p>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wider text-stone-400">
                 Server-Verified Total
               </p>
             </div>
@@ -234,12 +240,12 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
               initial={{ opacity: 0.45, y: 3 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2 }}
-              className="font-serif text-2xl font-bold text-stone-900"
+              className="text-xl font-extrabold text-stone-900 tabular-nums sm:text-2xl dark:text-[#f5f0e8]"
             >
               {formatBDT(estimatedTotal)}
             </motion.span>
           </div>
-          <p className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-700">
+          <p className="mt-2.5 flex items-start gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               No payment today. Full SSLCommerz checkout unlocks strictly after
@@ -254,7 +260,7 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
             Request Event Booking
           </Button>
         ) : (
-          <Link href={`/login?redirect=/packages/${pkg._id}`} className="block">
+          <Link href={`/login?redirect=/packages/${pkg.slug || pkg._id}`} className="block">
             <Button type="button" className="w-full" size="lg">
               Sign in to Book This Package
             </Button>

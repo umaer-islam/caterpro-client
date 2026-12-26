@@ -32,7 +32,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import {
-  Fragment,
   useEffect,
   useMemo,
   useRef,
@@ -285,7 +284,7 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
   };
 
   return (
-    <div className="bg-[#faf8f5] pb-24 lg:pb-16">
+    <div className="overflow-x-clip bg-[#faf8f5] pb-28 lg:pb-16 dark:bg-[#12100e]">
       {/* Scroll Reading Progress Ribbon */}
       <motion.div
         aria-hidden="true"
@@ -294,18 +293,18 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
       />
 
       {/* Top Breadcrumb + Back / Share Toolbar */}
-      <div className="border-b border-stone-200/80 bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 min-w-0">
+      <div className="border-b border-stone-200/80 bg-white/80 backdrop-blur-sm dark:border-[#2a241f] dark:bg-[#171411]/85">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:gap-3 sm:px-6 sm:py-3.5 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
               href="/packages"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-amber-800"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-amber-800 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-amber-400"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Packages
             </Link>
-            <Breadcrumb className="hidden sm:block truncate">
-              <BreadcrumbList>
+            <Breadcrumb className="hidden min-w-0 sm:block">
+              <BreadcrumbList className="flex-nowrap">
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <Link href="/">Home</Link>
@@ -318,8 +317,8 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="max-w-52 truncate font-semibold text-stone-900">
+                <BreadcrumbItem className="min-w-0">
+                  <BreadcrumbPage className="max-w-52 truncate font-semibold text-stone-900 dark:text-[#f5f0e8]">
                     {pkg.title}
                   </BreadcrumbPage>
                 </BreadcrumbItem>
@@ -332,18 +331,20 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
             variant="outline"
             size="sm"
             onClick={() => void handleCopyLink()}
+            className="shrink-0"
           >
             {copied ? (
               <Check className="h-3.5 w-3.5 text-emerald-600" />
             ) : (
               <Copy className="h-3.5 w-3.5" />
             )}
-            {copied ? "Copied" : "Share Menu"}
+            <span className="hidden xs:inline">{copied ? "Copied" : "Share Menu"}</span>
+            <span className="xs:hidden">{copied ? "Copied" : "Share"}</span>
           </Button>
         </div>
       </div>
 
-      {/* Hero Banner */}
+      {/* Hero Banner — flow-based min-height on mobile so overlay text never clips */}
       <ClickSpark
         sparkColor={["#b45309", "#d97706", "#f59e0b"]}
         sparkSize={9}
@@ -351,9 +352,12 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
         sparkCount={7}
         duration={420}
       >
-        <section className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8 lg:pt-8">
-          <div className="relative overflow-hidden rounded-[2rem] border border-stone-200 bg-stone-950 shadow-[0_24px_60px_-24px_rgba(28,25,23,0.28)]">
-            <div ref={heroImageRef} className="relative aspect-[16/10] sm:aspect-[16/8] lg:aspect-[21/9]">
+        <section className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-6 lg:px-8 lg:pt-8">
+          <div className="relative overflow-hidden rounded-2xl border border-stone-200 bg-stone-950 shadow-[0_24px_60px_-24px_rgba(28,25,23,0.28)] sm:rounded-[2rem] dark:border-[#2a241f]">
+            <div
+              ref={heroImageRef}
+              className="absolute inset-0 overflow-hidden"
+            >
               {pkg.coverImage ? (
                 <img
                   src={pkg.coverImage}
@@ -362,41 +366,41 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-amber-900 via-stone-900 to-stone-950 text-amber-200">
-                  <BrandIcon tone="light" animated className="h-24 w-24" />
-                  <span className="mt-2 text-sm font-semibold">
+                  <BrandIcon tone="light" animated className="h-20 w-20 sm:h-24 sm:w-24" />
+                  <span className="mt-2 text-xs font-semibold sm:text-sm">
                     No cover image uploaded
                   </span>
                 </div>
               )}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-stone-950/90 via-stone-950/45 to-stone-950/15"
+                className="absolute inset-0 bg-gradient-to-t from-stone-950/95 via-stone-950/55 to-stone-950/20"
               />
             </div>
 
-            <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8 lg:p-10">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge tone="amber" className="bg-amber-500/95 text-white border-0">
+            <div className="relative z-10 flex min-h-[260px] flex-col justify-end p-5 text-white sm:min-h-[320px] sm:p-8 lg:aspect-[21/9] lg:min-h-0 lg:p-10">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Badge tone="amber" className="border-0 bg-amber-500/95 text-white">
                   {pkg.categoryName || "Catering"}
                 </Badge>
                 {pkg.dietaryTags.map((tag) => (
                   <Badge
                     key={tag}
                     tone="emerald"
-                    className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 backdrop-blur-xs"
+                    className="border border-emerald-400/30 bg-emerald-500/20 text-emerald-200 backdrop-blur-xs"
                   >
                     {tag}
                   </Badge>
                 ))}
                 {pkg.ratingCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-0.5 text-xs font-bold text-white backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold text-white backdrop-blur-md">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                     {pkg.ratingAverage.toFixed(1)} ({pkg.ratingCount})
                   </span>
                 )}
               </div>
 
-              <h1 className="mt-3 font-serif text-2xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              <h1 className="mt-3 break-words font-serif text-[1.6rem] font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
                 {pkg.title}
               </h1>
               <p className="mt-1.5 text-xs font-medium text-stone-300 sm:text-sm">
@@ -409,45 +413,47 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
           </div>
 
           {/* 4 Quick-Scan Spec Pills */}
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-stone-200 bg-white px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:grid-cols-4 sm:gap-3">
+            <div className="min-w-0 rounded-2xl border border-stone-200 bg-white px-3.5 py-3 sm:px-4 sm:py-3.5 dark:border-[#2a241f] dark:bg-[#171411]">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-stone-400 sm:text-[11px]">
                 Price / Person
               </p>
-              <p className="mt-0.5 font-serif text-xl font-bold text-amber-800">
+              <p className="mt-0.5 truncate text-lg font-extrabold text-amber-800 tabular-nums sm:text-xl dark:text-amber-400">
                 {formatBDT(pkg.pricePerPerson)}
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-white px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            <div className="min-w-0 rounded-2xl border border-stone-200 bg-white px-3.5 py-3 sm:px-4 sm:py-3.5 dark:border-[#2a241f] dark:bg-[#171411]">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-stone-400 sm:text-[11px]">
                 Guest Range
               </p>
-              <p className="mt-0.5 flex items-center gap-1.5 font-serif text-xl font-bold text-stone-900">
-                <Users className="h-4 w-4 text-amber-700" />
-                {pkg.minGuests}–{pkg.maxGuests}
+              <p className="mt-0.5 flex items-center gap-1.5 truncate text-lg font-extrabold text-stone-900 tabular-nums sm:text-xl dark:text-[#f5f0e8]">
+                <Users className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                <span className="truncate">
+                  {pkg.minGuests}–{pkg.maxGuests}
+                </span>
               </p>
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-white px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+            <div className="min-w-0 rounded-2xl border border-stone-200 bg-white px-3.5 py-3 sm:px-4 sm:py-3.5 dark:border-[#2a241f] dark:bg-[#171411]">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-stone-400 sm:text-[11px]">
                 Menu Items
               </p>
-              <p className="mt-0.5 flex items-center gap-1.5 font-serif text-xl font-bold text-stone-900">
-                <UtensilsCrossed className="h-4 w-4 text-amber-700" />
-                {pkg.menuItems.length} courses
+              <p className="mt-0.5 flex items-center gap-1.5 truncate text-lg font-extrabold text-stone-900 tabular-nums sm:text-xl dark:text-[#f5f0e8]">
+                <UtensilsCrossed className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                <span className="truncate">{pkg.menuItems.length} courses</span>
               </p>
             </div>
-            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-4 py-3.5">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
+            <div className="min-w-0 rounded-2xl border border-emerald-200/80 bg-emerald-50/70 px-3.5 py-3 sm:px-4 sm:py-3.5 dark:border-emerald-500/25 dark:bg-emerald-950/25">
+              <p className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 sm:text-[11px] dark:text-emerald-300">
                 Upfront Due
               </p>
-              <p className="mt-0.5 font-serif text-xl font-bold text-emerald-800">
+              <p className="mt-0.5 truncate text-lg font-extrabold text-emerald-800 sm:text-xl dark:text-emerald-300">
                 0% Advance
               </p>
             </div>
           </div>
 
           {/* Section Quick Jumps */}
-          <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="cp-thin-scroll mt-4 flex items-center gap-2 overflow-x-auto pb-1.5 sm:mt-5">
             {[
               { href: "#overview", label: "Overview" },
               { href: "#menu-courses", label: "Menu Courses" },
@@ -459,7 +465,7 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
               <a
                 key={item.href}
                 href={item.href}
-                className="shrink-0 rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-amber-400 hover:text-amber-800"
+                className="shrink-0 whitespace-nowrap rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-amber-400 hover:text-amber-800 dark:border-[#2e2721] dark:bg-[#171411] dark:text-stone-300 dark:hover:border-amber-500/50 dark:hover:text-amber-300"
               >
                 {item.label}
               </a>
@@ -469,14 +475,14 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
       </ClickSpark>
 
       {/* Main 2-Column Responsive Layout */}
-      <div className="mx-auto mt-10 grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+      <div className="mx-auto mt-8 grid max-w-7xl gap-6 px-4 sm:mt-10 sm:gap-8 sm:px-6 lg:grid-cols-12 lg:px-8">
         {/* Left Content Column */}
-        <div className="space-y-12 lg:col-span-8">
+        <div className="min-w-0 space-y-8 sm:space-y-10 lg:col-span-8 lg:space-y-12">
           {/* 1. Package Overview */}
           <section
             id="overview"
             data-gsap-reveal
-            className="scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:rounded-3xl sm:p-8 dark:border-[#2a241f] dark:bg-[#171411]"
           >
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">
               Package Overview
@@ -510,31 +516,62 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
           <section
             id="menu-courses"
             data-gsap-reveal
-            className="scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:rounded-3xl sm:p-8 dark:border-[#2a241f] dark:bg-[#171411]"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-400">
                   Course-by-Course Breakdown
                 </span>
-                <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl">
+                <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-[#f5f0e8]">
                   Included Menu Courses
                 </h2>
-                <p className="mt-1 text-sm text-stone-500">
+                <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">
                   Every dish below is locked into your immutable booking snapshot.
                 </p>
               </div>
             </div>
 
             {courseTabs.length > 1 && (
-              <div className="mt-6 overflow-x-auto pb-1">
-                <PillTabs
-                  tabs={courseTabs}
-                  value={activeCourse}
-                  onValueChange={setActiveCourse}
-                  label="Filter menu by course"
-                  className="border border-stone-200/80 bg-stone-100"
-                />
+              <div className="mt-5 sm:mt-6">
+                {/* Wrapping pills on mobile so nothing clips or forces horizontal scroll */}
+                <div className="flex flex-wrap gap-2 md:hidden">
+                  {courseTabs.map((tab) => {
+                    const active = activeCourse === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveCourse(tab.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                          active
+                            ? "border-amber-700 bg-amber-700 text-white shadow-xs dark:border-amber-500 dark:bg-amber-600"
+                            : "border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-300"
+                        }`}
+                      >
+                        <span>{tab.label}</span>
+                        <span
+                          className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                            active
+                              ? "bg-white/20 text-white"
+                              : "bg-stone-200/80 text-stone-600 dark:bg-[#2a241f] dark:text-stone-300"
+                          }`}
+                        >
+                          {tab.badge}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="hidden md:block">
+                  <PillTabs
+                    tabs={courseTabs}
+                    value={activeCourse}
+                    onValueChange={setActiveCourse}
+                    label="Filter menu by course"
+                    className="border border-stone-200/80 bg-stone-100 dark:border-[#342c24] dark:bg-[#1f1a16]"
+                  />
+                </div>
               </div>
             )}
 
@@ -653,27 +690,27 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
           {/* 4. Scroll-Linked Booking Journey */}
           <section
             id="booking-flow"
-            className="scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:rounded-3xl sm:p-8 dark:border-[#2a241f] dark:bg-[#171411]"
           >
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800 dark:text-amber-400">
               After You Request
             </span>
-            <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl">
+            <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-[#f5f0e8]">
               Your 5-Stage Booking Timeline
             </h2>
 
-            <div ref={journeyRef} className="relative mt-7 pl-10">
+            <div ref={journeyRef} className="relative mt-6 pl-9 sm:mt-7 sm:pl-10">
               <div
                 aria-hidden="true"
-                className="absolute bottom-3 left-3.5 top-3 w-px bg-stone-200"
+                className="absolute bottom-3 left-3 top-3 w-px bg-stone-200 sm:left-3.5 dark:bg-[#2a241f]"
               />
               <div
                 ref={journeyBarRef}
                 aria-hidden="true"
                 style={{ transformOrigin: "top" }}
-                className="absolute bottom-3 left-3.5 top-3 w-0.5 bg-gradient-to-b from-amber-500 via-orange-500 to-emerald-600"
+                className="absolute bottom-3 left-3 top-3 w-0.5 bg-gradient-to-b from-amber-500 via-orange-500 to-emerald-600 sm:left-3.5"
               />
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {JOURNEY.map((step, idx) => {
                   const Icon = step.icon;
                   return (
@@ -683,21 +720,21 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
                       whileInView={{ opacity: 1, x: 0 }}
                       viewport={{ once: true, amount: 0.4 }}
                       transition={{ duration: 0.3, delay: idx * 0.04 }}
-                      className="relative flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-stone-200/80 bg-[#faf8f5] px-4 py-3.5"
+                      className="relative flex flex-col items-start gap-2 rounded-2xl border border-stone-200/80 bg-[#faf8f5] px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-4 sm:py-3.5 dark:border-[#2a241f] dark:bg-[#12100e]"
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute -left-10 flex h-7 w-7 items-center justify-center rounded-full border-2 border-amber-600 bg-white text-[10px] font-bold text-amber-800"
+                        className="absolute -left-9 top-3 flex h-6 w-6 items-center justify-center rounded-full border-2 border-amber-600 bg-white text-[9.5px] font-bold text-amber-800 sm:-left-10 sm:top-1/2 sm:h-7 sm:w-7 sm:-translate-y-1/2 sm:text-[10px] dark:bg-[#171411] dark:text-amber-400"
                       >
                         {step.step}
                       </span>
-                      <div className="flex items-center gap-3">
-                        <Icon className="h-4 w-4 text-amber-700" />
-                        <span className="font-semibold text-stone-900">
+                      <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <Icon className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
+                        <span className="text-sm font-semibold text-stone-900 sm:text-[15px] dark:text-[#f5f0e8]">
                           {step.title}
                         </span>
                       </div>
-                      <Badge tone={idx === 4 ? "emerald" : "amber"}>
+                      <Badge tone={idx === 4 ? "emerald" : "amber"} className="shrink-0">
                         {step.note}
                       </Badge>
                     </motion.div>
@@ -711,7 +748,7 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
           <section
             id="reviews"
             data-gsap-reveal
-            className="scroll-mt-24 rounded-3xl border border-stone-200 bg-white p-6 shadow-xs sm:p-8"
+            className="min-w-0 scroll-mt-24 rounded-2xl border border-stone-200 bg-white p-5 shadow-xs sm:rounded-3xl sm:p-8 dark:border-[#2a241f] dark:bg-[#171411]"
           >
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -849,7 +886,7 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
         </div>
 
         {/* Right Sticky Booking Column */}
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <BookingForm pkg={pkg} />
         </div>
       </div>
@@ -858,14 +895,14 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
       {related.length > 0 && (
         <section
           data-gsap-reveal
-          className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8"
+          className="mx-auto mt-14 max-w-7xl px-4 sm:mt-16 sm:px-6 lg:px-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800">
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-amber-800 dark:text-amber-400">
                 Explore More
               </span>
-              <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl">
+              <h2 className="mt-1 font-serif text-2xl font-bold text-stone-900 sm:text-3xl dark:text-[#f5f0e8]">
                 Similar Catering Packages
               </h2>
             </div>
@@ -877,19 +914,19 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
             </Link>
           </div>
 
-          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:mt-7 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {related.map((item) => (
-              <Fragment key={item._id}>
+              <div key={item._id} className="h-full min-w-0">
                 <PackageCard pkg={item} />
-              </Fragment>
+              </div>
             ))}
           </div>
         </section>
       )}
 
       {/* Compact AI Concierge Aurora Banner */}
-      <section className="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[2rem] bg-stone-950 p-7 text-white sm:p-10 lg:flex-row lg:items-center">
+      <section className="mx-auto mt-14 max-w-7xl px-4 sm:mt-16 sm:px-6 lg:px-8">
+        <div className="relative flex flex-col items-start justify-between gap-5 overflow-hidden rounded-2xl bg-stone-950 p-6 text-white sm:rounded-[2rem] sm:p-10 lg:flex-row lg:items-center">
           <div className="pointer-events-none absolute inset-0 opacity-45">
             <Aurora
               colorStops={["#b45309", "#f59e0b", "#78350f"]}
@@ -906,44 +943,44 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
                 <Sparkles className="h-3.5 w-3.5" />
                 Need a different budget or guest count?
               </span>
-              <h2 className="mt-1 font-serif text-2xl font-bold">
+              <h2 className="mt-1 font-serif text-xl font-bold sm:text-2xl">
                 Ask CaterPro AI for Instant Alternatives
               </h2>
             </div>
           </div>
-          <div className="relative z-10 shrink-0">
+          <div className="relative z-10 w-full shrink-0 sm:w-auto">
             <MagneticButton
               variant="solid"
               size="lg"
               strength={0.2}
               onClick={() => router.push("/assistant")}
-              className="rounded-xl bg-amber-600 px-6 text-white hover:bg-amber-500"
+              className="inline-flex h-12 w-full items-center justify-center rounded-full bg-amber-600 px-6 text-sm font-semibold text-white hover:bg-amber-500 sm:w-auto"
             >
               Open AI Concierge
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="ml-1.5 h-4 w-4" />
             </MagneticButton>
           </div>
         </div>
       </section>
 
       {/* Responsive Mobile/Tablet Sticky Bottom Booking Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-15px_rgba(28,25,23,0.2)] backdrop-blur-md lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-15px_rgba(28,25,23,0.2)] backdrop-blur-md lg:hidden dark:border-[#2a241f] dark:bg-[#171411]/95">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
-          <div>
-            <p className="font-serif text-lg font-bold text-stone-900 leading-tight">
+          <div className="min-w-0">
+            <p className="truncate text-base font-extrabold leading-tight text-stone-900 tabular-nums sm:text-lg dark:text-[#f5f0e8]">
               {formatBDT(pkg.pricePerPerson)}
-              <span className="font-sans text-xs font-medium text-stone-500">
-                {" "}/ person
+              <span className="ml-0.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                /person
               </span>
             </p>
-            <p className="text-[11px] font-semibold text-emerald-700">
+            <p className="truncate text-[10.5px] font-semibold text-emerald-700 sm:text-[11px] dark:text-emerald-400">
               0% advance · Pay after event
             </p>
           </div>
-          <a href="#booking-section">
-            <Button size="md">
-              Request Booking
-              <ArrowRight className="h-4 w-4" />
+          <a href="#booking-section" className="shrink-0">
+            <Button size="sm" className="h-9 rounded-full px-4 text-xs sm:h-10 sm:px-5 sm:text-sm">
+              Book Now
+              <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           </a>
         </div>
