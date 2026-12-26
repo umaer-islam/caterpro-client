@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import CircularText from "@/components/react-bits/CircularText";
+import GradualBlur from "@/components/react-bits/GradualBlur";
 import Threads from "@/components/react-bits/Threads";
 import {
   Wordmark,
@@ -512,6 +513,19 @@ export function Footer() {
           accentColor="#f59e0b"
         />
       </div>
+
+      {/* Tall Progressive Bottom Edge Blur over the Wordmark & Threads */}
+      <GradualBlur
+        target="parent"
+        position="bottom"
+        height="clamp(10rem, 22vw, 18rem)"
+        strength={1.8}
+        layers={9}
+        curve="bezier"
+        exponential
+        tint="rgba(14, 12, 10, 0.35)"
+        zIndex={20}
+      />
     </footer>
   );
 }
