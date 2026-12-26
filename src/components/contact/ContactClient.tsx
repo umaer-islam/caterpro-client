@@ -22,7 +22,6 @@ import {
   MessageSquareText,
   Phone,
   Send,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
@@ -32,7 +31,6 @@ import { AnnotationText } from "@/components/motion-brew/annotation-text";
 import { type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
 import { HighlightText } from "@/components/motion-brew/highlight-text";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
-import { PillTabs } from "@/components/motion-brew/pill-tabs";
 import Aurora from "@/components/react-bits/Aurora";
 import BlurText from "@/components/react-bits/BlurText";
 import CircularText from "@/components/react-bits/CircularText";
@@ -41,22 +39,18 @@ import CountUp from "@/components/react-bits/CountUp";
 import ShinyText from "@/components/react-bits/ShinyText";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { CaterProFaq } from "@/components/shared/CaterProFaq";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/Toast";
 
 gsap.registerPlugin(ScrollTrigger);
 
 type TopicId = "booking" | "partnership" | "billing" | "feedback";
 
-const TOPIC_TABS = [
-  { id: "booking", label: "Event Booking" },
-  { id: "partnership", label: "Partner Onboarding" },
-  { id: "billing", label: "Billing & Payment" },
+const TOPIC_TABS: Array<{ id: TopicId; label: string }> = [
+  { id: "booking", label: "Booking" },
+  { id: "partnership", label: "Partnership" },
+  { id: "billing", label: "Billing" },
   { id: "feedback", label: "Feedback" },
 ];
 
@@ -753,59 +747,66 @@ export function ContactClient() {
 
           {/* Interactive Inquiry Card */}
           <div data-contact-reveal className="lg:col-span-7">
-            <div className="overflow-hidden rounded-[2rem] border border-stone-200/90 bg-white p-6 shadow-[0_24px_70px_-36px_rgba(28,25,23,0.22)] sm:p-8 lg:p-10 dark:border-[#2e2721] dark:bg-[#171411]">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="overflow-hidden rounded-[24px] border border-stone-200/85 bg-white p-6 shadow-[0_20px_60px_-34px_rgba(28,25,23,0.18)] sm:p-8 lg:p-9 dark:border-[#2a241f] dark:bg-[#171411] dark:shadow-[0_24px_64px_-34px_rgba(0,0,0,0.8)]">
+              {/* Calm Modern Header */}
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h2 className="text-2xl font-extrabold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
-                    Send Us a Message
+                  <h2 className="text-[22px] font-bold tracking-[-0.025em] text-stone-900 sm:text-2xl dark:text-[#f5f0e8]">
+                    Send a message
                   </h2>
-                  <p className="mt-1 text-xs text-stone-500 sm:text-sm dark:text-stone-400">
-                    Choose a topic below to prepare a structured inquiry.
+                  <p className="mt-1 text-[13.5px] text-stone-500 dark:text-stone-400">
+                    Pick a topic and share the details you have handy.
                   </p>
                 </div>
-                <Badge tone="emerald">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <span className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11.5px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
                   Replies within 1 day
-                </Badge>
+                </span>
               </div>
 
-              {/* Topic Switcher — wrapping pills on mobile, sliding PillTabs on sm+ */}
+              {/* Precision Full-Width Segmented Topic Control */}
               <div className="mt-6">
-                <div className="hidden sm:block">
-                  <PillTabs
-                    tabs={TOPIC_TABS}
-                    value={topic}
-                    onValueChange={(id) => {
-                      setTopic(id as TopicId);
-                      setReceipt(null);
-                    }}
-                    label="Inquiry topic"
-                    className="border border-stone-200/80 bg-stone-100/90 dark:border-[#342c24] dark:bg-[#1f1a16]"
-                  />
-                </div>
-                <div className="flex flex-wrap gap-2 sm:hidden">
+                <div
+                  role="tablist"
+                  aria-label="Inquiry topic"
+                  className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100/90 p-1 sm:grid-cols-4 dark:bg-[#1f1a16]"
+                >
                   {TOPIC_TABS.map((tab) => {
                     const active = topic === tab.id;
                     return (
                       <button
                         key={tab.id}
                         type="button"
+                        role="tab"
+                        aria-selected={active}
                         onClick={() => {
-                          setTopic(tab.id as TopicId);
+                          setTopic(tab.id);
                           setReceipt(null);
                         }}
-                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        className={`relative flex h-9 cursor-pointer items-center justify-center rounded-lg px-2 text-[12.5px] font-semibold whitespace-nowrap transition-colors ${
                           active
-                            ? "border-amber-700 bg-amber-700 text-white dark:border-amber-500 dark:bg-amber-600"
-                            : "border-stone-200 bg-stone-50 text-stone-700 dark:border-[#342c24] dark:bg-[#1c1917] dark:text-stone-300"
+                            ? "text-stone-900 dark:text-[#f5f0e8]"
+                            : "text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200"
                         }`}
                       >
-                        {tab.label}
+                        {active && (
+                          <motion.span
+                            layoutId="contact-topic-pill"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 34,
+                            }}
+                            aria-hidden="true"
+                            className="absolute inset-0 rounded-lg bg-white shadow-[0_1px_3px_rgba(28,25,23,0.08)] dark:bg-[#2a241f]"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
                       </button>
                     );
                   })}
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-stone-500 dark:text-stone-400">
+                <p className="mt-2.5 text-[12.5px] leading-relaxed text-stone-500 dark:text-stone-400">
                   {activeTopic.helper}
                 </p>
               </div>
@@ -939,12 +940,17 @@ export function ContactClient() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.2 }}
-                    className="mt-7 space-y-5"
+                    className="mt-6 space-y-4"
                   >
                     <div className="grid gap-4 sm:grid-cols-2">
-                      <div className="space-y-1.5">
-                        <Label htmlFor="contact-name">Your Name</Label>
-                        <Input
+                      <div>
+                        <label
+                          htmlFor="contact-name"
+                          className="mb-1.5 block text-[13px] font-medium text-stone-700 dark:text-stone-200"
+                        >
+                          Full name
+                        </label>
+                        <input
                           id="contact-name"
                           type="text"
                           required
@@ -952,37 +958,56 @@ export function ContactClient() {
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Amina Rahman"
+                          className="h-11 w-full rounded-xl border border-stone-200/90 bg-stone-50/70 px-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-500/10 dark:border-[#342c24] dark:bg-[#12100e] dark:text-[#f5f0e8] dark:placeholder:text-stone-500 dark:focus:border-amber-500 dark:focus:bg-[#171411]"
                         />
                       </div>
-                      <div className="space-y-1.5">
-                        <Label htmlFor="contact-email">Email Address</Label>
-                        <Input
+                      <div>
+                        <label
+                          htmlFor="contact-email"
+                          className="mb-1.5 block text-[13px] font-medium text-stone-700 dark:text-stone-200"
+                        >
+                          Email address
+                        </label>
+                        <input
                           id="contact-email"
                           type="email"
                           required
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="amina@example.com"
+                          className="h-11 w-full rounded-xl border border-stone-200/90 bg-stone-50/70 px-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-500/10 dark:border-[#342c24] dark:bg-[#12100e] dark:text-[#f5f0e8] dark:placeholder:text-stone-500 dark:focus:border-amber-500 dark:focus:bg-[#171411]"
                         />
                       </div>
                     </div>
 
                     {topic === "booking" && (
                       <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                          <Label>Target Event Date (Optional)</Label>
+                        <div>
+                          <label className="mb-1.5 block text-[13px] font-medium text-stone-700 dark:text-stone-200">
+                            Event date{" "}
+                            <span className="font-normal text-stone-400 dark:text-stone-500">
+                              (optional)
+                            </span>
+                          </label>
                           <DatePicker
                             value={eventDate}
                             onChange={setEventDate}
                             clearable
                             placeholder="Select date"
+                            className="h-11 rounded-xl border-stone-200/90 bg-stone-50/70 dark:border-[#342c24] dark:bg-[#12100e]"
                           />
                         </div>
-                        <div className="space-y-1.5">
-                          <Label htmlFor="contact-guests">
-                            Estimated Guests (Optional)
-                          </Label>
-                          <Input
+                        <div>
+                          <label
+                            htmlFor="contact-guests"
+                            className="mb-1.5 block text-[13px] font-medium text-stone-700 dark:text-stone-200"
+                          >
+                            Estimated guests{" "}
+                            <span className="font-normal text-stone-400 dark:text-stone-500">
+                              (optional)
+                            </span>
+                          </label>
+                          <input
                             id="contact-guests"
                             type="number"
                             min={10}
@@ -990,19 +1015,25 @@ export function ContactClient() {
                             value={guests}
                             onChange={(e) => setGuests(e.target.value)}
                             placeholder="e.g. 150"
+                            className="h-11 w-full rounded-xl border border-stone-200/90 bg-stone-50/70 px-3.5 text-sm text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-500/10 dark:border-[#342c24] dark:bg-[#12100e] dark:text-[#f5f0e8] dark:placeholder:text-stone-500 dark:focus:border-amber-500 dark:focus:bg-[#171411]"
                           />
                         </div>
                       </div>
                     )}
 
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor="contact-message">Message</Label>
-                        <span className="font-mono text-[11px] text-stone-400 tabular-nums">
-                          {message.length} / 1000
+                    <div>
+                      <div className="mb-1.5 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="contact-message"
+                          className="text-[13px] font-medium text-stone-700 dark:text-stone-200"
+                        >
+                          Message
+                        </label>
+                        <span className="font-mono text-[11px] text-stone-400 tabular-nums dark:text-stone-500">
+                          {message.length}/1000
                         </span>
                       </div>
-                      <Textarea
+                      <textarea
                         id="contact-message"
                         required
                         minLength={10}
@@ -1011,14 +1042,15 @@ export function ContactClient() {
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         placeholder={activeTopic.placeholder}
+                        className="w-full resize-none rounded-xl border border-stone-200/90 bg-stone-50/70 px-3.5 py-3 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 transition focus:border-amber-600 focus:bg-white focus:outline-none focus:ring-4 focus:ring-amber-500/10 dark:border-[#342c24] dark:bg-[#12100e] dark:text-[#f5f0e8] dark:placeholder:text-stone-500 dark:focus:border-amber-500 dark:focus:bg-[#171411]"
                       />
                     </div>
 
-                    <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="inline-flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
-                        <MessageSquareText className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                        Routed to{" "}
-                        <span className="font-mono text-stone-700 dark:text-stone-200">
+                    <div className="flex flex-col-reverse gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:items-center sm:justify-between dark:border-[#2a241f]">
+                      <p className="inline-flex min-w-0 items-center justify-center gap-1.5 text-xs text-stone-500 sm:justify-start dark:text-stone-400">
+                        <MessageSquareText className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                        <span className="whitespace-nowrap">Routed to</span>
+                        <span className="truncate font-mono font-medium text-stone-700 dark:text-stone-200">
                           {activeTopic.email}
                         </span>
                       </p>
@@ -1028,12 +1060,13 @@ export function ContactClient() {
                         sparkCount={10}
                         sparkRadius={22}
                         duration={420}
+                        className="w-full sm:w-auto"
                       >
                         <Button
                           type="submit"
                           size="lg"
                           loading={submitting}
-                          className="w-full rounded-full px-7 sm:w-auto"
+                          className="h-11 w-full shrink-0 whitespace-nowrap rounded-full px-7 text-sm font-semibold sm:w-auto"
                         >
                           <Send className="h-4 w-4" />
                           Prepare Inquiry
