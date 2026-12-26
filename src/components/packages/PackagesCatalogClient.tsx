@@ -644,10 +644,10 @@ export function PackagesCatalogClient() {
                             type="button"
                             disabled={disabled}
                             onClick={() => toggleCompare(pkg)}
-                            className={`absolute right-3 top-12 z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                               selected
-                                ? "border-amber-600 bg-amber-700 text-white shadow-sm"
-                                : "border-white/60 bg-stone-900/70 text-white hover:bg-amber-700"
+                                ? "border-amber-500 bg-amber-700 text-white shadow-sm"
+                                : "border-white/25 bg-stone-950/60 text-white hover:border-amber-500/80 hover:bg-amber-700"
                             }`}
                           >
                             {selected ? (
