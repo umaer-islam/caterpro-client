@@ -95,10 +95,102 @@ export function CatalogListRow({
   onToggleCompare: (pkg: CateringPackage) => void;
 }) {
   return (
-    <article className="group grid overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md md:h-[232px] md:grid-cols-12">
+    <article className="group flex overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md dark:border-[#2e2721] dark:bg-[#171411] dark:hover:border-amber-500/40 md:grid md:h-[232px] md:grid-cols-12">
+      {/* Mobile Compact Horizontal Thumbnail */}
       <Link
         href={`/packages/${pkg.slug || pkg._id}`}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 md:col-span-4 md:aspect-auto md:h-full"
+        className="relative m-3 mr-0 h-[108px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-[#1f1a16] md:hidden"
+      >
+        {pkg.coverImage ? (
+          <img
+            src={pkg.coverImage}
+            alt={pkg.title}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+            <UtensilsCrossed className="h-6 w-6" />
+          </div>
+        )}
+        {pkg.ratingCount > 0 && (
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-stone-950/75 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+            <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
+            {pkg.ratingAverage.toFixed(1)}
+          </span>
+        )}
+      </Link>
+
+      {/* Mobile Compact Horizontal Content */}
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-3 md:hidden">
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate rounded-full bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+              {pkg.categoryName || "Catering"}
+            </span>
+            <button
+              type="button"
+              disabled={!selected && compareDisabled}
+              onClick={() => onToggleCompare(pkg)}
+              aria-label={selected ? "Remove from compare" : "Add to compare"}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                selected
+                  ? "border-amber-600 bg-amber-700 text-white dark:bg-amber-600"
+                  : "border-stone-200 bg-stone-50 text-stone-600 hover:border-amber-400 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-300"
+              }`}
+            >
+              {selected ? (
+                <Check className="h-3 w-3" />
+              ) : (
+                <GitCompareArrows className="h-3 w-3" />
+              )}
+              <span>{selected ? "Added" : "Compare"}</span>
+            </button>
+          </div>
+
+          <Link href={`/packages/${pkg.slug || pkg._id}`}>
+            <h3 className="mt-1.5 line-clamp-1 text-[15px] font-bold leading-snug text-stone-900 transition group-hover:text-amber-800 dark:text-[#f5f0e8] dark:group-hover:text-amber-400">
+              {pkg.title}
+            </h3>
+          </Link>
+
+          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-stone-500 dark:text-stone-400">
+            <span className="inline-flex items-center gap-0.5">
+              <Users className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-400" />
+              {pkg.minGuests}
+              {pkg.maxGuests ? `–${pkg.maxGuests}` : "+"}
+            </span>
+            {pkg.menuItems.length > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{pkg.menuItems.length} courses</span>
+              </>
+            )}
+          </p>
+        </div>
+
+        <div className="mt-2 flex items-end justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-sm font-extrabold leading-none text-amber-800 tabular-nums dark:text-amber-400">
+              {formatBDT(pkg.pricePerPerson)}
+              <span className="ml-0.5 text-[10px] font-medium text-stone-500 dark:text-stone-400">
+                /guest
+              </span>
+            </p>
+          </div>
+          <Link
+            href={`/packages/${pkg.slug || pkg._id}`}
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-700 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
+          >
+            View
+            <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Desktop Editorial Horizontal Thumbnail */}
+      <Link
+        href={`/packages/${pkg.slug || pkg._id}`}
+        className="relative hidden overflow-hidden bg-stone-100 dark:bg-[#1f1a16] md:col-span-4 md:block md:h-full"
       >
         <div className="absolute inset-0">
           <GlareHover
@@ -118,7 +210,7 @@ export function CatalogListRow({
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
               />
             ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800">
+              <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
                 <UtensilsCrossed className="h-8 w-8" />
                 <span className="mt-1.5 text-xs font-semibold">No image uploaded</span>
               </div>
@@ -127,19 +219,20 @@ export function CatalogListRow({
         </div>
       </Link>
 
-      <div className="flex min-w-0 flex-col justify-between p-5 md:col-span-8 md:h-full md:px-6 md:py-4">
+      {/* Desktop Editorial Content */}
+      <div className="hidden min-w-0 flex-col justify-between md:col-span-8 md:flex md:h-full md:px-6 md:py-4">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="amber">{pkg.categoryName || "Catering"}</Badge>
               {pkg.ratingCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
+                <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:bg-[#241f1b] dark:text-stone-200">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                   {pkg.ratingAverage.toFixed(1)} ({pkg.ratingCount})
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700">
-                <Users className="h-3.5 w-3.5 text-amber-700" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2.5 py-0.5 text-xs font-semibold text-stone-700 dark:bg-[#241f1b] dark:text-stone-200">
+                <Users className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                 Min {pkg.minGuests}
                 {pkg.maxGuests ? `–${pkg.maxGuests}` : "+"} guests
               </span>
@@ -152,7 +245,7 @@ export function CatalogListRow({
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                 selected
                   ? "border-amber-600 bg-amber-700 text-white"
-                  : "border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900"
+                  : "border-stone-200 bg-stone-50 text-stone-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-300"
               }`}
             >
               {selected ? (
@@ -165,11 +258,11 @@ export function CatalogListRow({
           </div>
 
           <Link href={`/packages/${pkg.slug || pkg._id}`}>
-            <h3 className="mt-2 truncate font-serif text-xl font-bold text-stone-900 transition group-hover:text-amber-800">
+            <h3 className="mt-2 truncate font-serif text-xl font-bold text-stone-900 transition group-hover:text-amber-800 dark:text-[#f5f0e8] dark:group-hover:text-amber-400">
               {pkg.title}
             </h3>
           </Link>
-          <p className="mt-1 line-clamp-2 text-sm leading-snug text-stone-600">
+          <p className="mt-1 line-clamp-2 text-sm leading-snug text-stone-600 dark:text-stone-400">
             {pkg.description}
           </p>
 
@@ -178,14 +271,14 @@ export function CatalogListRow({
               {pkg.menuItems.slice(0, 3).map((item, idx) => (
                 <span
                   key={item._id || idx}
-                  className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-xs text-stone-700"
+                  className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-xs text-stone-700 dark:bg-[#241f1b] dark:text-stone-300"
                 >
-                  <UtensilsCrossed className="h-3 w-3 text-amber-700" />
+                  <UtensilsCrossed className="h-3 w-3 text-amber-700 dark:text-amber-400" />
                   {item.name}
                 </span>
               ))}
               {pkg.menuItems.length > 3 && (
-                <span className="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">
+                <span className="rounded-lg bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500 dark:bg-[#241f1b] dark:text-stone-400">
                   +{pkg.menuItems.length - 3} more
                 </span>
               )}
@@ -193,12 +286,12 @@ export function CatalogListRow({
           )}
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-2.5">
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-2.5 dark:border-[#2a241f]">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-500 dark:text-stone-400">
               Fixed Price / Person
             </span>
-            <p className="text-xl font-extrabold text-amber-800">
+            <p className="text-xl font-extrabold text-amber-800 dark:text-amber-400">
               {formatBDT(pkg.pricePerPerson)}
             </p>
           </div>
