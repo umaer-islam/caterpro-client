@@ -539,7 +539,7 @@ export const api = {
   newsletter: {
     subscribe: (payload: { email: string; source?: string }) =>
       apiRequest<{
-        subscriber: NewsletterSubscriber;
+        subscribed: boolean;
         alreadySubscribed: boolean;
         reactivated: boolean;
       }>("/api/newsletter/subscribe", {
