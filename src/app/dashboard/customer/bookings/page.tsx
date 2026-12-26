@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { StyledSelect } from "@/components/ui/select";
+import { Pagination } from "@/components/ui/Pagination";
 import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
@@ -28,12 +29,22 @@ import {
   getPaymentDisplayLabel,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { Booking } from "@/lib/types";
+import type { Booking, PaginationMeta } from "@/lib/types";
+
+const DEFAULT_LIMIT = 10;
 
 export default function CustomerBookingsPage() {
   const { showToast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -49,9 +60,11 @@ export default function CustomerBookingsPage() {
     try {
       const res = await api.bookings.listMy({
         status: statusFilter || undefined,
-        limit: 30,
+        page,
+        limit,
       });
       setBookings(res.items);
+      setPagination(res.pagination);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to load bookings",
@@ -60,14 +73,16 @@ export default function CustomerBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, showToast]);
+  }, [statusFilter, page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
     api.bookings
-      .listMy({ status: statusFilter || undefined, limit: 30 })
+      .listMy({ status: statusFilter || undefined, page, limit })
       .then((res) => {
-        if (active) setBookings(res.items);
+        if (!active) return;
+        setBookings(res.items);
+        setPagination(res.pagination);
       })
       .catch((err) => {
         if (active) {
@@ -83,7 +98,7 @@ export default function CustomerBookingsPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter, showToast]);
+  }, [statusFilter, page, limit, showToast]);
 
   const handleCancel = async (bookingId: string) => {
     setBusyId(bookingId);
@@ -156,7 +171,10 @@ export default function CustomerBookingsPage() {
         </div>
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="All Statuses"
           className="w-44 font-medium"
           options={[
@@ -295,6 +313,18 @@ export default function CustomerBookingsPage() {
               </div>
             </Card>
           ))}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[10, 20, 40]}
+            itemLabel="bookings"
+            disabled={loading}
+          />
         </div>
       )}
 

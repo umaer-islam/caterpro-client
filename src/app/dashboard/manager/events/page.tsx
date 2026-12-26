@@ -9,11 +9,14 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT, formatDate, getBookingStatusTone } from "@/lib/format";
 import type { Booking, BookingStatus } from "@/lib/types";
+
+const EVENTS_PER_PAGE = 10;
 
 const NEXT_STAGE: Partial<Record<BookingStatus, BookingStatus>> = {
   Confirmed: "Preparation",
@@ -27,6 +30,8 @@ export default function ManagerEventsPage() {
   const { showToast } = useToast();
   const [events, setEvents] = useState<Booking[]>([]);
   const [filter, setFilter] = useState<EventFilter>("all");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(EVENTS_PER_PAGE);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -96,6 +101,13 @@ export default function ManagerEventsPage() {
     return true;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / limit));
+  const safePage = Math.min(page, totalPages);
+  const pagedEvents = filteredEvents.slice(
+    (safePage - 1) * limit,
+    safePage * limit
+  );
+
   const pillTabs = [
     { id: "all", label: "All", badge: events.length },
     {
@@ -133,7 +145,10 @@ export default function ManagerEventsPage() {
         <PillTabs
           tabs={pillTabs}
           value={filter}
-          onValueChange={(id) => setFilter(id as EventFilter)}
+          onValueChange={(id) => {
+            setFilter(id as EventFilter);
+            setPage(1);
+          }}
           label="Filter confirmed events"
           className="bg-stone-200/70 shadow-[0_8px_24px_-14px_rgba(28,25,23,0.16)]"
         />
@@ -149,7 +164,7 @@ export default function ManagerEventsPage() {
         />
       ) : (
         <div className="space-y-4">
-          {filteredEvents.map((ev) => {
+          {pagedEvents.map((ev) => {
             const nextStage = NEXT_STAGE[ev.status];
             return (
               <Card key={ev._id} className="p-6">
@@ -210,6 +225,23 @@ export default function ManagerEventsPage() {
               </Card>
             );
           })}
+
+          <Pagination
+            pagination={{
+              total: filteredEvents.length,
+              page: safePage,
+              limit,
+              totalPages,
+            }}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[10, 20, 40]}
+            itemLabel="events"
+            disabled={loading}
+          />
         </div>
       )}
     </div>

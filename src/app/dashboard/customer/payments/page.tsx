@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import {
@@ -28,7 +29,9 @@ import {
   formatDateTime,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { PaymentRecord } from "@/lib/types";
+import type { PaginationMeta, PaymentRecord } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 function CustomerPaymentsInner() {
   const prefersReduced = useReducedMotion();
@@ -37,15 +40,25 @@ function CustomerPaymentsInner() {
   const tranIdParam = searchParams.get("tranId");
 
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [copiedTran, setCopiedTran] = useState(false);
 
   useEffect(() => {
     let active = true;
     api.payments
-      .listMy({ limit: 50 })
+      .listMy({ page, limit })
       .then((res) => {
-        if (active) setPayments(res.items);
+        if (!active) return;
+        setPayments(res.items);
+        setPagination(res.pagination);
       })
       .catch(() => {})
       .finally(() => {
@@ -54,7 +67,7 @@ function CustomerPaymentsInner() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [page, limit]);
 
   const matchedPayment = useMemo(() => {
     if (!tranIdParam) return null;
@@ -403,6 +416,18 @@ function CustomerPaymentsInner() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 50]}
+            itemLabel="payments"
+            disabled={loading}
+          />
         </>
       )}
     </div>

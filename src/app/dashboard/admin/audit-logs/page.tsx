@@ -5,22 +5,43 @@ import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import type { AuditLogEntry } from "@/lib/types";
+import type { AuditLogEntry, PaginationMeta } from "@/lib/types";
+
+const DEFAULT_LIMIT = 15;
 
 export default function AdminAuditLogsPage() {
   const [logs, setLogs] = useState<AuditLogEntry[]>([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     api.auditLogs
-      .list({ limit: 50 })
-      .then((res) => setLogs(res.items))
+      .list({ page, limit })
+      .then((res) => {
+        if (!active) return;
+        setLogs(res.items);
+        setPagination(res.pagination);
+      })
       .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [page, limit]);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -116,6 +137,18 @@ export default function AdminAuditLogsPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[15, 25, 50]}
+            itemLabel="audit events"
+            disabled={loading}
+          />
         </>
       )}
     </div>

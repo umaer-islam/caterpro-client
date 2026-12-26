@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { ManagerPackagesSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
@@ -19,7 +20,10 @@ import type {
   EmbeddedMenuItem,
   MenuCourse,
   PackageStatus,
+  PaginationMeta,
 } from "@/lib/types";
+
+const DEFAULT_LIMIT = 9;
 
 const EMPTY_MENU_ITEM = (): EmbeddedMenuItem => ({
   name: "",
@@ -33,6 +37,14 @@ export default function ManagerPackagesPage() {
   const { showToast } = useToast();
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -63,10 +75,11 @@ export default function ManagerPackagesPage() {
     setLoading(true);
     try {
       const [pkgRes, catRes] = await Promise.all([
-        api.packages.listMine({ limit: 50 }),
+        api.packages.listMine({ page, limit }),
         api.categories.list(),
       ]);
       setPackages(pkgRes.items);
+      setPagination(pkgRes.pagination);
       setCategories(catRes);
     } catch (err) {
       showToast(
@@ -76,17 +89,18 @@ export default function ManagerPackagesPage() {
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      api.packages.listMine({ limit: 50 }),
+      api.packages.listMine({ page, limit }),
       api.categories.list(),
     ])
       .then(([pkgRes, catRes]) => {
         if (!active) return;
         setPackages(pkgRes.items);
+        setPagination(pkgRes.pagination);
         setCategories(catRes);
       })
       .catch((err) => {
@@ -103,7 +117,7 @@ export default function ManagerPackagesPage() {
     return () => {
       active = false;
     };
-  }, [showToast]);
+  }, [page, limit, showToast]);
 
   const openCreateModal = () => {
     setEditingPkg(null);
@@ -316,6 +330,18 @@ export default function ManagerPackagesPage() {
               </div>
             </Card>
           ))}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[9, 18, 36]}
+            itemLabel="packages"
+            disabled={loading}
+          />
         </div>
       )}
 

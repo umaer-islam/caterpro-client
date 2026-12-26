@@ -21,6 +21,7 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,6 +31,7 @@ import { formatDateTime } from "@/lib/format";
 import type {
   Booking,
   ManagerReplyTarget,
+  PaginationMeta,
   SupportMessageVisibility,
   SupportTicket,
   SupportTicketCategory,
@@ -38,6 +40,8 @@ import type {
   SupportTicketStatus,
   UserProfile,
 } from "@/lib/types";
+
+const TICKETS_PER_PAGE = 12;
 
 const STATUS_OPTIONS: Array<{ value: SupportTicketStatus; label: string }> = [
   { value: "open", label: "Open" },
@@ -104,6 +108,13 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
 
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [counts, setCounts] = useState<SupportTicketCounts | null>(null);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: TICKETS_PER_PAGE,
+    totalPages: 1,
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTicket, setActiveTicket] = useState<SupportTicket | null>(null);
   const [loadingList, setLoadingList] = useState(true);
@@ -148,22 +159,28 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
           status: statusFilter || undefined,
           requesterRole: roleFilter || undefined,
           search: search.trim() || undefined,
-          limit: 50,
+          page,
+          limit: TICKETS_PER_PAGE,
         });
         setTickets(res.items);
+        setPagination(res.pagination);
         setCounts(res.counts);
       } else if (role === "manager" && managerTab === "assigned") {
         const res = await api.support.listAssigned({
           status: statusFilter || undefined,
-          limit: 50,
+          page,
+          limit: TICKETS_PER_PAGE,
         });
         setTickets(res.items);
+        setPagination(res.pagination);
       } else {
         const res = await api.support.listMy({
           status: statusFilter || undefined,
-          limit: 50,
+          page,
+          limit: TICKETS_PER_PAGE,
         });
         setTickets(res.items);
+        setPagination(res.pagination);
       }
     } catch (err) {
       showToast(
@@ -173,7 +190,7 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
     } finally {
       setLoadingList(false);
     }
-  }, [managerTab, role, roleFilter, search, showToast, statusFilter]);
+  }, [managerTab, role, roleFilter, search, page, showToast, statusFilter]);
 
   useEffect(() => {
     let active = true;
@@ -185,25 +202,31 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
             status: statusFilter || undefined,
             requesterRole: roleFilter || undefined,
             search: search.trim() || undefined,
-            limit: 50,
+            page,
+            limit: TICKETS_PER_PAGE,
           });
           if (!active) return;
           setTickets(res.items);
+          setPagination(res.pagination);
           setCounts(res.counts);
         } else if (role === "manager" && managerTab === "assigned") {
           const res = await api.support.listAssigned({
             status: statusFilter || undefined,
-            limit: 50,
+            page,
+            limit: TICKETS_PER_PAGE,
           });
           if (!active) return;
           setTickets(res.items);
+          setPagination(res.pagination);
         } else {
           const res = await api.support.listMy({
             status: statusFilter || undefined,
-            limit: 50,
+            page,
+            limit: TICKETS_PER_PAGE,
           });
           if (!active) return;
           setTickets(res.items);
+          setPagination(res.pagination);
         }
       } catch (err) {
         if (active) {
@@ -220,7 +243,7 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
     return () => {
       active = false;
     };
-  }, [managerTab, role, roleFilter, search, showToast, statusFilter]);
+  }, [managerTab, role, roleFilter, search, page, showToast, statusFilter]);
 
   // Load supporting options (bookings for customer/manager; managers for admin)
   useEffect(() => {
@@ -501,6 +524,7 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
             value={managerTab}
             onValueChange={(val) => {
               setManagerTab(val as "assigned" | "mine");
+              setPage(1);
               setSelectedId(null);
               setActiveTicket(null);
             }}
@@ -525,7 +549,10 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
               type="text"
               placeholder="Search code, subject, requester, booking..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
             />
           </div>
@@ -533,7 +560,10 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
 
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="All Statuses"
           options={[
             { value: "", label: "All Statuses" },
@@ -544,7 +574,10 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
         {role === "admin" && (
           <StyledSelect
             value={roleFilter}
-            onValueChange={setRoleFilter}
+            onValueChange={(v) => {
+              setRoleFilter(v);
+              setPage(1);
+            }}
             placeholder="All Requesters"
             options={[
               { value: "", label: "All Requesters" },
@@ -650,6 +683,14 @@ export function SupportTicketCenter({ role }: SupportTicketCenterProps) {
                   </button>
                 );
               })}
+
+              <Pagination
+                pagination={pagination}
+                onPageChange={setPage}
+                itemLabel="tickets"
+                disabled={loadingList}
+                className="mt-3"
+              />
             </div>
           )}
         </div>

@@ -7,17 +7,28 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import type { UserProfile, UserRole } from "@/lib/types";
+import type { PaginationMeta, UserProfile, UserRole } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function AdminCustomersPage() {
   const { showToast } = useToast();
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [selected, setSelected] = useState<UserProfile | null>(null);
@@ -28,9 +39,11 @@ export default function AdminCustomersPage() {
       const res = await api.users.listAdmin({
         role: "customer",
         search: search || undefined,
-        limit: 100,
+        page,
+        limit,
       });
       setCustomers(res.items);
+      setPagination(res.pagination);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to load customers",
@@ -39,7 +52,7 @@ export default function AdminCustomersPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, showToast]);
+  }, [search, page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
@@ -47,10 +60,13 @@ export default function AdminCustomersPage() {
       .listAdmin({
         role: "customer",
         search: search || undefined,
-        limit: 100,
+        page,
+        limit,
       })
       .then((res) => {
-        if (active) setCustomers(res.items);
+        if (!active) return;
+        setCustomers(res.items);
+        setPagination(res.pagination);
       })
       .catch((err) => {
         if (active) {
@@ -66,7 +82,7 @@ export default function AdminCustomersPage() {
     return () => {
       active = false;
     };
-  }, [search, showToast]);
+  }, [search, page, limit, showToast]);
 
   const handleRoleChange = async (userId: string, role: UserRole) => {
     setBusyId(userId);
@@ -102,7 +118,10 @@ export default function AdminCustomersPage() {
           type="text"
           placeholder="Search customers by name or email..."
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
         />
       </div>
@@ -217,6 +236,18 @@ export default function AdminCustomersPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 50]}
+            itemLabel="customers"
+            disabled={loading}
+          />
         </>
       )}
 

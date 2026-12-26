@@ -33,6 +33,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Input } from "@/components/ui/input";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
@@ -264,16 +265,6 @@ export function PackagesCatalogClient() {
     if (packages.length === 0) return null;
     return Math.min(...packages.map((p) => p.pricePerPerson));
   }, [packages]);
-
-  const pageNumbers = useMemo(() => {
-    const total = pagination.totalPages;
-    const current = pagination.page;
-    const pages: number[] = [];
-    const start = Math.max(1, current - 2);
-    const end = Math.min(total, current + 2);
-    for (let i = start; i <= end; i += 1) pages.push(i);
-    return pages;
-  }, [pagination.page, pagination.totalPages]);
 
   const rangeStart = pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1;
   const rangeEnd = Math.min(pagination.total, pagination.page * pagination.limit);
@@ -700,56 +691,20 @@ export function PackagesCatalogClient() {
               </AnimatePresence>
 
               {/* Numbered Pagination */}
-              {pagination.totalPages > 1 && (
-                <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pagination.page <= 1}
-                    onClick={() => {
-                      const prev = pagination.page - 1;
-                      setPage(prev);
-                      syncUrl(prev);
-                      document.getElementById("catalog-results")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                  >
-                    Previous
-                  </Button>
-
-                  {pageNumbers.map((num) => (
-                    <button
-                      key={num}
-                      type="button"
-                      onClick={() => {
-                        setPage(num);
-                        syncUrl(num);
-                        document.getElementById("catalog-results")?.scrollIntoView({ behavior: "smooth" });
-                      }}
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-semibold transition cursor-pointer ${
-                        num === pagination.page
-                          ? "bg-amber-700 text-white shadow-xs"
-                          : "border border-stone-200 bg-white text-stone-700 hover:border-amber-400 hover:text-amber-800"
-                      }`}
-                    >
-                      {num}
-                    </button>
-                  ))}
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={pagination.page >= pagination.totalPages}
-                    onClick={() => {
-                      const next = pagination.page + 1;
-                      setPage(next);
-                      syncUrl(next);
-                      document.getElementById("catalog-results")?.scrollIntoView({ behavior: "smooth" });
-                    }}
-                  >
-                    Next
-                  </Button>
-                </div>
-              )}
+              <Pagination
+                pagination={pagination}
+                onPageChange={(next) => {
+                  setPage(next);
+                  syncUrl(next);
+                  document
+                    .getElementById("catalog-results")
+                    ?.scrollIntoView({ behavior: "smooth" });
+                }}
+                itemLabel="packages"
+                showSinglePageSummary={false}
+                disabled={loading}
+                className="mt-10"
+              />
             </>
           )}
         </div>

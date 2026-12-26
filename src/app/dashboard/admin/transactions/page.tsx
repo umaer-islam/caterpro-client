@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
@@ -17,26 +18,46 @@ import {
   formatDateTime,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { AdminAnalytics, Booking, PaymentRecord } from "@/lib/types";
+import type {
+  AdminAnalytics,
+  Booking,
+  PaginationMeta,
+  PaymentRecord,
+} from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function AdminTransactionsPage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
   const [awaitingBookings, setAwaitingBookings] = useState<Booking[]>([]);
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [selectedTxn, setSelectedTxn] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      api.payments.listAdmin({ status: statusFilter || undefined, limit: 50 }),
+      api.payments.listAdmin({
+        status: statusFilter || undefined,
+        page,
+        limit,
+      }),
       api.analytics.admin(),
       api.bookings.listAdmin({ status: "Completed", limit: 50 }),
     ])
       .then(([payRes, anaRes, bookRes]) => {
         if (!active) return;
         setPayments(payRes.items);
+        setPagination(payRes.pagination);
         setAnalytics(anaRes);
         setAwaitingBookings(
           bookRes.items.filter((b) => b.paymentStatus !== "paid")
@@ -49,7 +70,7 @@ export default function AdminTransactionsPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter]);
+  }, [statusFilter, page, limit]);
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -66,7 +87,10 @@ export default function AdminTransactionsPage() {
 
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="All Statuses"
           className="w-full sm:w-52"
           options={[
@@ -317,6 +341,18 @@ export default function AdminTransactionsPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 50]}
+            itemLabel="transactions"
+            disabled={loading}
+          />
         </>
       )}
 

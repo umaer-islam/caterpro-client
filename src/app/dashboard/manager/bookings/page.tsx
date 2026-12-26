@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { EventListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
@@ -17,12 +18,22 @@ import {
   getBookingStatusTone,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { Booking } from "@/lib/types";
+import type { Booking, PaginationMeta } from "@/lib/types";
+
+const DEFAULT_LIMIT = 10;
 
 export default function ManagerBookingsPage() {
   const { showToast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [statusFilter, setStatusFilter] = useState("Pending");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
 
@@ -31,9 +42,11 @@ export default function ManagerBookingsPage() {
     try {
       const res = await api.bookings.listManager({
         status: statusFilter || undefined,
-        limit: 40,
+        page,
+        limit,
       });
       setBookings(res.items);
+      setPagination(res.pagination);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to load booking requests",
@@ -42,14 +55,16 @@ export default function ManagerBookingsPage() {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, showToast]);
+  }, [statusFilter, page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
     api.bookings
-      .listManager({ status: statusFilter || undefined, limit: 40 })
+      .listManager({ status: statusFilter || undefined, page, limit })
       .then((res) => {
-        if (active) setBookings(res.items);
+        if (!active) return;
+        setBookings(res.items);
+        setPagination(res.pagination);
       })
       .catch((err) => {
         if (active) {
@@ -65,7 +80,7 @@ export default function ManagerBookingsPage() {
     return () => {
       active = false;
     };
-  }, [statusFilter, showToast]);
+  }, [statusFilter, page, limit, showToast]);
 
   const handleDecision = async (
     bookingId: string,
@@ -106,7 +121,10 @@ export default function ManagerBookingsPage() {
 
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="Pending Requests"
           className="w-48 font-medium"
           options={[
@@ -210,6 +228,18 @@ export default function ManagerBookingsPage() {
               </div>
             </Card>
           ))}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[10, 20, 40]}
+            itemLabel="bookings"
+            disabled={loading}
+          />
         </div>
       )}
     </div>

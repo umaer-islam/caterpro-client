@@ -8,18 +8,29 @@ import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatBDT } from "@/lib/format";
-import type { CateringPackage, PackageStatus } from "@/lib/types";
+import type { CateringPackage, PackageStatus, PaginationMeta } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function AdminPackagesPage() {
   const { showToast } = useToast();
   const [packages, setPackages] = useState<CateringPackage[]>([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [selectedPkg, setSelectedPkg] = useState<CateringPackage | null>(null);
   const [deletingPkg, setDeletingPkg] = useState<CateringPackage | null>(null);
@@ -32,9 +43,11 @@ export default function AdminPackagesPage() {
         includeAll: true,
         search: search || undefined,
         status: (statusFilter || undefined) as PackageStatus | undefined,
-        limit: 50,
+        page,
+        limit,
       });
       setPackages(res.items);
+      setPagination(res.pagination);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Failed to load packages",
@@ -43,7 +56,7 @@ export default function AdminPackagesPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, showToast]);
+  }, [search, statusFilter, page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
@@ -52,10 +65,13 @@ export default function AdminPackagesPage() {
         includeAll: true,
         search: search || undefined,
         status: (statusFilter || undefined) as PackageStatus | undefined,
-        limit: 50,
+        page,
+        limit,
       })
       .then((res) => {
-        if (active) setPackages(res.items);
+        if (!active) return;
+        setPackages(res.items);
+        setPagination(res.pagination);
       })
       .catch((err) => {
         if (active) {
@@ -71,7 +87,7 @@ export default function AdminPackagesPage() {
     return () => {
       active = false;
     };
-  }, [search, statusFilter, showToast]);
+  }, [search, statusFilter, page, limit, showToast]);
 
   const setStatus = async (id: string, status: PackageStatus) => {
     try {
@@ -118,13 +134,19 @@ export default function AdminPackagesPage() {
             type="text"
             placeholder="Search packages or dishes..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="All Statuses"
           className="w-full sm:w-44"
           options={[
@@ -295,6 +317,18 @@ export default function AdminPackagesPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 50]}
+            itemLabel="packages"
+            disabled={loading}
+          />
         </>
       )}
 

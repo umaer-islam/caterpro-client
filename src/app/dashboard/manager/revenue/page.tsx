@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import {
   KpiGridSkeleton,
   PageHeaderSkeleton,
@@ -28,25 +29,42 @@ import {
   formatDateTime,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { Booking, ManagerAnalytics, PaymentRecord } from "@/lib/types";
+import type {
+  Booking,
+  ManagerAnalytics,
+  PaginationMeta,
+  PaymentRecord,
+} from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function ManagerRevenuePage() {
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
   const [awaitingBookings, setAwaitingBookings] = useState<Booking[]>([]);
   const [analytics, setAnalytics] = useState<ManagerAnalytics | null>(null);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [selectedTxn, setSelectedTxn] = useState<PaymentRecord | null>(null);
   const [loading, setLoading] = useState(true);
+  const [tableLoading, setTableLoading] = useState(false);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      api.payments.listManager({ limit: 50 }),
+      api.payments.listManager({ page, limit }),
       api.analytics.manager(),
       api.bookings.listManager({ status: "Completed", limit: 50 }),
     ])
       .then(([payRes, anaRes, bookingRes]) => {
         if (!active) return;
         setPayments(payRes.items);
+        setPagination(payRes.pagination);
         setAnalytics(anaRes);
         setAwaitingBookings(
           bookingRes.items.filter((b) => b.paymentStatus !== "paid")
@@ -54,12 +72,15 @@ export default function ManagerRevenuePage() {
       })
       .catch(() => {})
       .finally(() => {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+          setTableLoading(false);
+        }
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [page, limit]);
 
   if (loading) {
     return (
@@ -259,6 +280,20 @@ export default function ManagerRevenuePage() {
             </table>
           </div>
         </Card>
+      )}
+
+      {payments.length > 0 && (
+        <Pagination
+          pagination={pagination}
+          onPageChange={setPage}
+          onLimitChange={(next) => {
+            setLimit(next);
+            setPage(1);
+          }}
+          limitOptions={[12, 24, 50]}
+          itemLabel="transactions"
+          disabled={tableLoading}
+        />
       )}
 
       {/* Transaction Details Modal */}

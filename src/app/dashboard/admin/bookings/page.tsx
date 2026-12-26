@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { DatePicker } from "@/components/ui/date-picker";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { api } from "@/lib/api";
@@ -17,7 +18,9 @@ import {
   getBookingStatusTone,
   getPaymentStatusTone,
 } from "@/lib/format";
-import type { Booking, UserProfile } from "@/lib/types";
+import type { Booking, PaginationMeta, UserProfile } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function AdminBookingsPage() {
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -27,6 +30,14 @@ export default function AdminBookingsPage() {
   const [paymentFilter, setPaymentFilter] = useState("");
   const [managerFilter, setManagerFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -45,10 +56,13 @@ export default function AdminBookingsPage() {
         paymentStatus: paymentFilter || undefined,
         managerId: managerFilter || undefined,
         eventDate: dateFilter || undefined,
-        limit: 50,
+        page,
+        limit,
       })
       .then((res) => {
-        if (active) setBookings(res.items);
+        if (!active) return;
+        setBookings(res.items);
+        setPagination(res.pagination);
       })
       .catch(() => {})
       .finally(() => {
@@ -57,7 +71,7 @@ export default function AdminBookingsPage() {
     return () => {
       active = false;
     };
-  }, [search, statusFilter, paymentFilter, managerFilter, dateFilter]);
+  }, [search, statusFilter, paymentFilter, managerFilter, dateFilter, page, limit]);
 
   const hasFilters = Boolean(
     search || statusFilter || paymentFilter || managerFilter || dateFilter
@@ -86,6 +100,7 @@ export default function AdminBookingsPage() {
               setPaymentFilter("");
               setManagerFilter("");
               setDateFilter("");
+              setPage(1);
             }}
           >
             Clear All Filters
@@ -101,14 +116,20 @@ export default function AdminBookingsPage() {
             type="text"
             placeholder="Search booking code, customer, or package..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
 
         <StyledSelect
           value={managerFilter}
-          onValueChange={setManagerFilter}
+          onValueChange={(v) => {
+            setManagerFilter(v);
+            setPage(1);
+          }}
           placeholder="All Managers"
           options={[
             { value: "", label: "All Managers" },
@@ -121,14 +142,20 @@ export default function AdminBookingsPage() {
 
         <DatePicker
           value={dateFilter}
-          onChange={setDateFilter}
+          onChange={(v) => {
+            setDateFilter(v);
+            setPage(1);
+          }}
           clearable
           placeholder="Event date"
         />
 
         <StyledSelect
           value={statusFilter}
-          onValueChange={setStatusFilter}
+          onValueChange={(v) => {
+            setStatusFilter(v);
+            setPage(1);
+          }}
           placeholder="All Status"
           options={[
             { value: "", label: "All Status" },
@@ -144,7 +171,10 @@ export default function AdminBookingsPage() {
 
         <StyledSelect
           value={paymentFilter}
-          onValueChange={setPaymentFilter}
+          onValueChange={(v) => {
+            setPaymentFilter(v);
+            setPage(1);
+          }}
           placeholder="All Payments"
           options={[
             { value: "", label: "All Payments" },
@@ -263,6 +293,18 @@ export default function AdminBookingsPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 50]}
+            itemLabel="bookings"
+            disabled={loading}
+          />
         </>
       )}
     </div>

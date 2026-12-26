@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { TableSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
@@ -26,7 +27,10 @@ import type {
   NewsletterSubscriber,
   NewsletterSubscriberCounts,
   NewsletterSubscriberStatus,
+  PaginationMeta,
 } from "@/lib/types";
+
+const DEFAULT_LIMIT = 15;
 
 export default function AdminNewsletterPage() {
   const { showToast } = useToast();
@@ -40,6 +44,14 @@ export default function AdminNewsletterPage() {
   const [statusFilter, setStatusFilter] = useState<
     "all" | NewsletterSubscriberStatus
   >("all");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<NewsletterSubscriber | null>(
@@ -54,9 +66,11 @@ export default function AdminNewsletterPage() {
       const res = await api.newsletter.listAdmin({
         status: statusFilter === "all" ? undefined : statusFilter,
         search: search.trim() || undefined,
-        limit: 100,
+        page,
+        limit,
       });
       setSubscribers(res.items);
+      setPagination(res.pagination);
       setCounts(res.counts);
     } catch (err) {
       showToast(
@@ -68,20 +82,23 @@ export default function AdminNewsletterPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, statusFilter, showToast]);
+  }, [search, statusFilter, page, limit, showToast]);
 
   useEffect(() => {
     let active = true;
     const timer = window.setTimeout(() => {
+      setLoading(true);
       api.newsletter
         .listAdmin({
           status: statusFilter === "all" ? undefined : statusFilter,
           search: search.trim() || undefined,
-          limit: 100,
+          page,
+          limit,
         })
         .then((res) => {
           if (!active) return;
           setSubscribers(res.items);
+          setPagination(res.pagination);
           setCounts(res.counts);
         })
         .catch((err) => {
@@ -102,7 +119,7 @@ export default function AdminNewsletterPage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [search, statusFilter, showToast]);
+  }, [search, statusFilter, page, limit, showToast]);
 
   const handleToggleStatus = async (sub: NewsletterSubscriber) => {
     const nextStatus: NewsletterSubscriberStatus =
@@ -280,16 +297,20 @@ export default function AdminNewsletterPage() {
             type="text"
             placeholder="Search subscriber email..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             className="h-10 w-full rounded-xl border border-stone-300 bg-white pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
 
         <StyledSelect
           value={statusFilter}
-          onValueChange={(val) =>
-            setStatusFilter(val as "all" | NewsletterSubscriberStatus)
-          }
+          onValueChange={(val) => {
+            setStatusFilter(val as "all" | NewsletterSubscriberStatus);
+            setPage(1);
+          }}
           className="h-10 w-full sm:w-44 text-sm font-medium"
           options={[
             { value: "all", label: "All Statuses" },
@@ -419,6 +440,18 @@ export default function AdminNewsletterPage() {
               </table>
             </div>
           </Card>
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[15, 30, 50]}
+            itemLabel="subscribers"
+            disabled={loading}
+          />
         </>
       )}
 

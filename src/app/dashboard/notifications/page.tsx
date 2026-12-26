@@ -14,11 +14,14 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { Pagination } from "@/components/ui/Pagination";
 import { NotificationListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import type { AppNotification } from "@/lib/types";
+import type { AppNotification, PaginationMeta } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function NotificationsPage() {
   const { showToast } = useToast();
@@ -33,15 +36,24 @@ export default function NotificationsPage() {
     triggerTestAlert,
   } = useNotificationAlerts();
   const [items, setItems] = useState<AppNotification[]>([]);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(DEFAULT_LIMIT);
+  const [pagination, setPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     api.notifications
-      .list({ limit: 40 })
+      .list({ page, limit })
       .then((res) => {
         if (!active) return;
         setItems(res.items);
+        setPagination(res.pagination);
         setUnreadCount(res.unreadCount);
       })
       .catch((err) => {
@@ -57,7 +69,7 @@ export default function NotificationsPage() {
     return () => {
       active = false;
     };
-  }, [setUnreadCount, showToast]);
+  }, [page, limit, setUnreadCount, showToast]);
 
   const handleMarkRead = async (id: string) => {
     await api.notifications.markRead(id);
@@ -179,6 +191,18 @@ export default function NotificationsPage() {
               </div>
             </Card>
           ))}
+
+          <Pagination
+            pagination={pagination}
+            onPageChange={setPage}
+            onLimitChange={(next) => {
+              setLimit(next);
+              setPage(1);
+            }}
+            limitOptions={[12, 24, 40]}
+            itemLabel="notifications"
+            disabled={loading}
+          />
         </div>
       )}
     </div>

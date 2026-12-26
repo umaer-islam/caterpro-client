@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
+import { Pagination } from "@/components/ui/Pagination";
 import { StyledSelect } from "@/components/ui/select";
 import { ManagerCardsSkeleton, Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
@@ -28,9 +29,12 @@ import type {
   CateringPackage,
   ManagerApplication,
   ManagerApplicationStatus,
+  PaginationMeta,
   UserProfile,
   UserStatus,
 } from "@/lib/types";
+
+const DEFAULT_LIMIT = 12;
 
 export default function AdminManagersPage() {
   const { showToast } = useToast();
@@ -44,6 +48,14 @@ export default function AdminManagersPage() {
     ManagerApplicationStatus | "all"
   >("pending");
   const [applications, setApplications] = useState<ManagerApplication[]>([]);
+  const [appPage, setAppPage] = useState(1);
+  const [appLimit, setAppLimit] = useState(DEFAULT_LIMIT);
+  const [appPagination, setAppPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [pendingCount, setPendingCount] = useState(0);
   const [appsLoading, setAppsLoading] = useState(false);
 
@@ -55,6 +67,14 @@ export default function AdminManagersPage() {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   const [managers, setManagers] = useState<UserProfile[]>([]);
+  const [mgrPage, setMgrPage] = useState(1);
+  const [mgrLimit, setMgrLimit] = useState(DEFAULT_LIMIT);
+  const [mgrPagination, setMgrPagination] = useState<PaginationMeta>({
+    total: 0,
+    page: 1,
+    limit: DEFAULT_LIMIT,
+    totalPages: 1,
+  });
   const [customers, setCustomers] = useState<UserProfile[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -75,11 +95,13 @@ export default function AdminManagersPage() {
         api.users.listAdmin({
           role: "manager",
           search: search || undefined,
-          limit: 100,
+          page: mgrPage,
+          limit: mgrLimit,
         }),
         api.users.listAdmin({ role: "customer", limit: 100 }),
       ]);
       setManagers(mgrRes.items);
+      setMgrPagination(mgrRes.pagination);
       setCustomers(custRes.items);
     } catch (err) {
       showToast(
@@ -89,7 +111,7 @@ export default function AdminManagersPage() {
     } finally {
       setLoading(false);
     }
-  }, [search, showToast]);
+  }, [search, mgrPage, mgrLimit, showToast]);
 
   useEffect(() => {
     let active = true;
@@ -97,13 +119,15 @@ export default function AdminManagersPage() {
       api.users.listAdmin({
         role: "manager",
         search: search || undefined,
-        limit: 100,
+        page: mgrPage,
+        limit: mgrLimit,
       }),
       api.users.listAdmin({ role: "customer", limit: 100 }),
     ])
       .then(([mgrRes, custRes]) => {
         if (!active) return;
         setManagers(mgrRes.items);
+        setMgrPagination(mgrRes.pagination);
         setCustomers(custRes.items);
       })
       .catch((err) => {
@@ -120,7 +144,7 @@ export default function AdminManagersPage() {
     return () => {
       active = false;
     };
-  }, [search, showToast]);
+  }, [search, mgrPage, mgrLimit, showToast]);
 
   const handleStatusToggle = async (manager: UserProfile) => {
     const next: UserStatus =
@@ -187,9 +211,11 @@ export default function AdminManagersPage() {
       const res = await api.managerApplications.listAdmin({
         status: appStatusFilter === "all" ? undefined : appStatusFilter,
         search: search || undefined,
-        limit: 50,
+        page: appPage,
+        limit: appLimit,
       });
       setApplications(res.items);
+      setAppPagination(res.pagination);
       setPendingCount(res.pendingCount);
     } catch (err) {
       showToast(
@@ -199,7 +225,7 @@ export default function AdminManagersPage() {
     } finally {
       setAppsLoading(false);
     }
-  }, [appStatusFilter, search, showToast]);
+  }, [appStatusFilter, search, appPage, appLimit, showToast]);
 
   useEffect(() => {
     let active = true;
@@ -207,11 +233,13 @@ export default function AdminManagersPage() {
       .listAdmin({
         status: appStatusFilter === "all" ? undefined : appStatusFilter,
         search: search || undefined,
-        limit: 50,
+        page: appPage,
+        limit: appLimit,
       })
       .then((res) => {
         if (!active) return;
         setApplications(res.items);
+        setAppPagination(res.pagination);
         setPendingCount(res.pendingCount);
       })
       .catch((err) => {
@@ -228,7 +256,7 @@ export default function AdminManagersPage() {
     return () => {
       active = false;
     };
-  }, [appStatusFilter, search, showToast]);
+  }, [appStatusFilter, search, appPage, appLimit, showToast]);
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -289,7 +317,11 @@ export default function AdminManagersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <PillTabs
           tabs={[
-            { id: "managers", label: "Active Managers", badge: managers.length },
+            {
+              id: "managers",
+              label: "Active Managers",
+              badge: mgrPagination.total || managers.length,
+            },
             { id: "applications", label: "Applications", badge: pendingCount },
           ]}
           value={activeTab}
@@ -310,7 +342,11 @@ export default function AdminManagersPage() {
                 : "Search managers by name, email, or business..."
             }
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setMgrPage(1);
+              setAppPage(1);
+            }}
             className="w-full rounded-xl border border-stone-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-amber-600 focus:outline-none"
           />
         </div>
@@ -324,7 +360,10 @@ export default function AdminManagersPage() {
                 <button
                   key={st}
                   type="button"
-                  onClick={() => setAppStatusFilter(st)}
+                  onClick={() => {
+                    setAppStatusFilter(st);
+                    setAppPage(1);
+                  }}
                   className={`rounded-full border px-3.5 py-1 text-xs font-semibold capitalize transition cursor-pointer ${
                     appStatusFilter === st
                       ? "border-amber-700 bg-amber-700 text-white"
@@ -466,6 +505,20 @@ export default function AdminManagersPage() {
               ))}
             </div>
           )}
+
+          {!appsLoading && applications.length > 0 && (
+            <Pagination
+              pagination={appPagination}
+              onPageChange={setAppPage}
+              onLimitChange={(next) => {
+                setAppLimit(next);
+                setAppPage(1);
+              }}
+              limitOptions={[12, 24, 50]}
+              itemLabel="applications"
+              disabled={appsLoading}
+            />
+          )}
         </div>
       ) : loading ? (
         <ManagerCardsSkeleton count={4} />
@@ -530,6 +583,20 @@ export default function AdminManagersPage() {
             </Card>
           ))}
         </div>
+      )}
+
+      {activeTab === "managers" && !loading && managers.length > 0 && (
+        <Pagination
+          pagination={mgrPagination}
+          onPageChange={setMgrPage}
+          onLimitChange={(next) => {
+            setMgrLimit(next);
+            setMgrPage(1);
+          }}
+          limitOptions={[12, 24, 50]}
+          itemLabel="managers"
+          disabled={loading}
+        />
       )}
 
       {/* Approve / Reject Application Modal */}
