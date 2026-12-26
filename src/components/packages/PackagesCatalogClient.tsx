@@ -625,7 +625,7 @@ export function PackagesCatalogClient() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.24 }}
-                    className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                    className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
                   >
                     {packages.map((pkg, idx) => {
                       const selected = compareIds.includes(pkg._id);
@@ -637,14 +637,14 @@ export function PackagesCatalogClient() {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true, amount: 0.1 }}
                           transition={{ duration: 0.32, delay: idx * 0.04 }}
-                          className="relative flex h-full flex-col"
+                          className="relative flex h-full min-w-0 flex-col"
                         >
                           <PackageCard pkg={pkg} />
                           <button
                             type="button"
                             disabled={disabled}
                             onClick={() => toggleCompare(pkg)}
-                            className={`absolute right-3 top-3 z-20 inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                            className={`absolute right-2.5 top-2.5 z-20 inline-flex min-h-[30px] items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-md transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 sm:right-3 sm:top-3 ${
                               selected
                                 ? "border-amber-500 bg-amber-700 text-white shadow-sm"
                                 : "border-white/25 bg-stone-950/60 text-white hover:border-amber-500/80 hover:bg-amber-700"

@@ -155,7 +155,7 @@ export default function CustomerExplorePackagesPage() {
         />
       ) : (
         <>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {packages.map((pkg) => (
               <PackageCard key={pkg._id} pkg={pkg} />
             ))}

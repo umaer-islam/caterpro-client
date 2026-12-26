@@ -474,7 +474,7 @@ export function HomeClient() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.25 }}
-                className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+                className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3"
               >
                 {visiblePackages.map((pkg, idx) => (
                   <motion.div
@@ -483,7 +483,7 @@ export function HomeClient() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.1 }}
                     transition={{ duration: 0.35, delay: idx * 0.05 }}
-                    className="h-full"
+                    className="h-full min-w-0"
                   >
                     <PackageCard pkg={pkg} />
                   </motion.div>

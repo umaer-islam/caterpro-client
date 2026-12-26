@@ -97,11 +97,11 @@ export function CatalogListRow({
   onToggleCompare: (pkg: CateringPackage) => void;
 }) {
   return (
-    <article className="group flex overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md dark:border-[#2e2721] dark:bg-[#171411] dark:hover:border-amber-500/40 md:grid md:h-[232px] md:grid-cols-12">
+    <article className="group flex w-full min-w-0 overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition duration-300 hover:border-amber-300 hover:shadow-md dark:border-[#2e2721] dark:bg-[#171411] dark:hover:border-amber-500/40 md:grid md:h-[232px] md:grid-cols-12">
       {/* Mobile Compact Horizontal Thumbnail */}
       <Link
         href={`/packages/${pkg.slug || pkg._id}`}
-        className="relative m-3 mr-0 h-[108px] w-[104px] shrink-0 overflow-hidden rounded-xl bg-stone-100 dark:bg-[#1f1a16] md:hidden"
+        className="relative m-2.5 mr-0 h-[96px] w-[92px] shrink-0 overflow-hidden rounded-xl bg-stone-100 sm:m-3 sm:mr-0 sm:h-[108px] sm:w-[112px] dark:bg-[#1f1a16] md:hidden"
       >
         {pkg.coverImage ? (
           <img
@@ -111,11 +111,11 @@ export function CatalogListRow({
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-amber-50/70 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
-            <UtensilsCrossed className="h-6 w-6" />
+            <UtensilsCrossed className="h-5 w-5" />
           </div>
         )}
         {pkg.ratingCount > 0 && (
-          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-stone-950/75 px-1.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-xs">
+          <span className="absolute left-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full bg-stone-950/75 px-1.5 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-xs">
             <Star className="h-2.5 w-2.5 fill-amber-400 text-amber-400" />
             {pkg.ratingAverage.toFixed(1)}
           </span>
@@ -123,10 +123,10 @@ export function CatalogListRow({
       </Link>
 
       {/* Mobile Compact Horizontal Content */}
-      <div className="flex min-w-0 flex-1 flex-col justify-between p-3 md:hidden">
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate rounded-full bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
+      <div className="flex min-w-0 flex-1 flex-col justify-between p-2.5 sm:p-3 md:hidden">
+        <div className="min-w-0">
+          <div className="flex min-w-0 items-center justify-between gap-2">
+            <span className="min-w-0 truncate rounded-full bg-amber-100/90 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-500/15 dark:text-amber-300">
               {pkg.categoryName || "Catering"}
             </span>
             <button
@@ -134,7 +134,7 @@ export function CatalogListRow({
               disabled={!selected && compareDisabled}
               onClick={() => onToggleCompare(pkg)}
               aria-label={selected ? "Remove from compare" : "Add to compare"}
-              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+              className={`inline-flex h-[26px] shrink-0 items-center justify-center gap-1 rounded-full border px-2 text-[10px] font-semibold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                 selected
                   ? "border-amber-600 bg-amber-700 text-white dark:bg-amber-600"
                   : "border-stone-200 bg-stone-50 text-stone-600 hover:border-amber-400 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-300"
@@ -145,18 +145,18 @@ export function CatalogListRow({
               ) : (
                 <GitCompareArrows className="h-3 w-3" />
               )}
-              <span>{selected ? "Added" : "Compare"}</span>
+              <span className="hidden sm:inline">{selected ? "Added" : "Compare"}</span>
             </button>
           </div>
 
-          <Link href={`/packages/${pkg.slug || pkg._id}`}>
-            <h3 className="mt-1.5 line-clamp-1 text-[15px] font-bold leading-snug text-stone-900 transition group-hover:text-amber-800 dark:text-[#f5f0e8] dark:group-hover:text-amber-400">
+          <Link href={`/packages/${pkg.slug || pkg._id}`} className="block min-w-0">
+            <h3 className="mt-1.5 truncate text-[14.5px] font-bold leading-snug text-stone-900 transition group-hover:text-amber-800 sm:text-[15px] dark:text-[#f5f0e8] dark:group-hover:text-amber-400">
               {pkg.title}
             </h3>
           </Link>
 
-          <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-stone-500 dark:text-stone-400">
-            <span className="inline-flex items-center gap-0.5">
+          <p className="mt-0.5 flex min-w-0 items-center gap-1.5 truncate text-[11px] text-stone-500 dark:text-stone-400">
+            <span className="inline-flex shrink-0 items-center gap-0.5 tabular-nums">
               <Users className="h-3 w-3 shrink-0 text-amber-700 dark:text-amber-400" />
               {pkg.minGuests}
               {pkg.maxGuests ? `–${pkg.maxGuests}` : "+"}
@@ -164,24 +164,22 @@ export function CatalogListRow({
             {pkg.menuItems.length > 0 && (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{pkg.menuItems.length} courses</span>
+                <span className="truncate">{pkg.menuItems.length} courses</span>
               </>
             )}
           </p>
         </div>
 
-        <div className="mt-2 flex items-end justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-sm font-extrabold leading-none text-amber-800 tabular-nums dark:text-amber-400">
-              {formatBDT(pkg.pricePerPerson)}
-              <span className="ml-0.5 text-[10px] font-medium text-stone-500 dark:text-stone-400">
-                /guest
-              </span>
-            </p>
-          </div>
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="min-w-0 truncate text-[13.5px] font-extrabold leading-none text-amber-800 tabular-nums sm:text-sm dark:text-amber-400">
+            {formatBDT(pkg.pricePerPerson)}
+            <span className="ml-0.5 text-[10px] font-medium text-stone-500 dark:text-stone-400">
+              /guest
+            </span>
+          </p>
           <Link
             href={`/packages/${pkg.slug || pkg._id}`}
-            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-700 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500"
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-amber-700 px-2.5 text-[11px] font-semibold text-white transition hover:bg-amber-800 sm:px-3 dark:bg-amber-600 dark:hover:bg-amber-500"
           >
             View
             <ArrowRight className="h-3 w-3" />
