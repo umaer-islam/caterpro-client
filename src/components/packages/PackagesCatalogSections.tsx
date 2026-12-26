@@ -18,7 +18,9 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { BrandIcon } from "@/components/brand/BrandIcon";
+import { CompareWithAiPanel } from "@/components/packages/CompareWithAiPanel";
 import { type BlurAccordionItem } from "@/components/motion-brew/blur-accordion";
 import { HighlightText } from "@/components/motion-brew/highlight-text";
 import { MagneticButton } from "@/components/motion-brew/magnetic-button";
@@ -323,6 +325,13 @@ export function CatalogCompareBar({
   onRemove: (id: string) => void;
   onClear: () => void;
 }) {
+  const [focusAi, setFocusAi] = useState(false);
+
+  const handleOpenCompare = (openAi = false) => {
+    setFocusAi(openAi);
+    onOpen();
+  };
+
   return (
     <>
       <AnimatePresence>
@@ -360,7 +369,7 @@ export function CatalogCompareBar({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={onClear}
@@ -368,7 +377,21 @@ export function CatalogCompareBar({
                 >
                   Clear
                 </button>
-                <Button size="sm" onClick={onOpen} disabled={selected.length < 2}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={selected.length < 2}
+                  onClick={() => handleOpenCompare(true)}
+                  className="border-amber-400/40 bg-amber-500/15 text-amber-200 hover:border-amber-400 hover:bg-amber-500/25 hover:text-white"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Ask AI
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => handleOpenCompare(false)}
+                  disabled={selected.length < 2}
+                >
                   Compare Side-by-Side
                 </Button>
               </div>
@@ -379,9 +402,12 @@ export function CatalogCompareBar({
 
       <Modal
         open={open}
-        onClose={onClose}
+        onClose={() => {
+          setFocusAi(false);
+          onClose();
+        }}
         title="Side-by-Side Package Comparison"
-        description="Compare live published pricing, guest capacity, ratings, and included courses."
+        description="Compare live published pricing, guest capacity, ratings, and ask CaterPro AI for a tailored verdict."
         maxWidth="max-w-4xl"
       >
         <div className="overflow-x-auto">
@@ -394,7 +420,7 @@ export function CatalogCompareBar({
             {selected.map((pkg) => (
               <div
                 key={pkg._id}
-                className="flex flex-col rounded-2xl border border-stone-200 bg-[#faf8f5] p-4"
+                className="flex flex-col rounded-2xl border border-stone-200 bg-[#faf8f5] p-4 dark:border-[#2a241f] dark:bg-[#12100e]"
               >
                 {pkg.coverImage ? (
                   <img
@@ -403,7 +429,7 @@ export function CatalogCompareBar({
                     className="aspect-[16/10] w-full rounded-xl object-cover"
                   />
                 ) : (
-                  <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-amber-50 text-amber-700">
+                  <div className="flex aspect-[16/10] w-full items-center justify-center rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300">
                     <UtensilsCrossed className="h-7 w-7" />
                   </div>
                 )}
@@ -411,26 +437,26 @@ export function CatalogCompareBar({
                 <Badge tone="amber" className="mt-3 w-fit">
                   {pkg.categoryName || "Catering"}
                 </Badge>
-                <h4 className="mt-2 font-serif text-lg font-bold text-stone-900">
+                <h4 className="mt-2 text-lg font-bold tracking-tight text-stone-900 dark:text-[#f5f0e8]">
                   {pkg.title}
                 </h4>
 
-                <div className="mt-3 space-y-2 border-t border-stone-200/80 pt-3 text-xs">
+                <div className="mt-3 space-y-2 border-t border-stone-200/80 pt-3 text-xs dark:border-[#2a241f]">
                   <div className="flex items-center justify-between">
-                    <span className="text-stone-500">Price / Person</span>
-                    <span className="text-sm font-extrabold text-amber-800">
+                    <span className="text-stone-500 dark:text-stone-400">Price / Person</span>
+                    <span className="text-sm font-extrabold text-amber-800 tabular-nums dark:text-amber-400">
                       {formatBDT(pkg.pricePerPerson)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-stone-500">Guest Capacity</span>
-                    <span className="font-semibold text-stone-800">
+                    <span className="text-stone-500 dark:text-stone-400">Guest Capacity</span>
+                    <span className="font-semibold text-stone-800 dark:text-stone-200">
                       {pkg.minGuests}–{pkg.maxGuests || "Flexible"}
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-stone-500">Rating</span>
-                    <span className="inline-flex items-center gap-1 font-semibold text-stone-800">
+                    <span className="text-stone-500 dark:text-stone-400">Rating</span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-stone-800 dark:text-stone-200">
                       <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                       {pkg.ratingCount > 0
                         ? `${pkg.ratingAverage.toFixed(1)} (${pkg.ratingCount})`
@@ -438,22 +464,22 @@ export function CatalogCompareBar({
                     </span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-stone-500">Menu Courses</span>
-                    <span className="font-semibold text-stone-800">
+                    <span className="text-stone-500 dark:text-stone-400">Menu Courses</span>
+                    <span className="font-semibold text-stone-800 dark:text-stone-200">
                       {pkg.menuItems.length} items
                     </span>
                   </div>
                 </div>
 
                 {pkg.menuItems.length > 0 && (
-                  <div className="mt-3 border-t border-stone-200/80 pt-3">
+                  <div className="mt-3 border-t border-stone-200/80 pt-3 dark:border-[#2a241f]">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
                       Sample Menu
                     </p>
-                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700">
+                    <ul className="mt-1.5 space-y-1 text-xs text-stone-700 dark:text-stone-300">
                       {pkg.menuItems.slice(0, 5).map((item, idx) => (
                         <li key={item._id || idx} className="flex items-center gap-1.5">
-                          <Check className="h-3 w-3 shrink-0 text-emerald-600" />
+                          <Check className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" />
                           <span className="truncate">{item.name}</span>
                         </li>
                       ))}
@@ -473,6 +499,15 @@ export function CatalogCompareBar({
             ))}
           </div>
         </div>
+
+        {/* Interactive AI Comparison Assistant */}
+        {selected.length >= 2 && (
+          <CompareWithAiPanel
+            key={selected.map((p) => p._id).join("|")}
+            packages={selected}
+            autoFocus={focusAi}
+          />
+        )}
       </Modal>
     </>
   );
