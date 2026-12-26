@@ -1,16 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-  CheckCircle2,
-  MapPin,
-  ShieldCheck,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { MapPin, ShieldCheck, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import SlideCommit from "@/components/react-bits/SlideCommit";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { formatBDT } from "@/lib/format";
@@ -38,6 +33,8 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
   const [guestCount, setGuestCount] = useState(pkg.minGuests);
   const [specialNotes, setSpecialNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [slideErrorLabel, setSlideErrorLabel] = useState("Booking failed");
+  const createdBookingIdRef = useRef<string | null>(null);
 
   const validGuests = Math.max(
     pkg.minGuests,
@@ -51,15 +48,29 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
         )
       : 100;
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitBooking = async () => {
     if (!session?.user) {
       router.push(`/login?redirect=/packages/${pkg.slug || pkg._id}`);
-      return;
+      throw new Error("Please sign in first");
     }
     if (!eventDate) {
+      setSlideErrorLabel("Select event date");
       showToast("Please select an event date.", "error");
-      return;
+      throw new Error("Event date is required");
+    }
+    if (venueAddress.trim().length < 5) {
+      setSlideErrorLabel("Enter venue address");
+      showToast("Please enter a valid venue address (min 5 characters).", "error");
+      throw new Error("Venue address is required");
+    }
+    const guests = Number(guestCount);
+    if (!Number.isFinite(guests) || guests < pkg.minGuests || guests > pkg.maxGuests) {
+      setSlideErrorLabel(`Guests: ${pkg.minGuests}–${pkg.maxGuests}`);
+      showToast(
+        `Guest count must be between ${pkg.minGuests} and ${pkg.maxGuests}.`,
+        "error"
+      );
+      throw new Error("Invalid guest count");
     }
 
     setSubmitting(true);
@@ -69,23 +80,29 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
         eventDate,
         eventTime,
         eventType,
-        venueAddress,
-        guestCount: Number(guestCount),
-        specialNotes: specialNotes || undefined,
+        venueAddress: venueAddress.trim(),
+        guestCount: Math.floor(guests),
+        specialNotes: specialNotes.trim() || undefined,
       });
+      createdBookingIdRef.current = created._id;
       showToast(
         `Booking ${created.bookingCode} submitted! Awaiting manager confirmation.`,
         "success"
       );
-      router.push(`/dashboard/bookings/${created._id}`);
     } catch (err) {
-      showToast(
-        err instanceof Error ? err.message : "Failed to submit booking request",
-        "error"
-      );
+      const msg =
+        err instanceof Error ? err.message : "Failed to submit booking request";
+      setSlideErrorLabel("Booking failed");
+      showToast(msg, "error");
+      throw err;
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    void submitBooking().catch(() => {});
   };
 
   return (
@@ -255,10 +272,33 @@ export function BookingForm({ pkg }: { pkg: CateringPackage }) {
         </div>
 
         {session?.user ? (
-          <Button type="submit" loading={submitting} className="w-full" size="lg">
-            <CheckCircle2 className="h-4 w-4" />
-            Request Event Booking
-          </Button>
+          <div className="space-y-1.5 pt-1">
+            <SlideCommit
+              fullWidth
+              height={54}
+              radius={27}
+              label="Slide to request booking"
+              doneLabel="Booking requested"
+              errorLabel={slideErrorLabel}
+              trackColor="#1c1917"
+              handleColor="#d97706"
+              successColor="#16a34a"
+              dangerColor="#e5484d"
+              disabled={submitting}
+              onConfirm={submitBooking}
+              onDone={() => {
+                const targetId = createdBookingIdRef.current;
+                if (targetId) {
+                  window.setTimeout(() => {
+                    router.push(`/dashboard/bookings/${targetId}`);
+                  }, 650);
+                }
+              }}
+            />
+            <p className="text-center text-[11px] text-stone-400 dark:text-stone-500">
+              Drag the handle across or press → on keyboard to confirm
+            </p>
+          </div>
         ) : (
           <Link href={`/login?redirect=/packages/${pkg.slug || pkg._id}`} className="block">
             <Button type="button" className="w-full" size="lg">
