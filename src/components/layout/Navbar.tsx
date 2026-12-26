@@ -112,7 +112,10 @@ export function Navbar() {
   ];
 
   const overlayHero =
-    pathname === "/" || pathname === "/packages" || pathname === "/about";
+    pathname === "/" ||
+    pathname === "/packages" ||
+    pathname === "/about" ||
+    pathname === "/contact";
 
   return (
     <header
