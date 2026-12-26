@@ -124,6 +124,7 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
   const isDark = isMounted && resolvedTheme === "dark";
 
   const [activeCourse, setActiveCourse] = useState<string>("all");
+  const [activeSection, setActiveSection] = useState<string>("overview");
   const [copied, setCopied] = useState(false);
   const [related, setRelated] = useState<CateringPackage[]>([]);
 
@@ -271,6 +272,31 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
         "No advance deposit is required. Full payment via SSLCommerz unlocks strictly after your catering manager completes the service and marks your booking Completed.",
     },
   ];
+
+  useEffect(() => {
+    const ids = [
+      "overview",
+      "menu-courses",
+      "booking-flow",
+      "reviews",
+      "package-faq",
+      "booking-section",
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible?.target.id) {
+          setActiveSection(visible.target.id);
+        }
+      },
+      { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+    );
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const handleCopyLink = async () => {
     try {
@@ -452,25 +478,57 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
             </div>
           </div>
 
-          {/* Section Quick Jumps */}
-          <div className="cp-thin-scroll mt-4 flex items-center gap-2 overflow-x-auto pb-1.5 sm:mt-5">
-            {[
-              { href: "#overview", label: "Overview" },
-              { href: "#menu-courses", label: "Menu Courses" },
-              { href: "#booking-flow", label: "Booking Flow" },
-              { href: "#reviews", label: "Reviews" },
-              { href: "#package-faq", label: "FAQ" },
-              { href: "#booking-section", label: "Book Now" },
-            ].map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="shrink-0 whitespace-nowrap rounded-full border border-stone-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-stone-600 transition hover:border-amber-400 hover:text-amber-800 dark:border-[#2e2721] dark:bg-[#171411] dark:text-stone-300 dark:hover:border-amber-500/50 dark:hover:text-amber-300"
-              >
-                {item.label}
-              </a>
-            ))}
-          </div>
+          {/* Section Quick Jumps — clean 3x2 grid on mobile (zero scrollbar/clipping), inline pill rail on sm+ */}
+          <nav
+            aria-label="Package sections"
+            className="mt-4 rounded-2xl border border-stone-200/80 bg-white/85 p-1.5 shadow-2xs backdrop-blur-sm sm:mt-5 sm:inline-flex sm:w-auto sm:rounded-full dark:border-[#2a241f] dark:bg-[#171411]/85"
+          >
+            <div className="grid grid-cols-3 gap-1 sm:flex sm:flex-wrap sm:items-center sm:gap-1">
+              {[
+                { id: "overview", href: "#overview", label: "Overview" },
+                { id: "menu-courses", href: "#menu-courses", label: "Menu" },
+                { id: "booking-flow", href: "#booking-flow", label: "Timeline" },
+                { id: "reviews", href: "#reviews", label: "Reviews" },
+                { id: "package-faq", href: "#package-faq", label: "FAQ" },
+                { id: "booking-section", href: "#booking-section", label: "Book" },
+              ].map((item) => {
+                const isBook = item.id === "booking-section";
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setActiveSection(item.id)}
+                    className={`relative flex h-9 items-center justify-center whitespace-nowrap rounded-xl px-3 text-xs font-semibold transition-colors sm:h-8 sm:rounded-full ${
+                      isBook && !isActive
+                        ? "text-amber-800 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-500/10"
+                        : isActive
+                          ? "text-white"
+                          : "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="package-section-pill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 34,
+                        }}
+                        aria-hidden="true"
+                        className={`absolute inset-0 rounded-xl sm:rounded-full ${
+                          isBook
+                            ? "bg-amber-700 dark:bg-amber-600"
+                            : "bg-stone-900 dark:bg-amber-600"
+                        }`}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+          </nav>
         </section>
       </ClickSpark>
 
@@ -963,28 +1021,51 @@ export function PackageDetailsClient({ pkg }: { pkg: CateringPackage }) {
         </div>
       </section>
 
-      {/* Responsive Mobile/Tablet Sticky Bottom Booking Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-4 pt-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-15px_rgba(28,25,23,0.2)] backdrop-blur-md lg:hidden dark:border-[#2a241f] dark:bg-[#171411]/95">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+      {/* Floating Glass Mobile/Tablet Booking Dock */}
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed inset-x-3 bottom-[max(0.85rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg lg:hidden"
+      >
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-stone-200/85 bg-white/92 p-2.5 pl-4 shadow-[0_20px_50px_-14px_rgba(28,25,23,0.3)] backdrop-blur-xl dark:border-amber-500/20 dark:bg-[#191512]/92 dark:shadow-[0_22px_54px_-14px_rgba(0,0,0,0.85)]">
           <div className="min-w-0">
-            <p className="truncate text-base font-extrabold leading-tight text-stone-900 tabular-nums sm:text-lg dark:text-[#f5f0e8]">
+            <p className="truncate text-base font-extrabold leading-tight tracking-tight text-stone-900 tabular-nums sm:text-lg dark:text-[#f5f0e8]">
               {formatBDT(pkg.pricePerPerson)}
-              <span className="ml-0.5 text-[11px] font-medium text-stone-500 dark:text-stone-400">
-                /person
+              <span className="ml-0.5 text-[11px] font-medium tracking-normal text-stone-500 dark:text-stone-400">
+                /guest
               </span>
             </p>
-            <p className="truncate text-[10.5px] font-semibold text-emerald-700 sm:text-[11px] dark:text-emerald-400">
-              0% advance · Pay after event
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[10.5px] font-semibold text-emerald-700 sm:text-[11px] dark:text-emerald-400">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
+              <span className="truncate">0% due today</span>
             </p>
           </div>
-          <a href="#booking-section" className="shrink-0">
-            <Button size="sm" className="h-9 rounded-full px-4 text-xs sm:h-10 sm:px-5 sm:text-sm">
-              Book Now
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void handleCopyLink()}
+              aria-label="Share package link"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-stone-200 bg-stone-50 text-stone-600 transition hover:border-amber-400 hover:text-amber-800 dark:border-[#342c24] dark:bg-[#221d19] dark:text-stone-300"
+            >
+              {copied ? (
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Copy className="h-4 w-4" />
+              )}
+            </button>
+
+            <a
+              href="#booking-section"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-amber-700 px-4 text-xs font-semibold text-white shadow-md shadow-amber-900/25 transition hover:bg-amber-800 active:scale-[0.98] sm:px-5 sm:text-sm dark:bg-amber-600 dark:hover:bg-amber-500"
+            >
+              <span>Book Now</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </a>
+            </a>
+          </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
