@@ -227,7 +227,7 @@ export function Footer() {
               aria-label="CaterPro Home"
               className={`inline-flex items-center rounded-md ${FOCUS_RING}`}
             >
-              <BrandLogo tone="light" interactive className="h-9 w-auto" />
+              <BrandLogo tone="light" interactive className="h-11 w-auto sm:h-12" />
             </Link>
 
             <p className="mt-4 max-w-[34ch] text-[14px] leading-[1.6] text-pretty text-[#d6cfc4]/65">
