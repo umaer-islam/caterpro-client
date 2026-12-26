@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpRight,
   Check,
+  ChevronDown,
   Copy,
   MessageSquare,
   PanelLeft,
@@ -427,158 +428,371 @@ export function CaterProAssistant() {
       <AnimatePresence>
         {sidebarOpen && (
           <motion.div
-            initial={{ opacity: 0 }}
+            key="assistant-mobile-backdrop"
+            initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
+            transition={{ duration: prefersReduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-30 bg-stone-950/30 backdrop-blur-[2px] lg:hidden"
+            className="fixed inset-0 z-30 bg-stone-950/35 backdrop-blur-[3px] lg:hidden"
           />
         )}
       </AnimatePresence>
 
-      {/* Collapsible Minimal History & Preferences Sidebar */}
-      <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-[280px] shrink-0 flex-col border-r border-stone-200/80 bg-white transition-transform duration-200 ease-out lg:static lg:z-auto lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:hidden"
-        }`}
-      >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-stone-100 px-4">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-600">
-            <MessageSquare className="h-3.5 w-3.5 text-amber-700" />
-            Chats
-          </div>
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-            className="cursor-pointer rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900"
+      {/* Mobile Slide-Over Drawer */}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.aside
+            key="assistant-mobile-sidebar"
+            initial={prefersReduced ? false : { x: "-100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "-100%" }}
+            transition={{
+              duration: prefersReduced ? 0 : 0.34,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            aria-label="Chat history and filters"
+            className="fixed inset-y-0 left-0 z-40 flex w-[288px] max-w-[85vw] flex-col border-r border-stone-200/80 bg-white shadow-2xl shadow-stone-950/15 lg:hidden dark:border-[#2a241f] dark:bg-[#171411] dark:shadow-black/50"
           >
-            <X className="h-4 w-4 lg:hidden" />
-            <PanelLeftClose className="hidden h-4 w-4 lg:block" />
-          </button>
-        </div>
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-stone-100 px-4 dark:border-[#2a241f]">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+                <MessageSquare className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                Chats
+              </div>
+              <motion.button
+                type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close sidebar"
+                className="cursor-pointer rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
+              >
+                <X className="h-4 w-4" />
+              </motion.button>
+            </div>
 
-        <div className="cp-thin-scroll flex-1 overflow-y-auto p-3" data-lenis-prevent>
-          <button
-            type="button"
-            onClick={handleNewChat}
-            className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50/60"
-          >
-            <Plus className="h-4 w-4" />
-            New chat
-          </button>
+            <div className="cp-thin-scroll flex-1 overflow-y-auto p-3" data-lenis-prevent>
+              <motion.button
+                type="button"
+                whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+                onClick={handleNewChat}
+                className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50/60 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-100 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/10"
+              >
+                <Plus className="h-4 w-4" />
+                New chat
+              </motion.button>
 
-          {/* Saved Local Chat History */}
-          {sessions.length > 0 && (
-            <div className="mb-4">
-              <div className="mb-1.5 flex items-center justify-between px-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
-                  Recent
-                </span>
+              {sessions.length > 0 && (
+                <div className="mb-4">
+                  <div className="mb-1.5 flex items-center justify-between px-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                      Recent
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleClearAllChats}
+                      className="cursor-pointer text-[11px] font-medium text-stone-400 transition hover:text-rose-600 dark:hover:text-rose-400"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                  <div className="space-y-0.5">
+                    <AnimatePresence initial={false}>
+                      {sessions.map((session) => {
+                        const isActive = session.id === activeChatId;
+                        return (
+                          <motion.div
+                            key={session.id}
+                            layout={!prefersReduced}
+                            initial={prefersReduced ? false : { opacity: 0, x: -10 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={prefersReduced ? undefined : { opacity: 0, x: -10, height: 0 }}
+                            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => handleSelectChat(session.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                handleSelectChat(session.id);
+                              }
+                            }}
+                            className={`group relative flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                              isActive
+                                ? "bg-amber-50 font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
+                                : "text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
+                            }`}
+                          >
+                            <span className="min-w-0 flex-1 truncate">
+                              {session.title}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => handleDeleteChat(session.id, e)}
+                              aria-label={`Delete chat ${session.title}`}
+                              className="shrink-0 cursor-pointer rounded-md p-1 text-stone-400 transition hover:bg-white hover:text-rose-600 dark:hover:bg-[#171411] dark:hover:text-rose-400"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t border-stone-100 pt-3 dark:border-[#2a241f]">
                 <button
                   type="button"
-                  onClick={handleClearAllChats}
-                  className="cursor-pointer text-[11px] font-medium text-stone-400 transition hover:text-rose-600"
+                  onClick={() => setShowFilters((prev) => !prev)}
+                  aria-expanded={showFilters}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2 py-2 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
                 >
-                  Clear all
+                  <span className="inline-flex items-center gap-2">
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                    Event Filters
+                    {activePrefCount > 0 ? ` (${activePrefCount})` : ""}
+                  </span>
+                  <motion.span
+                    animate={{ rotate: showFilters ? 180 : 0 }}
+                    transition={{ duration: prefersReduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-stone-400"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </motion.span>
                 </button>
-              </div>
-              <div className="space-y-0.5">
-                {sessions.map((session) => {
-                  const isActive = session.id === activeChatId;
-                  return (
-                    <div
-                      key={session.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => handleSelectChat(session.id)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          handleSelectChat(session.id);
-                        }
-                      }}
-                      className={`group flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition ${
-                        isActive
-                          ? "bg-amber-50 font-semibold text-amber-900"
-                          : "text-stone-600 hover:bg-stone-100 hover:text-stone-900"
-                      }`}
+
+                <AnimatePresence initial={false}>
+                  {showFilters && (
+                    <motion.div
+                      initial={prefersReduced ? false : { height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: prefersReduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
                     >
-                      <span className="min-w-0 flex-1 truncate">
-                        {session.title}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => handleDeleteChat(session.id, e)}
-                        aria-label={`Delete chat ${session.title}`}
-                        className="shrink-0 cursor-pointer rounded-md p-1 text-stone-400 opacity-0 transition hover:bg-white hover:text-rose-600 group-hover:opacity-100 focus:opacity-100"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  );
-                })}
+                      <div className="px-1 pb-2 pt-3">{preferencesForm}</div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
-          )}
 
-          {/* Collapsible Optional Event Filters */}
-          <div className="border-t border-stone-100 pt-3">
-            <button
+            <p className="shrink-0 border-t border-stone-100 px-4 py-2.5 text-[11px] text-stone-400 dark:border-[#2a241f] dark:text-stone-500">
+              Chats are saved locally in your browser.
+            </p>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* Desktop Smooth Collapsible History & Preferences Rail */}
+      <motion.aside
+        initial={false}
+        animate={{
+          width: sidebarOpen ? 288 : 0,
+          opacity: sidebarOpen ? 1 : 0,
+        }}
+        transition={{
+          duration: prefersReduced ? 0 : 0.36,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        aria-hidden={!sidebarOpen}
+        aria-label="Chat history and filters"
+        className={`relative hidden shrink-0 overflow-hidden bg-white lg:flex lg:flex-col dark:bg-[#171411] ${
+          sidebarOpen
+            ? "border-r border-stone-200/80 dark:border-[#2a241f]"
+            : "border-r border-transparent pointer-events-none"
+        }`}
+      >
+        <motion.div
+          initial={false}
+          animate={{ x: sidebarOpen ? 0 : -16 }}
+          transition={{
+            duration: prefersReduced ? 0 : 0.36,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="flex h-full w-[288px] flex-col"
+        >
+          <div className="flex h-14 shrink-0 items-center justify-between border-b border-stone-100 px-4 dark:border-[#2a241f]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-stone-600 dark:text-stone-300">
+              <MessageSquare className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+              Chats
+            </div>
+            <motion.button
               type="button"
-              onClick={() => setShowFilters((prev) => !prev)}
-              aria-expanded={showFilters}
-              className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2 py-2 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 hover:text-stone-900"
+              whileTap={prefersReduced ? undefined : { scale: 0.92 }}
+              onClick={() => setSidebarOpen(false)}
+              aria-label="Close sidebar"
+              className="cursor-pointer rounded-lg p-1.5 text-stone-500 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
             >
-              <span className="inline-flex items-center gap-2">
-                <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700" />
-                Event Filters
-                {activePrefCount > 0 ? ` (${activePrefCount})` : ""}
-              </span>
-              <span className="text-[11px] font-medium text-stone-400">
-                {showFilters ? "Hide" : "Show"}
-              </span>
-            </button>
-
-            <AnimatePresence initial={false}>
-              {showFilters && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <div className="px-1 pb-2 pt-3">{preferencesForm}</div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+              <PanelLeftClose className="h-4 w-4" />
+            </motion.button>
           </div>
-        </div>
 
-        <p className="shrink-0 border-t border-stone-100 px-4 py-2.5 text-[11px] text-stone-400">
-          Chats are saved locally in your browser.
-        </p>
-      </aside>
+          <div className="cp-thin-scroll flex-1 overflow-y-auto p-3" data-lenis-prevent>
+            <motion.button
+              type="button"
+              whileHover={prefersReduced ? undefined : { y: -1 }}
+              whileTap={prefersReduced ? undefined : { scale: 0.98 }}
+              onClick={handleNewChat}
+              className="mb-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm font-semibold text-stone-800 transition hover:border-amber-400 hover:bg-amber-50/60 dark:border-[#342c24] dark:bg-[#1f1a16] dark:text-stone-100 dark:hover:border-amber-500/50 dark:hover:bg-amber-500/10"
+            >
+              <Plus className="h-4 w-4" />
+              New chat
+            </motion.button>
+
+            {/* Saved Local Chat History */}
+            {sessions.length > 0 && (
+              <div className="mb-4">
+                <div className="mb-1.5 flex items-center justify-between px-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">
+                    Recent
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleClearAllChats}
+                    className="cursor-pointer text-[11px] font-medium text-stone-400 transition hover:text-rose-600 dark:hover:text-rose-400"
+                  >
+                    Clear all
+                  </button>
+                </div>
+                <div className="space-y-0.5">
+                  <AnimatePresence initial={false}>
+                    {sessions.map((session) => {
+                      const isActive = session.id === activeChatId;
+                      return (
+                        <motion.div
+                          key={session.id}
+                          layout={!prefersReduced}
+                          initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={prefersReduced ? undefined : { opacity: 0, x: -12, height: 0 }}
+                          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                          role="button"
+                          tabIndex={sidebarOpen ? 0 : -1}
+                          onClick={() => handleSelectChat(session.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              handleSelectChat(session.id);
+                            }
+                          }}
+                          className={`group relative flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-[13px] transition-colors ${
+                            isActive
+                              ? "font-semibold text-amber-900 dark:text-amber-200"
+                              : "text-stone-600 hover:bg-stone-100/80 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b]/80 dark:hover:text-stone-100"
+                          }`}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="assistant-active-chat"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 34,
+                              }}
+                              aria-hidden="true"
+                              className="absolute inset-0 -z-0 rounded-xl bg-amber-50 dark:bg-amber-500/15"
+                            />
+                          )}
+                          <span className="relative z-10 min-w-0 flex-1 truncate">
+                            {session.title}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(e) => handleDeleteChat(session.id, e)}
+                            tabIndex={sidebarOpen ? 0 : -1}
+                            aria-label={`Delete chat ${session.title}`}
+                            className="relative z-10 shrink-0 cursor-pointer rounded-md p-1 text-stone-400 opacity-0 transition hover:bg-white hover:text-rose-600 group-hover:opacity-100 focus:opacity-100 dark:hover:bg-[#171411] dark:hover:text-rose-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </motion.div>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
+              </div>
+            )}
+
+            {/* Collapsible Optional Event Filters */}
+            <div className="border-t border-stone-100 pt-3 dark:border-[#2a241f]">
+              <button
+                type="button"
+                tabIndex={sidebarOpen ? 0 : -1}
+                onClick={() => setShowFilters((prev) => !prev)}
+                aria-expanded={showFilters}
+                className="flex w-full cursor-pointer items-center justify-between rounded-xl px-2 py-2 text-xs font-semibold text-stone-600 transition hover:bg-stone-50 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
+                  Event Filters
+                  {activePrefCount > 0 ? ` (${activePrefCount})` : ""}
+                </span>
+                <motion.span
+                  animate={{ rotate: showFilters ? 180 : 0 }}
+                  transition={{ duration: prefersReduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-stone-400"
+                >
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </motion.span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {showFilters && (
+                  <motion.div
+                    initial={prefersReduced ? false : { height: 0, opacity: 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: prefersReduced ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-1 pb-2 pt-3">{preferencesForm}</div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <p className="shrink-0 border-t border-stone-100 px-4 py-2.5 text-[11px] text-stone-400 dark:border-[#2a241f] dark:text-stone-500">
+            Chats are saved locally in your browser.
+          </p>
+        </motion.div>
+      </motion.aside>
 
       {/* Main Centered Chat Canvas */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Subtle Minimal Top Bar */}
         <div className="flex h-12 shrink-0 items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={prefersReduced ? undefined : { scale: 0.94 }}
               onClick={() => setSidebarOpen((prev) => !prev)}
               aria-label={sidebarOpen ? "Hide sidebar" : "Show chats and filters"}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-[#241f1b] dark:hover:text-stone-100"
             >
-              <PanelLeft className="h-4 w-4" />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={sidebarOpen ? "open" : "closed"}
+                  initial={prefersReduced ? false : { opacity: 0, scale: 0.8, rotate: -10 }}
+                  animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                  exit={prefersReduced ? undefined : { opacity: 0, scale: 0.8, rotate: 10 }}
+                  transition={{ duration: 0.16 }}
+                  className="inline-flex"
+                >
+                  {sidebarOpen ? (
+                    <PanelLeftClose className="h-4 w-4" />
+                  ) : (
+                    <PanelLeft className="h-4 w-4" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
               <span className="hidden sm:inline">
                 Chats
                 {sessions.length > 0 ? ` (${sessions.length})` : ""}
               </span>
-            </button>
+            </motion.button>
           </div>
 
           {!isEmpty && (
