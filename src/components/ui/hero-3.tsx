@@ -77,7 +77,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
           {tagline}
         </motion.div>
 
-        {/* Bold Editorial Serif Headline (consistent site-wide typography) */}
+        {/* Bold Geometric Sans Headline (restored previous hero font) */}
         <motion.h1
           initial={prefersReduced ? false : "hidden"}
           animate="show"
@@ -85,7 +85,7 @@ export const AnimatedMarqueeHero: React.FC<AnimatedMarqueeHeroProps> = ({
             hidden: {},
             show: { transition: { staggerChildren: 0.08 } },
           }}
-          className="font-serif text-[2.5rem] font-bold leading-[1.03] tracking-[-0.03em] text-stone-900 sm:text-6xl md:text-7xl lg:text-[5.25rem] dark:text-[#f5f0e8]"
+          className="font-sans text-[2.35rem] font-extrabold leading-[1.03] tracking-[-0.04em] text-stone-900 sm:text-6xl md:text-7xl lg:text-[5rem] dark:text-[#f5f0e8]"
         >
           {typeof title === "string"
             ? title.split(" ").map((word, i) => (
