@@ -11,8 +11,8 @@ import {
 import { useEffect, useId, useState } from "react";
 import { BrandIcon } from "./BrandIcon";
 
-const SPLASH_KEY = "caterpro_splash_seen_v3";
-const SPLASH_HOLD_MS = 2400;
+const SPLASH_KEY = "caterpro_splash_seen_v4";
+const SPLASH_HOLD_MS = 4350;
 const CINEMA_EASE = [0.16, 1, 0.3, 1] as const;
 const MOVE_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -62,15 +62,17 @@ const WORDMARK_LETTERS: WordmarkLetter[] = [
 ];
 
 /**
- * Choreographed ~2.9s logo reveal stage.
- * Beat 1 (0.00-0.82s): Ambient bloom, horizon line, orbital ring, centered cloche reveal.
- * Beat 2 (0.82-1.66s): Icon glides smoothly left while CaterPro letters unfold sequentially.
- * Beat 3 (1.55-2.35s): Accent underline draws across the lockup with a soft specular sheen.
- * Exit  (2.35-2.93s): Gentle lift + blur dissolve revealing the live page.
+ * Unhurried sequential startup logo reveal (~5.0s end-to-end):
+ * 1. (0.00-1.65s) Centered cloche icon reveal with dual orbital rings, ripples & sheen.
+ * 2. (1.65-2.55s) Smooth GPU glide shifting the icon left into lockup position.
+ * 3. (2.30-3.79s) CaterPro wordmark unfolds letter by letter with gentle lift & rotation.
+ * 4. (3.35-4.35s) Accent underline draw, specular wordmark sheen & confident breathing hold.
+ * 5. (4.35-5.05s) Gentle lift & blur dissolve revealing the live page.
  */
 function SplashStage({ onSkip }: { onSkip: () => void }) {
   const uid = useId().replace(/:/g, "");
   const ringGradId = `cp-splash-ring-${uid}`;
+
   // Drives the icon from dead-center (1) into its left lockup slot (0) using GPU transform only.
   const iconShift = useMotionValue(1);
   const iconTransform = useTransform(
@@ -80,8 +82,8 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
 
   useEffect(() => {
     const move = animate(iconShift, 0, {
-      duration: 0.78,
-      delay: 0.82,
+      duration: 0.92,
+      delay: 1.65,
       ease: CINEMA_EASE,
     });
     return () => move.stop();
@@ -94,120 +96,203 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
       aria-label="Loading CaterPro"
       onClick={onSkip}
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: "blur(8px)" }}
-      transition={{ duration: 0.58, ease: CINEMA_EASE }}
+      exit={{ opacity: 0, filter: "blur(10px)" }}
+      transition={{ duration: 0.72, ease: CINEMA_EASE }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#faf8f5] px-4 dark:bg-[#0e0c0a]"
     >
       {/* Ambient warm radial bloom */}
       <motion.div
         aria-hidden="true"
-        initial={{ scale: 0.35, opacity: 0 }}
-        animate={{ scale: [0.35, 1.12, 1.25], opacity: [0, 0.9, 0.55] }}
-        exit={{ scale: 1.5, opacity: 0 }}
-        transition={{ duration: 2.2, ease: MOVE_EASE }}
-        className="pointer-events-none absolute h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.22)_0%,rgba(234,88,12,0.08)_42%,transparent_72%)] blur-3xl sm:h-[38rem] sm:w-[38rem] dark:bg-[radial-gradient(circle,rgba(251,146,60,0.22)_0%,rgba(234,88,12,0.08)_44%,transparent_72%)]"
+        initial={{ scale: 0.3, opacity: 0 }}
+        animate={{ scale: [0.3, 1.08, 1.32], opacity: [0, 0.9, 0.58] }}
+        exit={{ scale: 1.6, opacity: 0 }}
+        transition={{ duration: 3.6, times: [0, 0.45, 1], ease: MOVE_EASE }}
+        className="pointer-events-none absolute h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.24)_0%,rgba(234,88,12,0.09)_42%,transparent_72%)] blur-3xl sm:h-[40rem] sm:w-[40rem] dark:bg-[radial-gradient(circle,rgba(251,146,60,0.24)_0%,rgba(234,88,12,0.09)_44%,transparent_72%)]"
+      />
+
+      {/* Secondary warm glow drifting rightward as "Pro" reveals */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 20, scale: 0.6 }}
+        animate={{ opacity: [0, 0.55, 0.28], x: 110, scale: 1.15 }}
+        transition={{ duration: 1.6, delay: 2.65, ease: MOVE_EASE }}
+        className="pointer-events-none absolute h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(251,107,1,0.22)_0%,transparent_70%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(251,146,60,0.22)_0%,transparent_70%)]"
       />
 
       {/* Faint horizon light ray expanding behind the opening mark */}
       <motion.div
         aria-hidden="true"
         initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: [0, 1, 1], opacity: [0, 0.5, 0] }}
+        animate={{ scaleX: [0, 1, 1], opacity: [0, 0.55, 0] }}
         transition={{
-          duration: 1.25,
-          times: [0, 0.45, 1],
+          duration: 1.8,
+          times: [0, 0.42, 1],
           ease: CINEMA_EASE,
         }}
-        className="pointer-events-none absolute h-px w-[min(78vw,34rem)] origin-center bg-gradient-to-r from-transparent via-amber-500/70 to-transparent dark:via-amber-400/60"
+        className="pointer-events-none absolute h-px w-[min(82vw,38rem)] origin-center bg-gradient-to-r from-transparent via-amber-500/75 to-transparent dark:via-amber-400/65"
       />
 
       {/* Main animated lockup wrapper */}
       <motion.div
         exit={{
-          y: -18,
+          y: -22,
           scale: 1.03,
           opacity: 0,
-          filter: "blur(6px)",
-          transition: { duration: 0.48, ease: CINEMA_EASE },
+          filter: "blur(8px)",
+          transition: { duration: 0.62, ease: CINEMA_EASE },
         }}
         className="relative z-10 flex flex-col items-center [--icon-offset:96px] sm:[--icon-offset:128px] md:[--icon-offset:149.5px]"
       >
         <div className="relative flex items-center gap-2.5 sm:gap-3.5 md:gap-4">
-          {/* Icon slot: starts mathematically centered, then glides gracefully into left lockup */}
+          {/* Icon slot: reveals heroically at dead center, then glides left into lockup */}
           <motion.div
             style={{ transform: iconTransform }}
             className="relative z-20 flex h-14 w-14 shrink-0 items-center justify-center will-change-transform sm:h-20 sm:w-20 md:h-[88px] md:w-[88px]"
           >
-            {/* Delicate orbital arc tracing around the centered mark */}
+            {/* Outer delicate rotating orbit ring */}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 140 140"
+              initial={{ opacity: 0, rotate: -40, scale: 0.85 }}
+              animate={{
+                opacity: [0, 0.42, 0.35, 0],
+                rotate: 90,
+                scale: [0.85, 1, 1.08, 1.28],
+              }}
+              transition={{
+                duration: 1.85,
+                times: [0, 0.32, 0.72, 1],
+                ease: MOVE_EASE,
+              }}
+              className="pointer-events-none absolute -inset-5 h-[calc(100%+2.5rem)] w-[calc(100%+2.5rem)] overflow-visible sm:-inset-7 sm:h-[calc(100%+3.5rem)] sm:w-[calc(100%+3.5rem)]"
+            >
+              <circle
+                cx="70"
+                cy="70"
+                r="62"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="0.9"
+                strokeDasharray="4 8"
+                className="text-amber-500/70 dark:text-amber-400/60"
+              />
+            </motion.svg>
+
+            {/* Inner crisp gradient stroke arc */}
             <svg
               aria-hidden="true"
               viewBox="0 0 120 120"
               className="pointer-events-none absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] -rotate-90 overflow-visible sm:-inset-4 sm:h-[calc(100%+2rem)] sm:w-[calc(100%+2rem)]"
             >
+              <defs>
+                <linearGradient id={ringGradId} x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.95" />
+                  <stop offset="55%" stopColor="#ea580c" stopOpacity="0.65" />
+                  <stop offset="100%" stopColor="#fb923c" stopOpacity="0.1" />
+                </linearGradient>
+              </defs>
               <motion.circle
                 cx="60"
                 cy="60"
                 r="54"
                 fill="none"
                 stroke={`url(#${ringGradId})`}
-                strokeWidth="1.25"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
                 animate={{
                   pathLength: [0, 1, 1],
-                  opacity: [0, 0.72, 0],
-                  scale: [0.92, 1, 1.18],
+                  opacity: [0, 0.82, 0],
+                  scale: [0.9, 1, 1.22],
                 }}
                 transition={{
-                  duration: 1.12,
-                  times: [0, 0.62, 1],
+                  duration: 1.75,
+                  times: [0, 0.65, 1],
                   ease: MOVE_EASE,
                 }}
                 style={{ transformOrigin: "60px 60px" }}
               />
-              <defs>
-                <linearGradient id={ringGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.9" />
-                  <stop offset="60%" stopColor="#ea580c" stopOpacity="0.6" />
-                  <stop offset="100%" stopColor="#fb923c" stopOpacity="0.1" />
-                </linearGradient>
-              </defs>
             </svg>
 
-            {/* Expanding subtle pulse halo */}
+            {/* Dual soft concentric pulse ripples */}
             <motion.span
               aria-hidden="true"
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: [0.7, 1.65], opacity: [0, 0.35, 0] }}
-              transition={{ duration: 1.05, delay: 0.16, ease: CINEMA_EASE }}
+              initial={{ scale: 0.68, opacity: 0 }}
+              animate={{ scale: [0.68, 1.85], opacity: [0, 0.4, 0] }}
+              transition={{ duration: 1.35, delay: 0.28, ease: CINEMA_EASE }}
               className="pointer-events-none absolute inset-0 rounded-full border border-amber-500/45 dark:border-amber-400/35"
             />
+            <motion.span
+              aria-hidden="true"
+              initial={{ scale: 0.72, opacity: 0 }}
+              animate={{ scale: [0.72, 2.25], opacity: [0, 0.24, 0] }}
+              transition={{ duration: 1.5, delay: 0.56, ease: CINEMA_EASE }}
+              className="pointer-events-none absolute inset-0 rounded-full border border-orange-500/30 dark:border-orange-400/25"
+            />
 
-            {/* Real CaterPro cloche mark with dome/tray/steam choreography */}
+            {/* Real CaterPro cloche mark with slow cinematic entrance & gentle settle on glide */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.62, y: 12, filter: "blur(12px)" }}
+              initial={{
+                opacity: 0,
+                scale: 0.56,
+                y: 16,
+                rotate: -8,
+                filter: "blur(14px)",
+              }}
               animate={{
                 opacity: 1,
-                scale: [0.62, 1.08, 1],
-                y: 0,
+                scale: [0.56, 1.14, 1.06, 1],
+                y: [16, -2, 0, 0],
+                rotate: [-8, 2, -2, 0],
                 filter: "blur(0px)",
               }}
               transition={{
-                duration: 0.78,
+                duration: 1.3,
                 ease: CINEMA_EASE,
-                scale: { duration: 0.88, times: [0, 0.68, 1], ease: CINEMA_EASE },
+                scale: {
+                  duration: 2.35,
+                  times: [0, 0.42, 0.68, 1],
+                  ease: MOVE_EASE,
+                },
+                rotate: {
+                  duration: 2.4,
+                  times: [0, 0.42, 0.72, 1],
+                  ease: MOVE_EASE,
+                },
+                y: {
+                  duration: 1.35,
+                  times: [0, 0.55, 0.82, 1],
+                  ease: MOVE_EASE,
+                },
               }}
               className="relative h-full w-full"
             >
               <BrandIcon
                 intro
                 animated
-                className="h-full w-full drop-shadow-[0_14px_32px_rgba(234,88,12,0.22)] dark:drop-shadow-[0_16px_42px_rgba(251,146,60,0.26)]"
+                className="h-full w-full drop-shadow-[0_14px_34px_rgba(234,88,12,0.24)] dark:drop-shadow-[0_16px_44px_rgba(251,146,60,0.3)]"
               />
+
+              {/* Subtle sheen sweeping across the icon while it holds center stage */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+              >
+                <motion.span
+                  initial={{ x: "-140%", opacity: 0 }}
+                  animate={{ x: "260%", opacity: [0, 0.75, 0] }}
+                  transition={{
+                    duration: 0.9,
+                    delay: 0.82,
+                    ease: MOVE_EASE,
+                  }}
+                  className="absolute inset-y-0 left-0 w-10 -skew-x-20 bg-gradient-to-r from-transparent via-white/70 to-transparent blur-[2px] dark:via-amber-200/35"
+                />
+              </div>
             </motion.div>
           </motion.div>
 
-          {/* Wordmark slot: reveals CaterPro letter-by-letter as the icon moves left */}
+          {/* Wordmark slot: reveals slowly letter-by-letter after the icon glides left */}
           <div className="relative h-9 w-[182px] overflow-hidden sm:h-12 sm:w-[242px] md:h-14 md:w-[283px]">
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -220,6 +305,10 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
                 <motion.path
                   key={letter.key}
                   d={letter.d}
+                  style={{
+                    transformBox: "fill-box",
+                    transformOrigin: "center bottom",
+                  }}
                   className={
                     letter.accent
                       ? "fill-[#fb6b01] dark:fill-[#fb923c]"
@@ -227,50 +316,54 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
                   }
                   initial={{
                     opacity: 0,
-                    y: 22,
-                    x: -10,
-                    filter: "blur(4px)",
+                    y: 26,
+                    x: -8,
+                    scale: 0.9,
+                    rotate: -4,
+                    filter: "blur(5px)",
                   }}
                   animate={{
                     opacity: 1,
                     y: 0,
                     x: 0,
+                    scale: 1,
+                    rotate: 0,
                     filter: "blur(0px)",
                   }}
                   transition={{
-                    duration: 0.56,
-                    delay: 0.96 + index * 0.055,
+                    duration: 0.74,
+                    delay: 2.28 + index * 0.11,
                     ease: CINEMA_EASE,
                   }}
                 />
               ))}
             </svg>
 
-            {/* Diagonal specular sheen sweeping across the full wordmark */}
+            {/* Luminous diagonal specular sheen sweeping across the full wordmark */}
             <motion.span
               aria-hidden="true"
               initial={{ x: "-130%", opacity: 0 }}
-              animate={{ x: "560%", opacity: [0, 0.85, 0] }}
+              animate={{ x: "580%", opacity: [0, 0.85, 0] }}
               transition={{
-                duration: 0.78,
-                delay: 1.62,
+                duration: 0.95,
+                delay: 3.45,
                 ease: MOVE_EASE,
               }}
-              className="pointer-events-none absolute inset-y-0 left-0 w-16 -skew-x-20 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[2px] dark:via-amber-200/35"
+              className="pointer-events-none absolute inset-y-0 left-0 w-16 -skew-x-20 bg-gradient-to-r from-transparent via-white/80 to-transparent blur-[2px] dark:via-amber-200/40"
             />
           </div>
         </div>
 
-        {/* Minimal signature underline rule tracing beneath the full lockup */}
+        {/* Signature warm gradient underline rule tracing beneath the full lockup */}
         <motion.div
           aria-hidden="true"
           initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: [0, 0.85, 0.45] }}
+          animate={{ scaleX: 1, opacity: [0, 0.9, 0.5] }}
           transition={{
-            duration: 0.72,
-            delay: 1.52,
+            duration: 0.88,
+            delay: 3.25,
             ease: CINEMA_EASE,
-            opacity: { duration: 0.95, delay: 1.52, times: [0, 0.5, 1] },
+            opacity: { duration: 1.05, delay: 3.25, times: [0, 0.5, 1] },
           }}
           className="mt-4 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-transparent sm:mt-5 dark:from-amber-400 dark:via-orange-400 dark:to-transparent"
         />
@@ -280,7 +373,7 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
 }
 
 /**
- * Choreographed startup logo reveal featuring the CaterPro cloche mark and wordmark.
+ * Choreographed startup logo reveal featuring the CaterPro cloche mark followed by the wordmark.
  * Runs once per browser tab session and respects prefers-reduced-motion.
  */
 export function SiteSplashLoader() {
