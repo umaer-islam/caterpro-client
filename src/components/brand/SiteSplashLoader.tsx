@@ -10,11 +10,27 @@ import {
 } from "motion/react";
 import { useEffect, useId, useState } from "react";
 
-const SPLASH_KEY = "caterpro_splash_seen_v5";
-const SPLASH_HOLD_MS = 4850;
-const CINEMA_EASE = [0.16, 1, 0.3, 1] as const;
-const MOVE_EASE = [0.22, 1, 0.36, 1] as const;
+const SPLASH_KEY = "caterpro_splash_seen_v6";
+const SPLASH_HOLD_MS = 4900;
+
+const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 const CURTAIN_EASE = [0.76, 0, 0.24, 1] as const;
+
+interface IconPart {
+  key: string;
+  d: string;
+  fill: string;
+  origin: string;
+  initial: {
+    opacity: number;
+    x?: number;
+    y?: number;
+    scale?: number;
+    scaleX?: number;
+  };
+  delay: number;
+  duration: number;
+}
 
 interface WordmarkLetter {
   key: string;
@@ -22,8 +38,9 @@ interface WordmarkLetter {
   accent?: boolean;
 }
 
-// Exact vector paths from BrandIcon.tsx (viewBox="0 0 300 300") so every part animates individually.
-const ICON_PARTS = {
+// Exact vector paths from BrandIcon.tsx (viewBox="0 0 300 300"),
+// rendered on separate GPU layers for silky 60fps/120fps reveals with zero blur repaints.
+const ICON_PART_PATHS = {
   hand: "M241.88,221.92c-4.19-1.47-8.85-3.51-12.95-2.88-6.09.93-12.19,3.34-17.7,6.24-11.57,6.1-22.47,13.77-35.85,15.42-5.56.68-11.27.11-16.91.11-.17-.53-.34-1.06-.51-1.6,1.96-1.28,3.76-3.08,5.9-3.74,6.04-1.86,12.27-3.08,18.33-4.89,3.34-1,6.61-2.46,9.66-4.17,1.34-.75,2.04-2.62,3.03-3.99-1.5-.78-2.95-2.1-4.5-2.24-7.61-.7-15.25-1.15-22.89-1.58-22.6-1.27-40.86,7-55.07,23.92-14.02,17.74-21.14,37.99-23.52,45.73,8.14,3.87,16.83,6.74,26.16,8.4,2.62.47,4.73.44,6.62-1.99,11.08-14.28,25.66-22.48,43.56-25.23,12.8-1.97,24.82-6.48,35.57-13.77,13.99-9.49,27.76-19.32,41.62-29,2.76-1.93,1.29-4.12-.55-4.77Z",
   tray: "M79.04,195.34c.9,1.88,1.28,3.32,2.14,4.38,6.24,7.8,13.93,13.13,24.31,13.24,14.28.15,28.56.16,42.83.15,32.97-.01,65.94-.2,98.91-.02,8.81.05,23.25-9.62,24.31-17.75H79.04Z",
   dome: "M70.33,162.47c5.84-14.57,17.4-27.01,33.85-35.01,33.96-16.52,73.8-8.21,98.31,20.38,1.19,1.39,3.27,2.86,4.95,2.88,16.49.22,32.98.15,49.48.13.69,0,1.38-.24,2.67-.47-3.61-11.45-9.34-21.47-16.07-30.91-20.79-29.2-48.49-47.47-85.04-52.2,3.46-8.58,1.83-15.49-5.6-20.1-5.71-3.54-11.94-3.18-17.6.36-7.32,4.58-8.03,11.4-5.27,19.19-1.48.29-2.6.54-3.73.72-27.35,4.23-50.94,15.81-70.36,35.69-19.65,20.13-31.34,44.18-33.85,72.09-3.14,34.97,8.66,64.91,33.67,89.41,9.37,9.18,19.61,16.87,30.94,22.57-58.14-46.63-31.22-102.29-16.36-124.74ZM141.72,78.86c-8.31,2.54-16.08,4.26-23.3,7.29-7.41,3.11-14.59,7.02-21.29,11.45-6.71,4.44-12.76,9.88-18.99,15.03-6.18,5.11-12.22,10.41-18.32,15.62-.29-.34-.58-.69-.88-1.03,9.97-24.16,48.43-51.81,82.77-48.36Z",
@@ -35,7 +52,7 @@ const ICON_PARTS = {
     "M251.29,107.47c1.35-4.71,2.18-8.49,3.52-12.09,1.53-4.12,3.45-8.1,5.29-12.11,5.62-12.24,5.88-24.36-.62-36.4-1.17-2.17-2.17-4.42-3.38-6.9,13.57,6.98,25.27,20.53,21.65,33.31-1.32,4.67-3.58,9.46-6.64,13.17-5.82,7.06-12.54,13.39-19.82,21.01Z",
 };
 
-// Exact vector paths from BrandLogo.tsx ordered left-to-right for staggered reveal.
+// Exact vector paths from BrandLogo.tsx (viewBox="115 46 293 58"), ordered left-to-right.
 const WORDMARK_LETTERS: WordmarkLetter[] = [
   {
     key: "C",
@@ -75,30 +92,87 @@ const WORDMARK_LETTERS: WordmarkLetter[] = [
 ];
 
 /**
- * Part-by-part CaterPro startup logo reveal (~5.6s end-to-end):
- * 1. (0.12-2.26s) Every part of the cloche icon reveals sequentially:
- *    serving hand -> tray -> dome -> crescent accent -> left steam -> right steam.
- * 2. (2.48-3.30s) Completed icon glides smoothly left into its horizontal lockup slot.
- * 3. (3.08-4.55s) CaterPro wordmark unfolds letter by letter with underline draw & sheen sweep.
- * 4. (4.85-5.63s) Vertical cinematic curtain lift reveals the live site beneath.
+ * Pure GPU-composited startup reveal (transform + opacity only, zero animated blur):
+ * - 0.18-2.04s: All 6 icon pieces reveal sequentially on dedicated GPU layers.
+ * - 2.18-2.94s: Completed icon glides smoothly left into its lockup position.
+ * - 2.64-3.72s: CaterPro letters slide smoothly up into view one by one.
+ * - 3.45-4.12s: Hairline underline draws beneath the lockup with a soft sheen sweep.
+ * - 4.12-4.90s: Whole logo stands crisp & steady (~0.78s hold).
+ * - 4.90-5.70s: Smooth upward curtain lift reveals the live site beneath.
  */
 function SplashStage({ onSkip }: { onSkip: () => void }) {
   const uid = useId().replace(/:/g, "");
-  const iconGradId = `cp-splash-icon-grad-${uid}`;
-  const ringGradId = `cp-splash-ring-${uid}`;
+  const iconGradId = `cp-splash-dome-${uid}`;
 
-  // Drives the icon from dead-center (1) into its left lockup slot (0) using GPU transform only.
+  const iconParts: IconPart[] = [
+    {
+      key: "hand",
+      d: ICON_PART_PATHS.hand,
+      fill: "currentColor",
+      origin: "55% 85%",
+      initial: { opacity: 0, x: 16, y: 20 },
+      delay: 0.18,
+      duration: 0.56,
+    },
+    {
+      key: "tray",
+      d: ICON_PART_PATHS.tray,
+      fill: "currentColor",
+      origin: "26% 68%",
+      initial: { opacity: 0, scaleX: 0 },
+      delay: 0.48,
+      duration: 0.52,
+    },
+    {
+      key: "dome",
+      d: ICON_PART_PATHS.dome,
+      fill: `url(#${iconGradId})`,
+      origin: "50% 62%",
+      initial: { opacity: 0, y: -26, scale: 0.92 },
+      delay: 0.78,
+      duration: 0.62,
+    },
+    {
+      key: "crescent",
+      d: ICON_PART_PATHS.crescent,
+      fill: "#e23e06",
+      origin: "30% 75%",
+      initial: { opacity: 0, x: -16, y: 12 },
+      delay: 1.12,
+      duration: 0.5,
+    },
+    {
+      key: "steamLeft",
+      d: ICON_PART_PATHS.steamLeft,
+      fill: "#e87012",
+      origin: "78% 28%",
+      initial: { opacity: 0, y: 16, scale: 0.72 },
+      delay: 1.4,
+      duration: 0.5,
+    },
+    {
+      key: "steamRight",
+      d: ICON_PART_PATHS.steamRight,
+      fill: "#e87012",
+      origin: "86% 32%",
+      initial: { opacity: 0, y: 14, scale: 0.72 },
+      delay: 1.56,
+      duration: 0.48,
+    },
+  ];
+
+  // Drives the finished icon from dead center (1) to its left lockup slot (0).
   const iconShift = useMotionValue(1);
   const iconTransform = useTransform(
     iconShift,
-    (v) => `translateX(calc(${v} * var(--icon-offset)))`
+    (v) => `translate3d(calc(${v} * var(--icon-offset)), 0, 0)`
   );
 
   useEffect(() => {
     const move = animate(iconShift, 0, {
-      duration: 0.82,
-      delay: 2.48,
-      ease: CINEMA_EASE,
+      duration: 0.76,
+      delay: 2.18,
+      ease: SILK_EASE,
     });
     return () => move.stop();
   }, [iconShift]);
@@ -112,328 +186,154 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
       initial={{ y: "0%" }}
       exit={{
         y: "-100%",
-        transition: { duration: 0.78, ease: CURTAIN_EASE },
+        transition: { duration: 0.8, ease: CURTAIN_EASE },
       }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#faf8f5] px-4 will-change-transform dark:bg-[#0e0c0a]"
     >
-      {/* Ambient warm radial bloom */}
+      {/* Static soft ambient radial backdrop (zero blur filter cost) */}
       <motion.div
         aria-hidden="true"
-        initial={{ scale: 0.3, opacity: 0 }}
-        animate={{ scale: [0.3, 1.08, 1.3], opacity: [0, 0.85, 0.52] }}
-        exit={{ scale: 1.5, opacity: 0, transition: { duration: 0.5 } }}
-        transition={{ duration: 4.0, times: [0, 0.45, 1], ease: MOVE_EASE }}
-        className="pointer-events-none absolute h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.24)_0%,rgba(234,88,12,0.09)_42%,transparent_72%)] blur-3xl sm:h-[40rem] sm:w-[40rem] dark:bg-[radial-gradient(circle,rgba(251,146,60,0.24)_0%,rgba(234,88,12,0.09)_44%,transparent_72%)]"
+        initial={{ opacity: 0, scale: 0.85 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.4, ease: SILK_EASE }}
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(245,158,11,0.14)_0%,rgba(234,88,12,0.05)_28%,transparent_62%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(251,146,60,0.15)_0%,rgba(234,88,12,0.05)_30%,transparent_62%)]"
       />
 
-      {/* Secondary warm glow drifting rightward as "Pro" lands */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ opacity: 0, x: 20, scale: 0.6 }}
-        animate={{ opacity: [0, 0.55, 0.25], x: 112, scale: 1.15 }}
-        transition={{ duration: 1.5, delay: 3.35, ease: MOVE_EASE }}
-        className="pointer-events-none absolute h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(251,107,1,0.22)_0%,transparent_70%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(251,146,60,0.22)_0%,transparent_70%)]"
-      />
-
-      {/* Horizon hairline ray greeting the opening mark */}
-      <motion.div
-        aria-hidden="true"
-        initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: [0, 1, 1], opacity: [0, 0.5, 0] }}
-        transition={{ duration: 2.1, times: [0, 0.42, 1], ease: CINEMA_EASE }}
-        className="pointer-events-none absolute h-px w-[min(82vw,38rem)] origin-center bg-gradient-to-r from-transparent via-amber-500/75 to-transparent dark:via-amber-400/65"
-      />
-
-      {/* Golden edge line riding the rising curtain bottom during site reveal */}
+      {/* Golden hairline riding the bottom edge of the rising curtain */}
       <motion.div
         aria-hidden="true"
         initial={{ opacity: 0 }}
         exit={{
-          opacity: [0, 1, 0.35],
-          transition: { duration: 0.75, times: [0, 0.18, 1] },
+          opacity: [0, 1, 0.3],
+          transition: { duration: 0.78, times: [0, 0.2, 1] },
         }}
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent shadow-[0_0_24px_rgba(245,158,11,0.55)] dark:via-amber-400"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent dark:via-amber-400"
       />
 
-      {/* Main animated lockup wrapper */}
+      {/* Main lockup container */}
       <motion.div
         exit={{
-          y: 26,
-          scale: 0.96,
+          y: 28,
           opacity: 0,
-          filter: "blur(6px)",
-          transition: { duration: 0.44, ease: CINEMA_EASE },
+          transition: { duration: 0.42, ease: SILK_EASE },
         }}
         className="relative z-10 flex flex-col items-center [--icon-offset:96px] sm:[--icon-offset:128px] md:[--icon-offset:149.5px]"
       >
         <div className="relative flex items-center gap-2.5 sm:gap-3.5 md:gap-4">
-          {/* Icon slot: builds piece-by-piece at center, then glides smoothly left */}
+          {/* Icon slot: each piece on its own GPU layer */}
           <motion.div
             style={{ transform: iconTransform }}
-            className="relative z-20 flex h-14 w-14 shrink-0 items-center justify-center will-change-transform sm:h-20 sm:w-20 md:h-[88px] md:w-[88px]"
+            className="relative z-20 h-14 w-14 shrink-0 text-[#191b1f] will-change-transform sm:h-20 sm:w-20 md:h-[88px] md:w-[88px] dark:text-[#f5f0e8]"
           >
-            {/* Outer delicate rotating orbit ring */}
-            <motion.svg
-              aria-hidden="true"
-              viewBox="0 0 140 140"
-              initial={{ opacity: 0, rotate: -45, scale: 0.85 }}
-              animate={{
-                opacity: [0, 0.4, 0.34, 0],
-                rotate: 95,
-                scale: [0.85, 1, 1.08, 1.3],
-              }}
-              transition={{
-                duration: 2.65,
-                times: [0, 0.22, 0.76, 1],
-                ease: MOVE_EASE,
-              }}
-              className="pointer-events-none absolute -inset-5 h-[calc(100%+2.5rem)] w-[calc(100%+2.5rem)] overflow-visible sm:-inset-7 sm:h-[calc(100%+3.5rem)] sm:w-[calc(100%+3.5rem)]"
-            >
-              <circle
-                cx="70"
-                cy="70"
-                r="62"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="0.9"
-                strokeDasharray="4 8"
-                className="text-amber-500/70 dark:text-amber-400/60"
-              />
-            </motion.svg>
-
-            {/* Inner crisp gradient stroke ring */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 120 120"
-              className="pointer-events-none absolute -inset-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] -rotate-90 overflow-visible sm:-inset-4 sm:h-[calc(100%+2rem)] sm:w-[calc(100%+2rem)]"
-            >
-              <defs>
-                <linearGradient id={ringGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.95" />
-                  <stop offset="55%" stopColor="#ea580c" stopOpacity="0.65" />
-                  <stop offset="100%" stopColor="#fb923c" stopOpacity="0.1" />
-                </linearGradient>
-              </defs>
-              <motion.circle
-                cx="60"
-                cy="60"
-                r="54"
-                fill="none"
-                stroke={`url(#${ringGradId})`}
-                strokeWidth="1.4"
-                strokeLinecap="round"
-                initial={{ pathLength: 0, opacity: 0 }}
-                animate={{
-                  pathLength: [0, 1, 1],
-                  opacity: [0, 0.8, 0],
-                  scale: [0.92, 1, 1.2],
-                }}
-                transition={{
-                  duration: 2.55,
-                  times: [0, 0.72, 1],
-                  ease: MOVE_EASE,
-                }}
-                style={{ transformOrigin: "60px 60px" }}
-              />
-            </svg>
-
-            {/* Subtle ripple pulse when the dome settles onto the tray */}
+            {/* Subtle expanding ring around the opening mark (pure transform + opacity) */}
             <motion.span
               aria-hidden="true"
-              initial={{ scale: 0.72, opacity: 0 }}
-              animate={{ scale: [0.72, 1.95], opacity: [0, 0.36, 0] }}
-              transition={{ duration: 1.25, delay: 1.18, ease: CINEMA_EASE }}
-              className="pointer-events-none absolute inset-0 rounded-full border border-amber-500/45 dark:border-amber-400/35"
+              initial={{ opacity: 0, scale: 0.72 }}
+              animate={{ opacity: [0, 0.4, 0], scale: [0.72, 1.55] }}
+              transition={{ duration: 1.4, delay: 0.75, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-0 rounded-full border border-amber-500/50 will-change-transform dark:border-amber-400/40"
             />
 
-            {/* Part-by-part CaterPro vector cloche icon */}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 300 300"
-              role="img"
-              aria-label="CaterPro icon"
-              className="relative h-full w-full overflow-visible select-none text-[#191b1f] drop-shadow-[0_14px_34px_rgba(234,88,12,0.22)] dark:text-[#f5f0e8] dark:drop-shadow-[0_16px_44px_rgba(251,146,60,0.28)]"
-            >
-              <defs>
-                <linearGradient
-                  id={iconGradId}
-                  x1="17.77"
-                  y1="188.71"
-                  x2="251.82"
-                  y2="133.79"
-                  gradientUnits="userSpaceOnUse"
-                >
-                  <stop offset="0" stopColor="#fc7902" />
-                  <stop offset="1" stopColor="#e75006" />
-                </linearGradient>
-              </defs>
-
-              {/* Part 1: Serving Hand */}
-              <motion.path
-                d={ICON_PARTS.hand}
-                fill="currentColor"
-                style={{ transformBox: "fill-box", transformOrigin: "left bottom" }}
-                initial={{ opacity: 0, x: 28, y: 26, rotate: 6, filter: "blur(5px)" }}
-                animate={{ opacity: 1, x: 0, y: 0, rotate: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.62, delay: 0.12, ease: CINEMA_EASE }}
-              />
-
-              {/* Part 2: Serving Tray */}
-              <motion.path
-                d={ICON_PARTS.tray}
-                fill="currentColor"
-                style={{ transformBox: "fill-box", transformOrigin: "center center" }}
-                initial={{ opacity: 0, scaleX: 0, y: 8, filter: "blur(3px)" }}
-                animate={{ opacity: 1, scaleX: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.56, delay: 0.48, ease: CINEMA_EASE }}
-              />
-
-              {/* Part 3: Cloche Dome */}
-              <motion.path
-                d={ICON_PARTS.dome}
-                fill={`url(#${iconGradId})`}
-                style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}
-                initial={{
-                  opacity: 0,
-                  y: -38,
-                  scale: 0.84,
-                  rotate: -10,
-                  filter: "blur(7px)",
-                }}
+            {iconParts.map((part) => (
+              <motion.div
+                key={part.key}
+                style={{ transformOrigin: part.origin }}
+                initial={part.initial}
                 animate={{
                   opacity: 1,
-                  y: [ -38, 2, 0 ],
-                  scale: [ 0.84, 1.03, 1 ],
-                  rotate: [ -10, 1.5, 0 ],
-                  filter: "blur(0px)",
+                  x: 0,
+                  y: 0,
+                  scale: 1,
+                  scaleX: 1,
                 }}
                 transition={{
-                  duration: 0.72,
-                  delay: 0.84,
-                  times: [0, 0.72, 1],
-                  ease: CINEMA_EASE,
+                  duration: part.duration,
+                  delay: part.delay,
+                  ease: SILK_EASE,
                 }}
-              />
-
-              {/* Part 4: Lower-Left Crescent Accent */}
-              <motion.path
-                d={ICON_PARTS.crescent}
-                fill="#e23e06"
-                style={{ transformBox: "fill-box", transformOrigin: "right top" }}
-                initial={{ opacity: 0, x: -24, y: 14, rotate: 14, scale: 0.85 }}
-                animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
-                transition={{ duration: 0.58, delay: 1.24, ease: CINEMA_EASE }}
-              />
-
-              {/* Part 5: Taller Left Steam / Flame Wisp */}
-              <motion.path
-                d={ICON_PARTS.steamLeft}
-                fill="#e87012"
-                style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}
-                initial={{ opacity: 0, y: 24, scale: 0.45, rotate: -14 }}
-                animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                transition={{ duration: 0.56, delay: 1.54, ease: CINEMA_EASE }}
-              />
-
-              {/* Part 6: Smaller Right Steam / Flame Wisp */}
-              <motion.path
-                d={ICON_PARTS.steamRight}
-                fill="#e87012"
-                style={{ transformBox: "fill-box", transformOrigin: "center bottom" }}
-                initial={{ opacity: 0, y: 20, scale: 0.45, rotate: 12 }}
-                animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-                transition={{ duration: 0.54, delay: 1.72, ease: CINEMA_EASE }}
-              />
-            </svg>
-
-            {/* Luminous glint across the completed icon right before it glides left */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
-            >
-              <motion.span
-                initial={{ x: "-140%", opacity: 0 }}
-                animate={{ x: "260%", opacity: [0, 0.8, 0] }}
-                transition={{ duration: 0.72, delay: 2.02, ease: MOVE_EASE }}
-                className="absolute inset-y-0 left-0 w-10 -skew-x-20 bg-gradient-to-r from-transparent via-white/75 to-transparent blur-[2px] dark:via-amber-200/40"
-              />
-            </div>
+                className="pointer-events-none absolute inset-0 will-change-transform"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 300 300"
+                  aria-hidden="true"
+                  className="h-full w-full overflow-visible select-none"
+                >
+                  {part.key === "dome" && (
+                    <defs>
+                      <linearGradient
+                        id={iconGradId}
+                        x1="17.77"
+                        y1="188.71"
+                        x2="251.82"
+                        y2="133.79"
+                        gradientUnits="userSpaceOnUse"
+                      >
+                        <stop offset="0" stopColor="#fc7902" />
+                        <stop offset="1" stopColor="#e75006" />
+                      </linearGradient>
+                    </defs>
+                  )}
+                  <path d={part.d} fill={part.fill} />
+                </svg>
+              </motion.div>
+            ))}
           </motion.div>
 
-          {/* Wordmark slot: appears letter-by-letter only after every icon part has revealed */}
-          <div className="relative h-9 w-[182px] overflow-hidden sm:h-12 sm:w-[242px] md:h-14 md:w-[283px]">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="115 46 293 58"
-              role="img"
-              aria-label="CaterPro"
-              className="h-full w-full select-none text-[#191b1f] dark:text-[#f5f0e8]"
-            >
-              {WORDMARK_LETTERS.map((letter, index) => (
-                <motion.path
-                  key={letter.key}
-                  d={letter.d}
-                  style={{
-                    transformBox: "fill-box",
-                    transformOrigin: "center bottom",
-                  }}
-                  className={
-                    letter.accent
-                      ? "fill-[#fb6b01] dark:fill-[#fb923c]"
-                      : "fill-current"
-                  }
-                  initial={{
-                    opacity: 0,
-                    y: 26,
-                    x: -8,
-                    scale: 0.9,
-                    rotate: -4,
-                    filter: "blur(5px)",
-                  }}
-                  animate={{
-                    opacity: 1,
-                    y: 0,
-                    x: 0,
-                    scale: 1,
-                    rotate: 0,
-                    filter: "blur(0px)",
-                  }}
-                  transition={{
-                    duration: 0.64,
-                    delay: 3.04 + index * 0.088,
-                    ease: CINEMA_EASE,
-                  }}
-                />
-              ))}
-            </svg>
+          {/* Wordmark slot: each letter on its own GPU layer inside a crisp clipped mask */}
+          <div
+            role="img"
+            aria-label="CaterPro"
+            className="relative h-9 w-[182px] overflow-hidden text-[#191b1f] sm:h-12 sm:w-[242px] md:h-14 md:w-[283px] dark:text-[#f5f0e8]"
+          >
+            {WORDMARK_LETTERS.map((letter, index) => (
+              <motion.div
+                key={letter.key}
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.52,
+                  delay: 2.64 + index * 0.08,
+                  ease: SILK_EASE,
+                }}
+                className="pointer-events-none absolute inset-0 will-change-transform"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="115 46 293 58"
+                  aria-hidden="true"
+                  className="h-full w-full select-none"
+                >
+                  <path
+                    d={letter.d}
+                    className={
+                      letter.accent
+                        ? "fill-[#fb6b01] dark:fill-[#fb923c]"
+                        : "fill-current"
+                    }
+                  />
+                </svg>
+              </motion.div>
+            ))}
 
-            {/* Diagonal specular sheen sweeping across the full wordmark */}
+            {/* Clean diagonal sheen sweep across the completed wordmark */}
             <motion.span
               aria-hidden="true"
-              initial={{ x: "-130%", opacity: 0 }}
-              animate={{ x: "580%", opacity: [0, 0.85, 0] }}
-              transition={{
-                duration: 0.85,
-                delay: 3.92,
-                ease: MOVE_EASE,
-              }}
-              className="pointer-events-none absolute inset-y-0 left-0 w-16 -skew-x-20 bg-gradient-to-r from-transparent via-white/80 to-transparent blur-[2px] dark:via-amber-200/40"
+              initial={{ x: "-140%", opacity: 0 }}
+              animate={{ x: "600%", opacity: [0, 0.72, 0] }}
+              transition={{ duration: 0.64, delay: 3.48, ease: SILK_EASE }}
+              className="pointer-events-none absolute inset-y-0 left-0 w-14 -skew-x-20 bg-gradient-to-r from-transparent via-white/75 to-transparent will-change-transform dark:via-amber-200/35"
             />
           </div>
         </div>
 
-        {/* Signature warm gradient underline rule tracing beneath the full lockup */}
+        {/* Crisp amber-to-orange underline rule drawing under the full lockup */}
         <motion.div
           aria-hidden="true"
           initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: [0, 0.9, 0.5] }}
-          transition={{
-            duration: 0.78,
-            delay: 3.82,
-            ease: CINEMA_EASE,
-            opacity: { duration: 0.96, delay: 3.82, times: [0, 0.5, 1] },
-          }}
-          className="mt-4 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-transparent sm:mt-5 dark:from-amber-400 dark:via-orange-400 dark:to-transparent"
+          animate={{ scaleX: 1, opacity: 0.85 }}
+          transition={{ duration: 0.58, delay: 3.45, ease: SILK_EASE }}
+          className="mt-4 h-[2px] w-full origin-left rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-transparent will-change-transform sm:mt-5 dark:from-amber-400 dark:via-orange-400 dark:to-transparent"
         />
       </motion.div>
     </motion.div>
@@ -441,9 +341,9 @@ function SplashStage({ onSkip }: { onSkip: () => void }) {
 }
 
 /**
- * Choreographed startup sequence: each icon piece reveals one by one,
- * then the wordmark appears, then a smooth curtain reveals the live site.
- * Runs once per browser tab session and respects prefers-reduced-motion.
+ * Silky-smooth GPU startup splash: each icon piece reveals one by one,
+ * then the wordmark appears, the complete logo holds steady (~0.8s),
+ * and a smooth upward curtain reveals the live site.
  */
 export function SiteSplashLoader() {
   const prefersReduced = useReducedMotion();
