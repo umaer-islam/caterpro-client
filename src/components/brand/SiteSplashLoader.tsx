@@ -3,14 +3,13 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { BrandIcon } from "./BrandIcon";
-import { BrandLogo } from "./BrandLogo";
 
-const SPLASH_KEY = "caterpro_splash_seen_v1";
-const SPLASH_DURATION_MS = 1450;
+const SPLASH_KEY = "caterpro_splash_seen_v2";
+const SPLASH_DURATION_MS = 1750;
+const CINEMA_EASE = [0.16, 1, 0.3, 1] as const;
 
 /**
- * Choreographed site-opening splash animation featuring the animated
- * CaterPro cloche icon, wordmark reveal, and smooth curtain exit.
+ * Pure icon-only cinematic startup sequence featuring the CaterPro cloche mark.
  * Runs once per browser tab session and respects prefers-reduced-motion.
  */
 export function SiteSplashLoader() {
@@ -57,74 +56,75 @@ export function SiteSplashLoader() {
           aria-label="Loading CaterPro"
           onClick={() => setVisible(false)}
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, y: -24, filter: "blur(6px)" }}
-          transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#faf8f5] px-6 dark:bg-[#12100e] cursor-pointer"
+          exit={{ opacity: 0, filter: "blur(10px)" }}
+          transition={{ duration: 0.62, ease: CINEMA_EASE }}
+          className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-[#faf8f5] dark:bg-[#0e0c0a]"
         >
-          {/* Ambient radial glow */}
+          {/* Ambient radial light blooms */}
           <motion.div
             aria-hidden="true"
-            initial={{ scale: 0.65, opacity: 0 }}
-            animate={{ scale: 1.05, opacity: 1 }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute h-72 w-72 rounded-full bg-amber-500/12 blur-3xl dark:bg-orange-500/15"
+            initial={{ scale: 0.4, opacity: 0 }}
+            animate={{ scale: [0.4, 1.15, 1.05], opacity: [0, 0.9, 0.55] }}
+            exit={{ scale: 1.45, opacity: 0 }}
+            transition={{ duration: 1.4, ease: CINEMA_EASE }}
+            className="pointer-events-none absolute h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.22)_0%,rgba(234,88,12,0.08)_42%,transparent_72%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(251,146,60,0.24)_0%,rgba(234,88,12,0.09)_44%,transparent_72%)]"
           />
 
-          <div className="relative z-10 flex flex-col items-center text-center">
-            <motion.div
-              initial={{ scale: 0.85, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="relative flex h-32 w-32 items-center justify-center"
-            >
-              <motion.span
-                aria-hidden="true"
-                initial={{ rotate: 0, opacity: 0 }}
-                animate={{ rotate: 240, opacity: 1 }}
-                transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 rounded-full border-2 border-transparent border-t-amber-600/80 border-r-orange-500/40"
-              />
-              <BrandIcon intro animated className="h-24 w-24" />
-            </motion.div>
+          {/* Soft concentric ripple pulse */}
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: 0.65, opacity: 0 }}
+            animate={{ scale: [0.65, 1.55], opacity: [0, 0.42, 0] }}
+            transition={{ duration: 1.25, delay: 0.16, ease: CINEMA_EASE }}
+            className="pointer-events-none absolute h-40 w-40 rounded-full border border-amber-500/40 sm:h-48 sm:w-48 dark:border-amber-400/35"
+          />
 
-            <motion.div
-              initial={{ opacity: 0, y: 12, clipPath: "inset(0 100% 0 0)" }}
-              animate={{ opacity: 1, y: 0, clipPath: "inset(0 0% 0 0)" }}
-              transition={{ duration: 0.65, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-5"
-            >
-              <BrandLogo wordmarkOnly className="h-9 w-auto sm:h-11" />
-            </motion.div>
+          {/* Second subtle ripple wave */}
+          <motion.span
+            aria-hidden="true"
+            initial={{ scale: 0.72, opacity: 0 }}
+            animate={{ scale: [0.72, 1.85], opacity: [0, 0.25, 0] }}
+            transition={{ duration: 1.35, delay: 0.34, ease: CINEMA_EASE }}
+            className="pointer-events-none absolute h-40 w-40 rounded-full border border-orange-500/30 sm:h-48 sm:w-48 dark:border-orange-400/25"
+          />
 
-            <motion.p
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-stone-500 dark:text-stone-400"
-            >
-              Curated Catering &amp; Events
-            </motion.p>
+          {/* Centered icon-only cinematic reveal */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.68, y: 18, filter: "blur(14px)" }}
+            animate={{
+              opacity: 1,
+              scale: [0.68, 1.03, 1],
+              y: 0,
+              filter: "blur(0px)",
+            }}
+            exit={{
+              opacity: 0,
+              scale: 1.16,
+              filter: "blur(10px)",
+              transition: { duration: 0.5, ease: CINEMA_EASE },
+            }}
+            transition={{
+              duration: 0.92,
+              ease: CINEMA_EASE,
+              scale: { duration: 1.05, times: [0, 0.72, 1], ease: CINEMA_EASE },
+            }}
+            className="relative z-10 flex items-center justify-center"
+          >
+            <BrandIcon
+              intro
+              animated
+              className="h-24 w-24 drop-shadow-[0_18px_40px_rgba(234,88,12,0.22)] sm:h-32 sm:w-32 dark:drop-shadow-[0_18px_48px_rgba(251,146,60,0.28)]"
+            />
 
-            {/* Thin progress sweep */}
-            <div className="mt-7 h-1 w-48 overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: "left" }}
-                className="h-full w-full rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600"
-              />
-            </div>
-
+            {/* Diagonal luminous sheen sweep */}
             <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7, duration: 0.35 }}
-              className="mt-4 text-[11px] font-medium text-stone-400 dark:text-stone-500"
-            >
-              Click anywhere to skip
-            </motion.span>
-          </div>
+              aria-hidden="true"
+              initial={{ x: "-140%", opacity: 0 }}
+              animate={{ x: "140%", opacity: [0, 0.75, 0] }}
+              transition={{ duration: 0.9, delay: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-y-0 w-16 -skew-x-20 bg-gradient-to-r from-transparent via-white/55 to-transparent blur-md dark:via-amber-200/35"
+            />
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
