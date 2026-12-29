@@ -514,17 +514,21 @@ export function Footer() {
         />
       </div>
 
-      {/* Progressive Bottom Edge Blur over the Wordmark & Threads */}
+      {/* Soft Progressive Bottom Edge Blur & Fade over the Wordmark & Threads */}
       <GradualBlur
         target="parent"
         position="bottom"
-        height="clamp(7rem, 15vw, 12.5rem)"
-        strength={1.8}
-        layers={9}
+        height="clamp(4.25rem, 8.5vw, 7rem)"
+        strength={0.65}
+        layers={6}
         curve="bezier"
         exponential
-        tint="rgba(14, 12, 10, 0.35)"
+        tint="transparent"
         zIndex={20}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[21] h-[clamp(4.25rem,8.5vw,7rem)] bg-gradient-to-t from-[#0e0c0a]/85 via-[#0e0c0a]/30 to-transparent"
       />
     </footer>
   );

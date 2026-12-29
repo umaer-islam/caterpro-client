@@ -102,22 +102,31 @@ const GradualBlur = ({
     const boost = Math.pow(Math.max(saturation, 0), 1 / count);
     const fade = `${toTime(duration)} ${easing}`;
     const direction = DIRECTIONS[edge];
+    const useDynamic = autoHide || hoverIntensity !== 1;
     const steps: CSSProperties[] = [];
     for (let i = 0; i < count; i++) {
       const from = level(i / count);
       const to = level((i + 1) / count);
       const radius = Math.sqrt(Math.max(to * to - from * from, 0));
+      const blurExpr = useDynamic
+        ? `blur(calc(${radius.toFixed(3)}px * var(--gradual-blur-reveal, 1) * var(--gradual-blur-hover, 1)))`
+        : `blur(${radius.toFixed(3)}px)`;
       const filter = [
-        `blur(calc(${radius.toFixed(3)}px * var(--gradual-blur-reveal, 1) * var(--gradual-blur-hover, 1)))`,
-        boost !== 1 ? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))` : ''
+        blurExpr,
+        boost !== 1
+          ? useDynamic
+            ? `saturate(calc(1 + ${(boost - 1).toFixed(4)} * var(--gradual-blur-reveal, 1)))`
+            : `saturate(${boost.toFixed(4)})`
+          : ''
       ]
         .filter(Boolean)
         .join(' ');
-      const mask = `linear-gradient(${direction}, transparent ${((i / count) * 100).toFixed(2)}%, #000 ${(((i + 1) / count) * 100).toFixed(2)}%)`;
+      const startPct = Math.max(0, ((i - 0.5) / count) * 100);
+      const endPct = Math.min(100, ((i + 1.5) / count) * 100);
+      const mask = `linear-gradient(${direction}, transparent ${startPct.toFixed(2)}%, #000 ${endPct.toFixed(2)}%)`;
       steps.push({
         position: 'absolute',
         inset: 0,
-        borderRadius: 'inherit',
         backdropFilter: filter,
         WebkitBackdropFilter: filter,
         maskImage: mask,
@@ -147,7 +156,7 @@ const GradualBlur = ({
           }
         : null;
     return { steps, wash };
-  }, [layers, curve, strength, exponential, saturation, duration, easing, edge, opacity, tint]);
+  }, [layers, curve, strength, exponential, saturation, duration, easing, edge, opacity, tint, autoHide, hoverIntensity]);
 
   useIsomorphicLayoutEffect(() => {
     const root = rootRef.current;
