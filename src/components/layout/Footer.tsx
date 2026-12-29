@@ -504,8 +504,16 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Edge-to-Edge Pointer-Lit Brand Wordmark */}
-      <div className="relative z-10 px-2 sm:px-4">
+      {/* Edge-to-Edge Pointer-Lit Brand Wordmark with smooth vertical fade */}
+      <div
+        className="relative z-10 px-2 sm:px-4"
+        style={{
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 76%, rgba(0, 0, 0, 0.06) 92%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 76%, rgba(0, 0, 0, 0.06) 92%, transparent 100%)",
+        }}
+      >
         <Wordmark
           text="CaterPro"
           inkColor="#f5f0e8"
@@ -513,13 +521,13 @@ export function Footer() {
         />
       </div>
 
-      {/* Smooth Bottom Gradient Fade (0% opacity at top to 100% solid footer floor at bottom) */}
+      {/* Seamless multi-stop eased bottom gradient (no backdrop-filter seam) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[clamp(5.5rem,11vw,9.5rem)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[clamp(4.5rem,9vw,7.5rem)]"
         style={{
-          background:
-            "linear-gradient(to bottom, rgba(14, 12, 10, 0) 0%, rgba(14, 12, 10, 0.08) 22%, rgba(14, 12, 10, 0.28) 46%, rgba(14, 12, 10, 0.62) 72%, rgba(14, 12, 10, 0.9) 88%, #0e0c0a 100%)",
+          backgroundImage:
+            "linear-gradient(to top, rgba(14, 12, 10, 0.96) 0%, rgba(14, 12, 10, 0.8) 18%, rgba(14, 12, 10, 0.56) 38%, rgba(14, 12, 10, 0.32) 58%, rgba(14, 12, 10, 0.13) 76%, rgba(14, 12, 10, 0.03) 90%, rgba(14, 12, 10, 0) 100%)",
         }}
       />
     </footer>
