@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import CircularText from "@/components/react-bits/CircularText";
+import GradualBlur from "@/components/react-bits/GradualBlur";
 import Threads from "@/components/react-bits/Threads";
 import {
   Wordmark,
@@ -504,16 +505,8 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Edge-to-Edge Pointer-Lit Brand Wordmark with smooth vertical fade */}
-      <div
-        className="relative z-10 px-2 sm:px-4"
-        style={{
-          WebkitMaskImage:
-            "linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 76%, rgba(0, 0, 0, 0.06) 92%, transparent 100%)",
-          maskImage:
-            "linear-gradient(to bottom, #000 0%, #000 28%, rgba(0, 0, 0, 0.72) 52%, rgba(0, 0, 0, 0.32) 76%, rgba(0, 0, 0, 0.06) 92%, transparent 100%)",
-        }}
-      >
+      {/* Edge-to-Edge Pointer-Lit Brand Wordmark */}
+      <div className="relative z-10 px-2 sm:px-4">
         <Wordmark
           text="CaterPro"
           inkColor="#f5f0e8"
@@ -521,14 +514,17 @@ export function Footer() {
         />
       </div>
 
-      {/* Seamless multi-stop eased bottom gradient (no backdrop-filter seam) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[clamp(4.5rem,9vw,7.5rem)]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to top, rgba(14, 12, 10, 0.96) 0%, rgba(14, 12, 10, 0.8) 18%, rgba(14, 12, 10, 0.56) 38%, rgba(14, 12, 10, 0.32) 58%, rgba(14, 12, 10, 0.13) 76%, rgba(14, 12, 10, 0.03) 90%, rgba(14, 12, 10, 0) 100%)",
-        }}
+      {/* React Bits Progressive Bottom Edge Blur over the Wordmark & Threads */}
+      <GradualBlur
+        target="parent"
+        position="bottom"
+        height="clamp(5rem, 10.5vw, 8.5rem)"
+        strength={1.4}
+        layers={8}
+        curve="bezier"
+        exponential
+        tint="transparent"
+        zIndex={20}
       />
     </footer>
   );
