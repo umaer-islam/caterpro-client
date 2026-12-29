@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import CircularText from "@/components/react-bits/CircularText";
-import GradualBlur from "@/components/react-bits/GradualBlur";
 import Threads from "@/components/react-bits/Threads";
 import {
   Wordmark,
@@ -514,21 +513,14 @@ export function Footer() {
         />
       </div>
 
-      {/* Soft Progressive Bottom Edge Blur & Fade over the Wordmark & Threads */}
-      <GradualBlur
-        target="parent"
-        position="bottom"
-        height="clamp(4.25rem, 8.5vw, 7rem)"
-        strength={0.65}
-        layers={6}
-        curve="bezier"
-        exponential
-        tint="transparent"
-        zIndex={20}
-      />
+      {/* Smooth Bottom Gradient Fade (0% opacity at top to 100% solid footer floor at bottom) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[21] h-[clamp(4.25rem,8.5vw,7rem)] bg-gradient-to-t from-[#0e0c0a]/85 via-[#0e0c0a]/30 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-[clamp(5.5rem,11vw,9.5rem)]"
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(14, 12, 10, 0) 0%, rgba(14, 12, 10, 0.08) 22%, rgba(14, 12, 10, 0.28) 46%, rgba(14, 12, 10, 0.62) 72%, rgba(14, 12, 10, 0.9) 88%, #0e0c0a 100%)",
+        }}
       />
     </footer>
   );
