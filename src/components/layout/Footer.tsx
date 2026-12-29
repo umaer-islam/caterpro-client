@@ -181,7 +181,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className="relative mt-auto w-full overflow-hidden border-t border-[#2a241f] bg-[#0e0c0a] font-sans text-[#f5f0e8] [--footer-accent:#f59e0b]"
+      className="relative mt-auto w-full overflow-hidden rounded-t-[2rem] border-t border-[#2a241f] bg-[#0e0c0a] font-sans text-[#f5f0e8] [--footer-accent:#f59e0b] sm:rounded-t-[2.75rem] lg:rounded-t-[3.5rem]"
     >
       {/* React Bits Threads WebGL2 ambient backdrop */}
       <div
