@@ -121,12 +121,21 @@ const GradualBlur = ({
       ]
         .filter(Boolean)
         .join(' ');
-      const startPct = Math.max(0, ((i - 0.5) / count) * 100);
-      const endPct = Math.min(100, ((i + 1.5) / count) * 100);
-      const mask = `linear-gradient(${direction}, transparent ${startPct.toFixed(2)}%, #000 ${endPct.toFixed(2)}%)`;
+      const startPct = (i / count) * 100;
+      const remaining = Math.max(count - i, 1);
+      const maskEndPct = Math.min(100, (1.5 / remaining) * 100);
+      const mask = `linear-gradient(${direction}, transparent 0%, #000 ${maskEndPct.toFixed(2)}%)`;
+      const bounds: CSSProperties =
+        edge === 'bottom'
+          ? { top: `${startPct.toFixed(2)}%`, bottom: 0, left: 0, right: 0 }
+          : edge === 'top'
+            ? { bottom: `${startPct.toFixed(2)}%`, top: 0, left: 0, right: 0 }
+            : edge === 'right'
+              ? { left: `${startPct.toFixed(2)}%`, right: 0, top: 0, bottom: 0 }
+              : { right: `${startPct.toFixed(2)}%`, left: 0, top: 0, bottom: 0 };
       steps.push({
         position: 'absolute',
-        inset: 0,
+        ...bounds,
         backdropFilter: filter,
         WebkitBackdropFilter: filter,
         maskImage: mask,

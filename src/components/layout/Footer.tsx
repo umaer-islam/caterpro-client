@@ -519,8 +519,8 @@ export function Footer() {
         target="parent"
         position="bottom"
         height="clamp(5rem, 10.5vw, 8.5rem)"
-        strength={1.4}
-        layers={8}
+        strength={1.3}
+        layers={12}
         curve="bezier"
         exponential
         tint="transparent"
